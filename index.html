@@ -800,6 +800,14 @@
       .community-image {min-height:320px;}
       .final {padding:65px 7%;}
     }
+    /* Offer artwork: show the supplied portrait in its original proportions. */
+    .offer-card.has-visual {gap: 24px; align-items: start;}
+    .offer-visual {display: block; width: min(100%, 220px); height: auto; margin: 0 auto; border: 1px solid var(--line);}
+    .offer-card-body {display:flex; flex-direction:column; min-width:0; flex:1; width:100%;}
+    @media (min-width:1100px) {
+      .offer-card.has-visual {display:grid; grid-template-columns:minmax(0, 35%) minmax(0, 1fr); align-items:stretch; gap:22px; padding:28px 24px;}
+      .offer-visual {width:100%; align-self:center;}
+    }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
   </style>
 </head>
@@ -866,7 +874,9 @@
     </div>
 
     <div class="offer-grid">
-      <article class="offer-card" id="essenz">
+      <article class="offer-card has-visual" id="essenz">
+        <img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async">
+        <div class="offer-card-body">
         <div class="offer-type">Dein Wesen · Selbsterkenntnis</div>
         <h3>Essenz-Reading</h3>
         <p>Wie wäre es, wenn du deine Art zu fühlen, zu lieben und zu handeln tiefer verstehen könntest? Begegne deiner individuellen Energie und erkenne, was dich im Kern ausmacht.</p>
@@ -874,6 +884,7 @@
         <div class="offer-bottom">
           <span class="offer-price">177 €</span>
           <a href="buchung.html?angebot=essenz" class="button" aria-label="Essenz-Reading buchen">Jetzt buchen</a>
+        </div>
         </div>
       </article>
 
