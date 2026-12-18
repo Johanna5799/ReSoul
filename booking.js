@@ -7,6 +7,7 @@
   document.querySelector("#offer-name").textContent=offer.name;
   document.querySelector("#offer-price").textContent=offer.price;
   const birth=document.querySelector("#birth"), fields=[...birth.querySelectorAll("input")];
+  const now=new Date(),dateField=document.querySelector("#date");dateField.min="1900-01-01";dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
   birth.hidden=!offer.birth;
   fields.forEach(x=>{x.required=offer.birth;x.disabled=!offer.birth;});
   let ready=false,busy=false,testVersion=null;
@@ -22,7 +23,7 @@
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(!ready||busy||!form.reportValidity())return;
     busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
-    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=data.birthConfirmed==="on";data.termsAccepted=data.testConfirmed==="on";data.legalVersion=testVersion;delete data.testConfirmed;
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.termsAccepted=document.querySelector("#test-confirm").checked;data.legalVersion=testVersion;delete data.testConfirmed;
     try{
       const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
