@@ -1,8 +1,8 @@
-# Isolated test deployment configuration; routes and checkout remain disabled until approved.
+# Isolated password-protected test route; checkout remains disabled until verified.
 # Cloudflare Builds must deploy the launch-2027-entwurf branch, not main.
 # Never deploy against the production D1 database or live Stripe keys.
 name = "resoul-test"
-workers_dev = false
+workers_dev = true
 preview_urls = false
 main = "worker.js"
 compatibility_date = "2026-12-18"
