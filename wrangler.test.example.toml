@@ -18,4 +18,4 @@ STRIPE_PRICE_MONAT = "price_1Uo8U1CAMXAmf9IJ90TaIOuH"
 [[d1_databases]]
 binding = "BOOKINGS"
 database_name = "resoul-bookings-test"
-database_id = "REPLACE_WITH_TEST_D1_DATABASE_ID"
+database_id = "60ed1016-a253-48fa-93e8-f08cd08a8342"
