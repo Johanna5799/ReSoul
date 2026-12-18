@@ -9,19 +9,20 @@
   const birth=document.querySelector("#birth"), fields=[...birth.querySelectorAll("input")];
   birth.hidden=!offer.birth;
   fields.forEach(x=>{x.required=offer.birth;x.disabled=!offer.birth;});
-  let ready=false,busy=false;
+  let ready=false,busy=false,testVersion=null;
   const update=()=>{pay.disabled=!(ready&&form.checkValidity()&&!busy);};
   form.addEventListener("input",update);form.addEventListener("change",update);
   fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     // Live checkout intentionally gated pending legal and deployment configuration.
-    ready=d?.enabled===true;
+    if(d?.testMode===true){const fixture=document.querySelector("#test-fixture");fixture.hidden=false;fixture.disabled=false;document.querySelector("#test-confirm").required=true;testVersion=d.legalVersion;pay.textContent="Weiter zur Testzahlung";}
+    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18";
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
   }).catch(()=>update());
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(!ready||busy||!form.reportValidity())return;
     busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
-    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=data.birthConfirmed==="on";
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=data.birthConfirmed==="on";data.termsAccepted=data.testConfirmed==="on";data.legalVersion=testVersion;delete data.testConfirmed;
     try{
       const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
