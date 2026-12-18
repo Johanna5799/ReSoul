@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ReSoul | Astrologische Readings &amp; Bewusstseinsarbeit</title>
-  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde Orientierung für deinen Weg. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
+  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde Vier Wochen · Orientierung. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
 
   <style>
     :root {
@@ -760,173 +760,114 @@
         padding: 70px 8%;
       }
     }
+    /* Protected launch draft: retain ReSoul palette and imagery, simplify mobile journey. */
+    .hero {grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); min-height: min(720px, 85vh); gap: clamp(24px, 6vw, 90px); padding: 70px max(6%, calc((100% - 1180px)/2));}
+    .hero h1 {max-width: 640px; font-size: clamp(42px,5.1vw,76px); line-height: 1.04; text-wrap: balance;}
+    .hero-overlay {background: linear-gradient(90deg,rgba(1,7,15,.9),rgba(1,7,15,.54) 56%,rgba(1,7,15,.2));}
+    .hero-lead {max-width: 540px; font-size: clamp(20px,2.4vw,27px);}
+    .hero-copy {max-width: 540px;}
+    .hero-center {min-height: 0;}
+    .journey-grid {grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px;}
+    .journey-step {padding: 25px 12px 8px;}
+    .journey-step h3 {font-size: 24px;}
+    .journey-step p {font-size: 15px;}
+    .journey .section-text {margin-bottom: 36px;}
+    .booking-steps {text-align: center; background: #041426;}
+    .booking-steps .section-title {max-width: 800px; margin: 0 auto 32px;}
+    .offer-card {min-height: 340px;}
+    .offer-card:first-child {border-color: rgba(240,206,130,.65); background: linear-gradient(145deg,rgba(12,48,82,.83),rgba(3,13,25,.94));}
+    .offer-type {letter-spacing: 1.2px;}
+    .button {letter-spacing: .8px; font-size: 13px; text-transform: none; min-height: 44px;}
+    @media (max-width: 800px) {
+      .nav-inner {gap: 12px; padding: 14px 5%;}
+      .brand {font-size: 29px; width: auto; margin:0 auto 0 0;}
+      .nav-menu {order:3; gap: 10px 24px; width:100%; padding: 8px 0 0; justify-content: center;}
+      .nav-menu a {font-size: 11px;}
+      .nav-button {font-size:10px; padding:10px 12px;}
+      .hero {grid-template-columns:1fr; min-height: auto; gap:26px; padding:44px 7% 36px;}
+      .hero h1 {font-size:clamp(39px,8.5vw,58px); margin-bottom:18px;}
+      .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
+      .hero .eyebrow {letter-spacing:1.6px; font-size:10px;}
+      .hero-center {min-height:0;}
+      .logo-wrap {width:min(190px,55%);}
+      .journey-grid {grid-template-columns:1fr; gap:14px;}
+      section {padding:58px 7%;}
+      .offer-card {min-height:0; padding:28px 22px;}
+      .offer-card p {font-size:15px;}
+      .offer-bottom {padding-top:17px;}
+      .offers-head {margin-bottom:30px;}
+      .community-image {min-height:320px;}
+      .final {padding:65px 7%;}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
   </style>
 </head>
 
 <body>
 
-  <!-- NAVIGATION -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Hauptnavigation">
     <div class="nav-inner">
-      <a class="brand" href="#">ReSoul</a>
-
+      <a class="brand" href="#" aria-label="ReSoul Startseite">ReSoul</a>
       <div class="nav-menu">
-        <a href="#">Home</a>
-        <a href="#angebote">Readings</a>
-        <a href="#session">1:1 Session</a>
-        <a href="#community">Community</a>
+        <a href="#angebote">Angebote</a>
+        <a href="#session">1:1</a>
         <a href="#about">Über mich</a>
         <a href="#kontakt">Kontakt</a>
       </div>
-
-      <a class="nav-button" href="#angebote">Angebote entdecken →</a>
+      <a class="nav-button" href="#angebote">Deinen Weg entdecken</a>
     </div>
   </nav>
 
-  <!-- HERO -->
   <header class="hero">
-    <img
-      class="hero-background"
-      src="images/hero-backround.png"
-      alt=""
-      aria-hidden="true"
-    >
-
+    <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
-
     <div class="hero-left">
-      <div class="eyebrow">
-        Transformation · Wahrheit · Bewusstsein
-      </div>
-
-      <h1>
-        Du weißt längst,<br>
-        dass sich etwas<br>
-        verändern muss.
-      </h1>
-
+      <div class="eyebrow">Astrologie · Bewusstsein · Transformation</div>
+      <h1>Erkenne, was dich im Innersten ausmacht.</h1>
       <div class="gold-line"></div>
-
-      <p class="hero-lead">
-        Aber Verstehen allein verändert noch nichts.
-      </p>
-
-      <p class="hero-copy">
-        ReSoul verbindet Astrologie und Bewusstseinsarbeit. Hier kannst du deine inneren Muster verstehen, deiner eigenen Essenz begegnen und Orientierung für deinen Weg finden.
-      </p>
-
-      <a href="#angebote" class="button">
-        Dein Reading entdecken
-      </a>
+      <p class="hero-lead">Dich selbst verstehen. Dir selbst vertrauen. Deinen eigenen Weg erkennen.</p>
+      <p class="hero-copy">Warum du so tief fühlst, wie du liebst und welche Muster dir immer wieder begegnen: ReSoul verbindet individuelle astrologische Readings mit Bewusstseinsarbeit und persönlichem Austausch.</p>
+      <a href="#angebote" class="button">Finde dein Reading</a>
     </div>
-
     <div class="hero-center">
       <div class="logo-wrap">
-        <img
-          src="images/resoul-logo-neu.png"
-          alt="ReSoul"
-          class="logo-image"
-        >
+        <img src="images/resoul-logo-neu.png" alt="ReSoul" class="logo-image">
       </div>
-    </div>
-
-    <div class="hero-right">
-      <div class="identity">
-        Tiefer<br>
-        Klarer<br>
-        Echter<br>
-        Du
-      </div>
-
-      <p class="hero-quote">
-        Transformation ist kein Ende.
-        Sondern ein Zurück zu dir.
-      </p>
     </div>
   </header>
 
-  <!-- DER RESOUL WEG -->
+  <main>
   <section class="journey" id="weg">
-    <div class="section-label">
-      Der ReSoul Weg
-    </div>
-
-    <h2 class="section-title">
-      Veränderung beginnt dort,<br>
-      wo du bereit bist hinzusehen.
-    </h2>
-
-    <p class="section-text">
-      Nicht noch mehr Wissen. Nicht noch mehr Selbstoptimierung.
-      Sondern ein Weg zurück zu dem, was unter deinen Mustern,
-      Schutzmechanismen und alten Geschichten längst da ist.
-    </p>
-
+    <h2 class="section-title">Was möchtest du über dich verstehen?</h2>
+    <p class="section-text">Vielleicht spürst du längst, dass hinter deinen Erfahrungen ein tieferer Zusammenhang liegt. Hier darfst du ihm begegnen.</p>
     <div class="journey-grid">
       <div class="journey-step">
-        <div class="journey-symbol">◌</div>
-        <h3>Erkennen</h3>
-        <p>Wahrnehmen, was sich in deinem Leben immer wieder zeigt.</p>
+        <h3>Dein inneres Wesen</h3>
+        <p>Was dich einzigartig macht, was du brauchst und wie du in Verbindung mit dir selbst kommst.</p>
       </div>
-
       <div class="journey-step">
-        <div class="journey-symbol">𓂀</div>
-        <h3>Verstehen</h3>
-        <p>Die tieferen Dynamiken hinter deinen Erfahrungen erkennen.</p>
+        <h3>Deine wiederkehrenden Muster</h3>
+        <p>Welche Dynamiken sich in Beziehungen und Begegnungen zeigen und was sie dir über dich verraten.</p>
       </div>
-
       <div class="journey-step">
-        <div class="journey-symbol">𓋹</div>
-        <h3>Lösen</h3>
-        <p>Alte Bindungen, Muster und Blockaden nicht länger festhalten.</p>
+        <h3>Dein persönlicher Weg</h3>
+        <p>Was sich gerade in deinem Leben entfaltet und wo du für dich mehr Klarheit und Orientierung findest.</p>
       </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">◇</div>
-        <h3>Verkörpern</h3>
-        <p>Erkenntnis nicht nur verstehen, sondern wirklich leben.</p>
-      </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">∞</div>
-        <h3>Verbinden</h3>
-        <p>Dir selbst und anderen aus einem neuen Raum begegnen.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TRANSFORMATION -->
-  <section class="transformation">
-    <div class="section-label">ReSoul</div>
-
-    <h2 class="section-title">
-      Ein Raum für deine Transformation.
-    </h2>
-
-    <p class="section-text">
-      Es geht nicht darum, eine neue Version von dir zu erschaffen.
-      Es geht darum, Schicht für Schicht zu erkennen,
-      was nicht mehr zu dir gehört.
-    </p>
-
-    <div class="transformation-quote">
-      „Remember who you were before the world told you who to be.“
     </div>
   </section>
 
   <!-- ANGEBOTE -->
   <section class="offers" id="angebote">
     <div class="offers-head">
-      <div class="section-label">Deine Möglichkeiten</div>
-      <h2 class="section-title">Was möchtest du für dich entdecken?</h2>
-      <p class="section-text">Selbsterkenntnis, Klarheit und Orientierung – finde das Angebot, das zu deinem persönlichen Weg passt.</p>
+      <h2 class="section-title">Dein Raum für Selbsterkenntnis.</h2>
+      <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
     </div>
 
     <div class="offer-grid">
       <article class="offer-card" id="essenz">
-        <div class="offer-type">Deine Natur verstehen</div>
+        <div class="offer-type">Dein Wesen · Selbsterkenntnis</div>
         <h3>Essenz-Reading</h3>
-        <p>Erkenne, was dich im Innersten ausmacht, welche emotionalen Bedürfnisse dich prägen und weshalb dir manche Muster immer wieder begegnen.</p>
+        <p>Wie wäre es, wenn du deine Art zu fühlen, zu lieben und zu handeln tiefer verstehen könntest? Begegne deiner individuellen Energie und erkenne, was dich im Kern ausmacht.</p>
         <p class="offer-detail">Individuelle astrologische Analyse deiner Grundenergie, deines Fühlens, Liebens und Handelns · inklusive 30 Minuten persönlicher Integration.</p>
         <div class="offer-bottom">
           <span class="offer-price">177 €</span>
@@ -935,9 +876,9 @@
       </article>
 
       <article class="offer-card" id="vertiefung">
-        <div class="offer-type">Dein Wachstum verstehen</div>
+        <div class="offer-type">Entwicklung · Innere Freiheit</div>
         <h3>Vertiefungsreading</h3>
-        <p>Erweitere deinen Blick auf die tieferen Entwicklungsthemen deines Lebens und entdecke, wo du dich freier und authentischer entfalten kannst.</p>
+        <p>Wenn du dich selbst bereits besser verstehst und noch tiefer gehen möchtest: Entdecke die verborgenen Entwicklungsthemen, deine inneren Kräfte und Räume für Veränderung.</p>
         <p class="offer-detail">Astrologische Vertiefung mit Uranus, Neptun, Pluto und deiner Entwicklungsachse · inklusive 30 Minuten persönlicher Integration.</p>
         <div class="offer-bottom">
           <span class="offer-price">204 €</span>
@@ -946,9 +887,9 @@
       </article>
 
       <article class="offer-card" id="session">
-        <div class="offer-type">Klarheit im persönlichen Austausch</div>
+        <div class="offer-type">Persönlich · Raum für dich</div>
         <h3>1:1-Session</h3>
-        <p>Ein Raum für das, was dich gerade bewegt. Gemeinsam betrachten wir deine inneren Dynamiken und eröffnen neue Perspektiven auf deine Situation.</p>
+        <p>Vielleicht gibt es gerade ein Thema, das dich tief bewegt. In unserem persönlichen Austausch darfst du damit ankommen, Zusammenhänge erkennen und neue Perspektiven für dich entwickeln.</p>
         <p class="offer-detail">60 Minuten persönlicher Austausch mit Johanna.</p>
         <div class="offer-bottom">
           <span class="offer-price">188 €</span>
@@ -959,7 +900,7 @@
       <article class="offer-card" id="monatsausblick">
         <div class="offer-type">Orientierung für deinen Weg</div>
         <h3>Monatsausblick</h3>
-        <p>Gehe mit mehr Klarheit in die kommenden Wochen. Erkenne persönliche Entwicklungsphasen, mögliche Chancen und die Lebensbereiche, die gerade in den Vordergrund rücken.</p>
+        <p>Mit mehr Orientierung durch die kommenden vier Wochen: Erkenne, welche Themen gerade an Bedeutung gewinnen, welche Möglichkeiten sich zeigen können und worauf du deinen Fokus legen möchtest.</p>
         <p class="offer-detail">Individuelles astrologisches Transit-Reading für vier Wochen.</p>
         <div class="offer-bottom">
           <span class="offer-price">55 €</span>
@@ -969,10 +910,20 @@
     </div>
 
     <p class="booking-note">
-      Nach Eingabe deiner Buchungsdaten erfolgt die Zahlung über Stripe.
-      Bei Fragen zu den Angeboten erreichst du mich auf
+      Du wählst dein Angebot, hinterlegst deine Buchungsdaten und bezahlst sicher über Stripe. Danach stimmen wir die nächsten Schritte persönlich ab.
+      Bei Fragen erreichst du mich auf
       <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer">Instagram</a>.
     </p>
+  </section>
+
+  <!-- SO LÄUFT DEINE BUCHUNG AB -->
+  <section class="booking-steps" aria-labelledby="ablauf-title">
+    <h2 class="section-title" id="ablauf-title">Von deiner Entscheidung zum persönlichen Austausch.</h2>
+    <div class="journey-grid">
+      <div class="journey-step"><h3>Dein Angebot wählen</h3><p>Entscheide dich für das Reading oder die Session, die zu deinem Anliegen passt.</p></div>
+      <div class="journey-step"><h3>Deine Buchung abschließen</h3><p>Für Readings benötige ich dein Geburtsdatum, deine genaue Geburtszeit und deinen Geburtsort. Für die 1:1-Session genügen deine Kontaktdaten.</p></div>
+      <div class="journey-step"><h3>In persönlichen Austausch treten</h3><p>Nach der Zahlung stimmen wir die nächsten Schritte ab. Essenz- und Vertiefungsreading beinhalten ein 30-minütiges Integrationsgespräch.</p></div>
+    </div>
   </section>
 
   <!-- COMMUNITY -->
@@ -1056,9 +1007,11 @@
     </a>
   </section>
 
+  </main>
+
   <!-- FOOTER -->
   <footer>
-    <div>© 2026 ReSoul · Johanna Hamann</div>
+    <div>© 2027 ReSoul · Johanna Hamann</div>
 
     <div class="footer-links">
       <a href="#">Impressum</a>
