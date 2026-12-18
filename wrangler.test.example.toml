@@ -1,4 +1,6 @@
-# Inactive test template; never deploy against the production D1 database or live Stripe keys.
+# Isolated test deployment configuration; routes and checkout remain disabled until approved.
+# Cloudflare Builds must deploy the launch-2027-entwurf branch, not main.
+# Never deploy against the production D1 database or live Stripe keys.
 name = "resoul-test"
 workers_dev = false
 preview_urls = false
