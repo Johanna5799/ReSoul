@@ -85,12 +85,15 @@ function testAccess(req,env){
  if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return false;
  const header=req.headers.get("Authorization")||"";
  if(!header.startsWith("Basic "))return false;
- try{return constantEqual(atob(header.slice(6)),"resoul:"+env.TEST_ACCESS_PASSWORD);}catch{return false;}
+ try{const bytes=Uint8Array.from(atob(header.slice(6)),c=>c.charCodeAt(0));const utf8=new TextDecoder().decode(bytes);return constantEqual(utf8,"resoul:"+env.TEST_ACCESS_PASSWORD)||constantEqual(atob(header.slice(6)),"resoul:"+env.TEST_ACCESS_PASSWORD);}catch{return false;}
 }
 function testAuthResponse(){return new Response("Geschützter ReSoul-Testzugang",{status:401,headers:{"WWW-Authenticate":'Basic realm="ReSoul Test", charset="UTF-8"',"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});}
 export default {async fetch(req,env){
  const url=new URL(req.url);
- if(env.TEST_MODE==="true"&&!(url.pathname==="/api/stripe-webhook"&&req.method==="POST")&&!testAccess(req,env))return testAuthResponse();
+ if(env.TEST_MODE==="true"&&!(url.pathname==="/api/stripe-webhook"&&req.method==="POST")){
+  if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return new Response("Testzugang ist noch nicht konfiguriert. Bitte das Secret TEST_ACCESS_PASSWORD im Test-Worker prüfen.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Type":"text/plain; charset=utf-8"}});
+  if(!testAccess(req,env))return testAuthResponse();
+ }
  if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env)});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env);
