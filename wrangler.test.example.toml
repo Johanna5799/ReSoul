@@ -1,4 +1,4 @@
-# Isolated password-protected test route; checkout remains disabled until verified.
+# Isolated password-protected test route; synthetic data and Stripe sandbox only.
 # Cloudflare Builds must deploy the launch-2027-entwurf branch, not main.
 # Never deploy against the production D1 database or live Stripe keys.
 name = "resoul-test"
@@ -12,7 +12,8 @@ binding = "ASSETS"
 run_worker_first = true
 [vars]
 TEST_MODE = "true"
-BOOKING_ENABLED = "false"
+BOOKING_ENABLED = "true"
+LEGAL_VERSION = "test-only-2026-12-18"
 APP_ORIGIN = "https://resoul-test.resoul99.workers.dev"
 STRIPE_PRICE_ESSENZ = "price_1Uo8RNCAMXAmf9IJPaXS2t0W"
 # Sandbox-only price IDs supplied by Johanna.
