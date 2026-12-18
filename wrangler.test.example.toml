@@ -10,10 +10,10 @@ run_worker_first = ["/api/*"]
 BOOKING_ENABLED = "false"
 APP_ORIGIN = "https://REPLACE_WITH_TEST_WORKER_HOST"
 STRIPE_PRICE_ESSENZ = "price_1Uo8RNCAMXAmf9IJPaXS2t0W"
-# Remaining sandbox-only price IDs still needed before the complete flow can run.
-STRIPE_PRICE_VERTIEFUNG = ""
-STRIPE_PRICE_SESSION = ""
-STRIPE_PRICE_MONAT = ""
+# Sandbox-only price IDs supplied by Johanna.
+STRIPE_PRICE_VERTIEFUNG = "price_1Uo8TICAMXAmf9IJ3hwJiFaJ"
+STRIPE_PRICE_SESSION = "price_1Uo8UlCAMXAmf9IJy53XIOzj"
+STRIPE_PRICE_MONAT = "price_1Uo8U1CAMXAmf9IJ90TaIOuH"
 # Configure separate test-only legal fixture and secrets privately for tests.
 [[d1_databases]]
 binding = "BOOKINGS"
