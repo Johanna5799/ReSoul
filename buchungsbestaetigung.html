@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Dein Weg beginnt hier | ReSoul</title>
+  <meta name="referrer" content="no-referrer">
+  <title>Buchungsbestätigung | ReSoul</title>
   <style>
     :root { color-scheme: dark; --bg:#020812; --deep:#071727; --gold:#f0ce82; --cream:#f5ecdc; --muted:#c0c8d2; }
     * { box-sizing:border-box; }
@@ -21,21 +22,45 @@
     .contact-note { margin:10px 0 26px; font-size:13px; }
     .back { color:var(--gold); text-decoration:underline; text-underline-offset:4px; font-size:14px; }
     a:focus-visible { outline:2px solid var(--gold); outline-offset:5px; }
+    [hidden] {display:none!important;}
   </style>
 </head>
 <body>
   <main>
     <section class="card" aria-labelledby="heading">
       <a href="./" aria-label="Zur ReSoul-Startseite"><img class="logo" src="images/resoul-logo-neu.png" alt="ReSoul"></a>
-      <h1 id="heading">Dein Weg beginnt hier.</h1>
-      <p class="lead">Danke für dein Vertrauen.</p>
-      <p>Ich freue mich auf unsere Begegnung und darauf, dir einen tieferen Zugang zu dir selbst zu eröffnen.</p>
-      <p>Nach bestätigtem Zahlungseingang stimmen wir die nächsten Schritte persönlich ab.</p>
+      <h1 id="heading">Wir prüfen deine Buchung.</h1>
+      <p id="payment-status" class="lead" role="status" aria-live="polite">Einen Moment bitte.</p>
+      <div id="paid-content" hidden>
+      <p>Jetzt stimmen wir die nächsten Schritte für unsere Zusammenarbeit persönlich ab.</p>
       <a class="contact-button" href="https://wa.me/4917676490249?text=Hallo%20Johanna%2C%20ich%20habe%20gerade%20bei%20ReSoul%20gebucht%20und%20freue%20mich%20auf%20unseren%20Austausch." target="_blank" rel="noopener noreferrer">In persönlichen Austausch treten</a>
       <p class="contact-note">Direkte Verbindung mit Johanna über WhatsApp</p>
       <p class="contact-note">Alternativ erreichst du mich per <a class="back" href="mailto:ReSoul99@web.de">E-Mail</a>.</p>
+      </div>
+      <p class="contact-note" id="test-notice" hidden>Testbuchung – keine echte Zahlung.</p>
       <a class="back" href="./">Zurück zu ReSoul</a>
     </section>
   </main>
+<script>
+(() => {
+  const id=new URLSearchParams(location.search).get("session_id"),heading=document.querySelector("#heading"),status=document.querySelector("#payment-status"),paid=document.querySelector("#paid-content");
+  if(!id){heading.textContent="Buchungsstatus nicht verfügbar.";status.textContent="Diese Seite bestätigt keine Zahlung ohne gültige Buchungsreferenz.";return;}
+  let attempts=0;
+  async function check(){
+    try{
+      const response=await fetch("/api/confirmation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId:id}),cache:"no-store"});
+      const result=await response.json();
+      if(result.testMode)document.querySelector("#test-notice").hidden=false;
+      if(response.ok&&result.status==="paid"){
+        heading.textContent="Deine Buchung ist bestätigt.";status.textContent="Deine Zahlung ist eingegangen.";paid.hidden=false;return;
+      }
+      if(response.ok&&result.status==="failed"){heading.textContent="Deine Zahlung wurde nicht abgeschlossen.";status.textContent="Du kannst deine Buchung erneut starten.";return;}
+    }catch{}
+    if(++attempts<12){setTimeout(check,2000);return;}
+    heading.textContent="Deine Zahlung wird noch geprüft.";status.textContent="Bitte warte einen Moment und lade die Seite erneut. Bei Fragen kannst du mich per E-Mail erreichen.";
+  }
+  check();
+})();
+</script>
 </body>
 </html>
