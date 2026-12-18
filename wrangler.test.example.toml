@@ -1,5 +1,7 @@
 # Inactive test template; never deploy against the production D1 database or live Stripe keys.
 name = "resoul-test"
+workers_dev = false
+preview_urls = false
 main = "worker.js"
 compatibility_date = "2026-12-18"
 [assets]
@@ -8,7 +10,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 [vars]
 BOOKING_ENABLED = "false"
-APP_ORIGIN = "https://REPLACE_WITH_TEST_WORKER_HOST"
+APP_ORIGIN = "https://resoul-test.resoul99.workers.dev"
 STRIPE_PRICE_ESSENZ = "price_1Uo8RNCAMXAmf9IJPaXS2t0W"
 # Sandbox-only price IDs supplied by Johanna.
 STRIPE_PRICE_VERTIEFUNG = "price_1Uo8TICAMXAmf9IJ3hwJiFaJ"
