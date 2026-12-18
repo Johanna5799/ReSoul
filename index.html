@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ReSoul | Transformation · Wahrheit · Bewusstsein</title>
+  <title>ReSoul | Astrologische Readings &amp; Bewusstseinsarbeit</title>
+  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde Orientierung für deinen Weg. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
 
   <style>
     :root {
@@ -408,17 +409,17 @@
       max-width: 1150px;
       margin: auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
     }
 
     .offer-card {
-      min-height: 370px;
+      min-height: 385px;
       padding: 38px 30px;
 
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: flex-start;
 
       border: 1px solid var(--line);
       background: linear-gradient(145deg, rgba(11,42,72,.72), rgba(3,13,25,.92));
@@ -431,30 +432,69 @@
       border-color: rgba(240,206,130,.65);
     }
 
-    .offer-number {
-      margin-bottom: auto;
-      color: var(--gold);
-      font-size: 11px;
-      letter-spacing: 3px;
-    }
-
-    .offer-card h3 {
-      margin-bottom: 15px;
-      font-size: 30px;
-    }
-
-    .offer-card p {
-      margin-bottom: 22px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .text-link {
+    .offer-type {
       color: var(--gold-light);
       font-size: 11px;
       letter-spacing: 2px;
       text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .offer-card h3 {
+      font-size: clamp(26px, 3vw, 34px);
+      margin-bottom: 14px;
+    }
+
+    .offer-card p {
+      margin-bottom: 18px;
+      color: var(--cream);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .offer-card .offer-detail {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .offer-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .offer-price {
+      font-family: Georgia, serif;
+      color: var(--gold-light);
+      font-size: 31px;
+      white-space: nowrap;
+    }
+
+    .button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 4px;
+    }
+
+    .offer-bottom .button { text-align: center; }
+    .booking-note {
+      max-width: 700px;
+      margin: 35px auto 0;
+      text-align: center;
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .booking-note a {
+      color: var(--gold-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* =========================
@@ -733,13 +773,13 @@
       <div class="nav-menu">
         <a href="#">Home</a>
         <a href="#angebote">Readings</a>
-        <a href="#angebote">1:1 Session</a>
+        <a href="#session">1:1 Session</a>
         <a href="#community">Community</a>
         <a href="#about">Über mich</a>
         <a href="#kontakt">Kontakt</a>
       </div>
 
-      <a class="nav-button" href="#weg">Deinen Weg beginnen →</a>
+      <a class="nav-button" href="#angebote">Angebote entdecken →</a>
     </div>
   </nav>
 
@@ -747,7 +787,7 @@
   <header class="hero">
     <img
       class="hero-background"
-      src="images/hero-background.png"
+      src="images/hero-backround.png"
       alt=""
       aria-hidden="true"
     >
@@ -772,13 +812,11 @@
       </p>
 
       <p class="hero-copy">
-        ReSoul ist ein Raum für tiefe Transformation –
-        für die Muster, Blockaden und inneren Dynamiken,
-        die dich immer wieder an denselben Punkt zurückbringen.
+        ReSoul verbindet Astrologie und Bewusstseinsarbeit. Hier kannst du deine inneren Muster verstehen, deiner eigenen Essenz begegnen und Orientierung für deinen Weg finden.
       </p>
 
-      <a href="#weg" class="button">
-        Deinen Weg beginnen
+      <a href="#angebote" class="button">
+        Dein Reading entdecken
       </a>
     </div>
 
@@ -880,47 +918,61 @@
   <section class="offers" id="angebote">
     <div class="offers-head">
       <div class="section-label">Deine Möglichkeiten</div>
-
-      <h2 class="section-title">
-        Wo möchtest du tiefer gehen?
-      </h2>
-
-      <p class="section-text">
-        Unterschiedliche Räume für unterschiedliche Punkte auf deinem Weg.
-      </p>
+      <h2 class="section-title">Was möchtest du für dich entdecken?</h2>
+      <p class="section-text">Selbsterkenntnis, Klarheit und Orientierung – finde das Angebot, das zu deinem persönlichen Weg passt.</p>
     </div>
 
     <div class="offer-grid">
-      <article class="offer-card">
-        <div class="offer-number">01 · READING</div>
-        <h3>Grundenergien</h3>
-        <p>
-          Ein tiefer Blick auf deine energetischen Grundstrukturen
-          und die Dynamiken, die dich prägen.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+      <article class="offer-card" id="essenz">
+        <div class="offer-type">Deine Natur verstehen</div>
+        <h3>Essenz-Reading</h3>
+        <p>Erkenne, was dich im Innersten ausmacht, welche emotionalen Bedürfnisse dich prägen und weshalb dir manche Muster immer wieder begegnen.</p>
+        <p class="offer-detail">Individuelle astrologische Analyse deiner Grundenergie, deines Fühlens, Liebens und Handelns · inklusive 30 Minuten persönlicher Integration.</p>
+        <div class="offer-bottom">
+          <span class="offer-price">177 €</span>
+          <a href="#kontakt" class="button" aria-label="Buchungsinformationen für Essenz-Reading">Zur Buchung</a>
+        </div>
       </article>
 
-      <article class="offer-card">
-        <div class="offer-number">02 · READING</div>
-        <h3>Essence Reading</h3>
-        <p>
-          Für einen tieferen Blick auf deine Essenz,
-          deine inneren Themen und deine Entwicklung.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+      <article class="offer-card" id="vertiefung">
+        <div class="offer-type">Dein Wachstum verstehen</div>
+        <h3>Vertiefungsreading</h3>
+        <p>Erweitere deinen Blick auf die tieferen Entwicklungsthemen deines Lebens und entdecke, wo du dich freier und authentischer entfalten kannst.</p>
+        <p class="offer-detail">Astrologische Vertiefung mit Uranus, Neptun, Pluto und deiner Entwicklungsachse · inklusive 30 Minuten persönlicher Integration.</p>
+        <div class="offer-bottom">
+          <span class="offer-price">204 €</span>
+          <a href="#kontakt" class="button" aria-label="Buchungsinformationen für Vertiefungsreading">Zur Buchung</a>
+        </div>
       </article>
 
-      <article class="offer-card">
-        <div class="offer-number">03 · VERBINDUNG</div>
-        <h3>Paardynamik</h3>
-        <p>
-          Verstehe, was zwischen zwei Menschen wirkt –
-          jenseits dessen, was an der Oberfläche sichtbar ist.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+      <article class="offer-card" id="session">
+        <div class="offer-type">Klarheit im persönlichen Austausch</div>
+        <h3>1:1-Session</h3>
+        <p>Ein Raum für das, was dich gerade bewegt. Gemeinsam betrachten wir deine inneren Dynamiken und eröffnen neue Perspektiven auf deine Situation.</p>
+        <p class="offer-detail">60 Minuten persönlicher Austausch mit Johanna.</p>
+        <div class="offer-bottom">
+          <span class="offer-price">188 €</span>
+          <a href="#kontakt" class="button" aria-label="Buchungsinformationen für 1:1-Session">Zur Buchung</a>
+        </div>
+      </article>
+
+      <article class="offer-card" id="monatsausblick">
+        <div class="offer-type">Orientierung für deinen Weg</div>
+        <h3>Monatsausblick</h3>
+        <p>Gehe mit mehr Klarheit in die kommenden Wochen. Erkenne persönliche Entwicklungsphasen, mögliche Chancen und die Lebensbereiche, die gerade in den Vordergrund rücken.</p>
+        <p class="offer-detail">Individuelles astrologisches Transit-Reading für vier Wochen.</p>
+        <div class="offer-bottom">
+          <span class="offer-price">55 €</span>
+          <a href="#kontakt" class="button" aria-label="Buchungsinformationen für Monatsausblick">Zur Buchung</a>
+        </div>
       </article>
     </div>
+
+    <p class="booking-note">
+      Die Zahlungslinks werden für den Launch vorbereitet.
+      Bei Fragen zu den Angeboten erreichst du mich auf
+      <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer">Instagram</a>.
+    </p>
   </section>
 
   <!-- COMMUNITY -->
@@ -941,8 +993,8 @@
       </p>
 
       <div>
-        <a href="#" class="button">
-          Zur Community
+        <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer" class="button">
+          Auf Instagram verbinden
         </a>
       </div>
     </div>
@@ -996,12 +1048,11 @@
     </h2>
 
     <p>
-      Nicht indem du jemand anderes wirst.
-      Sondern indem du beginnst, dir selbst wieder wirklich zu begegnen.
+      Wähle das Angebot, das dich anspricht. Für persönliche Fragen zur Zusammenarbeit erreichst du mich auf Instagram.
     </p>
 
-    <a href="#angebote" class="button">
-      ReSoul entdecken
+    <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer" class="button">
+      Johanna kontaktieren
     </a>
   </section>
 
