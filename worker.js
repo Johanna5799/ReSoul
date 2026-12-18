@@ -13,9 +13,15 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
   if(name.length<2||name.length>120||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error("Bitte prüfe deine Kontaktdaten.");
   let birthDate=null,birthTime=null,birthPlace=null;
   if(offer.birth){
-    birthDate=trim(data.birthDate,10);birthTime=trim(data.birthTime,5);birthPlace=trim(data.birthPlace,180);
+    birthDate=trim(data.birthDate,10);birthTime=trim(data.birthTime,12);birthPlace=trim(data.birthPlace,180);
     const date=new Date(birthDate+"T00:00:00Z");
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==birthDate||birthDate>today||birthDate.slice(0,4)<"1900"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime)||birthPlace.length<2||birthPlace.length>180||data.birthConfirmed!==true)throw Error("Bitte ergänze deine vollständigen und genauen Geburtsdaten.");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==birthDate)throw Error("Bitte prüfe dein Geburtsdatum: Es muss ein gültiges Datum mit vierstelliger Jahreszahl sein.");
+    if(birthDate>today||birthDate.slice(0,4)<"1900")throw Error("Bitte prüfe dein Geburtsdatum: Es muss zwischen 01.01.1900 und heute liegen.");
+    // Some mobile time pickers include seconds even when selecting minutes.
+    if(/^([01]\d|2[0-3]):[0-5]\d:00(?:\.0+)?$/.test(birthTime))birthTime=birthTime.slice(0,5);
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime))throw Error("Bitte prüfe deine Geburtsuhrzeit (Stunden und Minuten).");
+    if(birthPlace.length<2||birthPlace.length>180)throw Error("Bitte ergänze deinen Geburtsort.");
+    if(data.birthConfirmed!==true)throw Error("Bitte bestätige, dass deine genaue Geburtsuhrzeit bekannt ist.");
   }
   return {offer:data.offer,name,email,birthDate,birthTime,birthPlace};
 }
