@@ -1,0 +1,21 @@
+# Inactive test template; never deploy against the production D1 database or live Stripe keys.
+name = "resoul-test"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+[assets]
+directory = "./"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+[vars]
+BOOKING_ENABLED = "false"
+APP_ORIGIN = "https://REPLACE_WITH_TEST_WORKER_HOST"
+STRIPE_PRICE_ESSENZ = "price_1Uo8RNCAMXAmf9IJPaXS2t0W"
+# Remaining sandbox-only price IDs still needed before the complete flow can run.
+STRIPE_PRICE_VERTIEFUNG = ""
+STRIPE_PRICE_SESSION = ""
+STRIPE_PRICE_MONAT = ""
+# Configure separate test-only legal fixture and secrets privately for tests.
+[[d1_databases]]
+binding = "BOOKINGS"
+database_name = "resoul-bookings-test"
+database_id = "REPLACE_WITH_TEST_D1_DATABASE_ID"
