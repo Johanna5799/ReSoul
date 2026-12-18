@@ -10,8 +10,8 @@ run_worker_first = ["/api/*"]
 BOOKING_ENABLED = "false"
 APP_ORIGIN = "https://www.re-soul.de"
 # Set LEGAL_VERSION after legal review; configure existing Stripe price IDs only on the server.
-# Create the D1 database and insert its actual ID before renaming this file to wrangler.toml.
+# D1 database configured; keep this template inactive until approved for deployment.
 [[d1_databases]]
 binding = "BOOKINGS"
 database_name = "resoul-bookings"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "5c82641b-41b7-4d29-9755-51630693b49b"
