@@ -32,7 +32,8 @@
       <h1 id="heading">Wir prüfen deine Buchung.</h1>
       <p id="payment-status" class="lead" role="status" aria-live="polite">Einen Moment bitte.</p>
       <div id="paid-content" hidden>
-      <p>Jetzt stimmen wir die nächsten Schritte für unsere Zusammenarbeit persönlich ab.</p>
+      <p class="lead">Danke für dein Vertrauen.</p>
+      <p>Ich freue mich auf unsere Begegnung und darauf, dir einen tieferen Zugang zu dir selbst zu eröffnen.</p>
       <a class="contact-button" href="https://wa.me/4917676490249?text=Hallo%20Johanna%2C%20ich%20habe%20gerade%20bei%20ReSoul%20gebucht%20und%20freue%20mich%20auf%20unseren%20Austausch." target="_blank" rel="noopener noreferrer">In persönlichen Austausch treten</a>
       <p class="contact-note">Direkte Verbindung mit Johanna über WhatsApp</p>
       <p class="contact-note">Alternativ erreichst du mich per <a class="back" href="mailto:ReSoul99@web.de">E-Mail</a>.</p>
@@ -52,7 +53,7 @@
       const result=await response.json();
       if(result.testMode)document.querySelector("#test-notice").hidden=false;
       if(response.ok&&result.status==="paid"){
-        heading.textContent="Deine Buchung ist bestätigt.";status.textContent="Deine Zahlung ist eingegangen.";paid.hidden=false;return;
+        heading.textContent="Dein Weg beginnt hier.";status.textContent="Deine Buchung ist bestätigt.";paid.hidden=false;return;
       }
       if(response.ok&&result.status==="failed"){heading.textContent="Deine Zahlung wurde nicht abgeschlossen.";status.textContent="Du kannst deine Buchung erneut starten.";return;}
     }catch{}
