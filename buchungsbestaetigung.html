@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dein Weg beginnt hier | ReSoul</title>
+  <style>
+    :root { color-scheme: dark; --bg:#020812; --deep:#071727; --gold:#f0ce82; --cream:#f5ecdc; --muted:#c0c8d2; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--cream); background:var(--bg); font:16px/1.65 Arial,Helvetica,sans-serif; }
+    main { min-height:100svh; display:grid; place-items:center; padding:32px 20px; position:relative; isolation:isolate; }
+    main::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(2,8,18,.80),rgba(2,8,18,.96)),url("images/hero-backround.png") center/cover no-repeat; }
+    .card { width:min(100%,560px); text-align:center; padding:clamp(28px,6vw,58px); border:1px solid rgba(217,168,78,.4); background:linear-gradient(150deg,#0b2238ed,#020812f5); box-shadow:0 20px 70px #0007; }
+    .logo { width:128px; height:128px; object-fit:contain; margin-bottom:12px; }
+    h1 { font:normal clamp(32px,6vw,46px)/1.13 Georgia,serif; color:var(--gold); margin:12px 0 25px; }
+    p { margin:0 0 20px; color:var(--muted); }
+    .lead { font:normal 22px/1.5 Georgia,serif; color:var(--cream); }
+    .contact-button { display:inline-block; text-decoration:none; border:0; border-radius:999px; padding:14px 24px; background:linear-gradient(135deg,#f0d18a,#c6943f); color:#07101b; font-size:15px; font-weight:700; margin-top:12px; }
+    .contact-button[disabled] { opacity:.55; cursor:not-allowed; }
+    .contact-note { margin:10px 0 26px; font-size:13px; }
+    .back { color:var(--gold); text-decoration:underline; text-underline-offset:4px; font-size:14px; }
+    a:focus-visible { outline:2px solid var(--gold); outline-offset:5px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="heading">
+      <a href="./" aria-label="Zur ReSoul-Startseite"><img class="logo" src="images/resoul-logo-neu.png" alt="ReSoul"></a>
+      <h1 id="heading">Dein Weg beginnt hier.</h1>
+      <p class="lead">Danke für dein Vertrauen.</p>
+      <p>Ich freue mich auf unsere Begegnung und darauf, dir einen tieferen Zugang zu dir selbst zu eröffnen.</p>
+      <p>Nach bestätigtem Zahlungseingang stimmen wir die nächsten Schritte persönlich ab.</p>
+      <!-- ENTWURF: WhatsApp-Geschäftslink nach Freigabe ergänzen; keine private Nummer hinterlegen. -->
+      <button class="contact-button" type="button" disabled>In persönlichen Austausch treten</button>
+      <p class="contact-note">Direkte Verbindung mit Johanna über WhatsApp · Kontaktlink in Vorbereitung</p>
+      <!-- ENTWURF: alternative geschäftliche E-Mail ergänzen. -->
+      <a class="back" href="./">Zurück zu ReSoul</a>
+    </section>
+  </main>
+</body>
+</html>
