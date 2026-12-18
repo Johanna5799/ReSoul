@@ -21,7 +21,7 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
 }
 // This remains disabled until legal copy, deployment settings, tax settings and a test checkout are approved.
 function enabled(env){
- return (env.TEST_MODE!=="true"||/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||""))&&env.BOOKING_ENABLED==="true"&&!!env.LEGAL_VERSION&&!!env.STRIPE_SECRET_KEY&&!!env.STRIPE_WEBHOOK_SECRET&&!!env.BOOKINGS&&!!env.APP_ORIGIN&&Object.values(OFFERS).every(o=>/^price_/.test(env[o.price]||""));
+ return (env.TEST_MODE!=="true"||(/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.LEGAL_VERSION==="test-only-2026-12-18"))&&env.BOOKING_ENABLED==="true"&&!!env.LEGAL_VERSION&&!!env.STRIPE_SECRET_KEY&&!!env.STRIPE_WEBHOOK_SECRET&&!!env.BOOKINGS&&!!env.APP_ORIGIN&&Object.values(OFFERS).every(o=>/^price_/.test(env[o.price]||""));
 }
 async function stripe(env,path,params=null){
   const res=await fetch("https://api.stripe.com/v1/"+path,{method:params?"POST":"GET",headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY,...(params?{"Content-Type":"application/x-www-form-urlencoded"}:{})},...(params?{body:new URLSearchParams(params)}:{})});
@@ -94,7 +94,7 @@ export default {async fetch(req,env){
   if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return new Response("Testzugang ist noch nicht konfiguriert. Bitte das Secret TEST_ACCESS_PASSWORD im Test-Worker prüfen.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Type":"text/plain; charset=utf-8"}});
   if(!testAccess(req,env))return testAuthResponse();
  }
- if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env)});
+ if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env);
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
