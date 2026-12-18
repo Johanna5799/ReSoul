@@ -51,7 +51,7 @@ async function checkout(req,env){
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
     const session=await stripe(env,"checkout/sessions",{
       mode:"payment","line_items[0][price]":env[offer.price],"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
-      success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
+      success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
       expires_at:String(Math.floor(Date.now()/1000)+3600)
     });
     if((env.TEST_MODE==="true"&&session.livemode!==false)||!session.url||!session.id)throw Error("No checkout session");
@@ -62,6 +62,16 @@ async function checkout(req,env){
     try{await env.BOOKINGS.prepare("UPDATE bookings SET status='failed' WHERE id=? AND status='pending'").bind(id).run();}catch{}
     return json({error:"Die Zahlung konnte nicht vorbereitet werden. Bitte versuche es später erneut."},503);
   }
+}
+async function confirmation(req,env){
+ if(!env.BOOKINGS)return json({status:"unavailable"},503);
+ if(req.headers.get("Origin")!==env.APP_ORIGIN||!req.headers.get("Content-Type")?.startsWith("application/json"))return json({status:"unavailable"},403);
+ let data;try{const raw=await req.text();if(raw.length>1000)return json({status:"unavailable"},400);data=JSON.parse(raw);}catch{return json({status:"unavailable"},400);}
+ const id=data?.sessionId;
+ if(typeof id!=="string"||id.length>200||!/^cs_(test|live)_[A-Za-z0-9_]+$/.test(id)||(env.TEST_MODE==="true"?!id.startsWith("cs_test_"):!id.startsWith("cs_live_")))return json({status:"unavailable"},400);
+ try{const row=await env.BOOKINGS.prepare("SELECT status FROM bookings WHERE stripe_session_id=? LIMIT 1").bind(id).first();
+  return json({status:row&&["pending","paid","failed"].includes(row.status)?row.status:"unavailable",testMode:env.TEST_MODE==="true"});
+ }catch{return json({status:"unavailable"},503);}
 }
 function constantEqual(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
 async function signatureOK(raw,header,secret){
@@ -102,6 +112,7 @@ export default {async fetch(req,env){
  }
  if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
+ if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env);
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  const response=await env.ASSETS.fetch(req);
