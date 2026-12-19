@@ -1,0 +1,7 @@
+.git
+.github
+worker.js
+schema.sql
+wrangler*.toml
+README-booking.md
+.assetsignore

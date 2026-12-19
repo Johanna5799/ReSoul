@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Deine Buchung | ReSoul</title>
+<style>
+:root{color-scheme:dark;--night:#020812;--cream:#f5ecdc;--muted:#bbc5d2;--gold:#f0ce82;--line:#b99a5c55}*{box-sizing:border-box}body{margin:0;color:var(--cream);background:var(--night);font:16px/1.6 Arial,sans-serif}main{min-height:100svh;padding:34px 18px;display:grid;place-items:center;position:relative;isolation:isolate}main:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#020812ac,#020812f6),url("images/hero-backround.png") center/cover no-repeat}.panel{width:min(100%,650px);padding:clamp(22px,6vw,48px);background:linear-gradient(145deg,#0b2238f5,#04101df7);border:1px solid var(--line);box-shadow:0 20px 70px #0007}.brand{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 15px}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(29px,5vw,43px);line-height:1.15;text-align:center;color:var(--gold);margin:8px 0 12px}.lead{text-align:center;color:var(--muted);margin:0 0 26px}.offer{display:flex;justify-content:space-between;align-items:center;gap:15px;border-block:1px solid var(--line);padding:15px 0;margin-bottom:24px}.offer b{font:normal 25px Georgia,serif;color:var(--gold);white-space:nowrap}h2{font-size:23px;margin:22px 0 12px}label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}input:not([type=checkbox]){width:100%;min-height:48px;padding:12px;border:1px solid #c0a47266;background:#061322;color:var(--cream);border-radius:5px;font:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.check{display:flex;align-items:flex-start;gap:11px;font-weight:400;line-height:1.55}.check input{accent-color:#d9b66e;width:18px;height:18px;margin:4px 0;flex-shrink:0}.note{font-size:13px;color:var(--muted);margin:15px 0}.gold-button{display:block;width:100%;border:0;border-radius:999px;padding:15px 20px;background:linear-gradient(135deg,#f0d18a,#c6943f);color:#07101b;font:700 15px Arial,sans-serif;cursor:pointer;margin-top:22px}.gold-button:disabled{opacity:.5;cursor:not-allowed}.back{display:block;color:var(--gold);text-align:center;text-underline-offset:3px;margin-top:24px;font-size:14px}#status{color:var(--gold);min-height:1.4em;font-size:14px}fieldset{margin:0;padding:0;border:0;min-width:0}fieldset[hidden]{display:none}@media(max-width:450px){.split{grid-template-columns:1fr;gap:0}}
+</style></head>
+<body><main><section class="panel" aria-labelledby="heading">
+<a href="./"><img class="brand" src="images/resoul-logo-neu.png" alt="ReSoul"></a>
+<h1 id="heading">Deine persönliche Reise</h1><p class="lead">Ein Schritt näher zu dir selbst.</p>
+<div class="offer"><span id="offer-name"></span><b id="offer-price"></b></div>
+<form id="booking" method="post" action="/api/checkout" autocomplete="on">
+<h2>Deine Kontaktdaten</h2>
+<label for="name">Vor- und Nachname *</label><input id="name" name="name" autocomplete="name" maxlength="120" required>
+<label for="email">E-Mail-Adresse *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+<fieldset id="birth"><h2>Deine Geburtsdaten</h2>
+<p class="note" id="birth-note">Für dein astrologisches Reading benötige ich deine genaue Geburtszeit. Falls du sie noch nicht kennst, kläre sie bitte vor deiner Buchung.</p>
+<div class="split"><div><label for="date">Geburtsdatum *</label><input id="date" name="birthDate" type="date"></div><div><label for="time">Geburtsuhrzeit *</label><input id="time" name="birthTime" type="time"></div></div>
+<label for="place">Geburtsort und Land *</label><input id="place" name="birthPlace" placeholder="z. B. Schwelm, Deutschland" maxlength="180">
+<label class="check"><input id="known" type="checkbox" name="birthConfirmed"><span>Ich bestätige, dass mir meine genaue Geburtsuhrzeit bekannt ist und meine Angaben vollständig sind.</span></label>
+</fieldset>
+<fieldset id="test-fixture" hidden disabled><h2>Geschützter Testlauf</h2><p class="note">Nur simulierte Zahlungen. Bitte ausschließlich erfundene Kontaktdaten und Geburtsdaten verwenden. Es entsteht keine echte Buchung.</p><label class="check"><input id="test-confirm" type="checkbox" name="testConfirmed"><span>Ich bestätige, dass dies eine reine Testbuchung ist.</span></label></fieldset><p class="note" id="readiness">Die Buchungsfunktion wird vor dem Launch nach Prüfung der Datenschutz- und Widerrufshinweise freigeschaltet.</p>
+<p id="status" role="status" aria-live="polite"></p>
+<button type="submit" class="gold-button" id="pay" disabled>Weiter zur sicheren Zahlung</button>
+<noscript><p>Für die Buchung muss JavaScript aktiviert sein.</p></noscript>
+</form><a class="back" href="./#angebote">Zurück zu den Angeboten</a></section></main>
+<script src="booking.js" defer></script></body></html>

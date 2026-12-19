@@ -1,0 +1,34 @@
+(() => {
+  const offers={essenz:{name:"Essenz-Reading",price:"177 €",birth:true},vertiefung:{name:"Vertiefungsreading",price:"204 €",birth:true},session:{name:"1:1-Session",price:"188 €",birth:false},monatsausblick:{name:"Monatsausblick",price:"55 €",birth:true}};
+  const key=new URLSearchParams(location.search).get("angebot");
+  const form=document.querySelector("#booking"), pay=document.querySelector("#pay"), status=document.querySelector("#status");
+  const offer=Object.hasOwn(offers,key)?offers[key]:null;
+  if(!offer){document.querySelector("#offer-name").textContent="Bitte wähle ein Angebot.";form.hidden=true;return;}
+  document.querySelector("#offer-name").textContent=offer.name;
+  document.querySelector("#offer-price").textContent=offer.price;
+  const birth=document.querySelector("#birth"), fields=[...birth.querySelectorAll("input")];
+  const now=new Date(),dateField=document.querySelector("#date");dateField.min="1900-01-01";dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  birth.hidden=!offer.birth;
+  fields.forEach(x=>{x.required=offer.birth;x.disabled=!offer.birth;});
+  let ready=false,busy=false,testVersion=null;
+  const update=()=>{pay.disabled=!(ready&&form.checkValidity()&&!busy);};
+  form.addEventListener("input",update);form.addEventListener("change",update);
+  fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    // Live checkout intentionally gated pending legal and deployment configuration.
+    if(d?.testMode===true){const fixture=document.querySelector("#test-fixture");fixture.hidden=false;fixture.disabled=false;document.querySelector("#test-confirm").required=true;testVersion=d.legalVersion;pay.textContent="Weiter zur Testzahlung";}
+    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18";
+    if(ready)document.querySelector("#readiness").hidden=true;
+    update();
+  }).catch(()=>update());
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();if(!ready||busy||!form.reportValidity())return;
+    busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.termsAccepted=document.querySelector("#test-confirm").checked;data.legalVersion=testVersion;delete data.testConfirmed;
+    try{
+      const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+      const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
+      const destination=new URL(result.url);if(destination.protocol!=="https:"||destination.hostname!=="checkout.stripe.com")throw Error("Zahlungsseite konnte nicht geprüft werden.");
+      location.assign(destination.href);
+    }catch(err){status.textContent=err.message;busy=false;update();}
+  });
+})();
