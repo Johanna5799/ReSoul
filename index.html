@@ -891,6 +891,26 @@
       .nav-brand {font-size:24px;}
       .nav-actions {gap:4px;}
     }
+    /* Reduzierter Markeneinstieg – die emotionale Einleitung folgt darunter. */
+    .hero.hero-minimal {display:flex;align-items:center;justify-content:center;min-height: min(720px, calc(100svh - 64px));padding:42px 6% 52px;text-align:center;gap:0;}
+    .hero-minimal .hero-background {object-position:center center;}
+    .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.05),rgba(1,7,15,.17) 48%,rgba(1,7,15,.72));}
+    .hero-intro {position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%;margin:auto;}
+    .hero-minimal .logo-wrap {width:min(310px,80%);aspect-ratio:auto;margin:0 auto 24px;}
+    .hero-minimal .logo-wrap::before {width:86%;height:auto;aspect-ratio:1;top:3%;box-shadow:0 0 42px rgba(13,89,160,.15);}
+    .hero-minimal .logo-image {display:block;width:100%;height:auto;max-height:none;filter:drop-shadow(0 0 18px rgba(217,168,78,.16));}
+    .hero-disciplines {display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px;letter-spacing:1.55px;line-height:1.5;text-transform:uppercase;color:var(--gold-light);margin:0 0 20px;font-weight:400;}
+    .hero-minimal h1 {font-size:clamp(23px,3vw,34px);line-height:1.25;color:var(--cream);font-weight:400;letter-spacing:0;max-width:none;width:auto;margin:0 0 28px;}
+    .hero-minimal .button {font-size:14px;padding:15px 26px;letter-spacing:.65px;}
+    .journey .journey-intro-title {max-width:760px;margin:0 auto 22px;line-height:1.2;text-wrap:balance;}
+    .journey-intro-lead {max-width:650px;margin:0 auto 18px;color:var(--gold-light);font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2.4vw,25px);line-height:1.5;text-wrap:balance;}
+    @media (max-width:800px) {
+      .hero.hero-minimal {min-height:0;padding:40px 5% 48px;}
+      .hero-minimal .logo-wrap {width:min(250px,75%);margin-bottom:24px;}
+      .hero-disciplines {font-size:clamp(12px,3.55vw,14px);letter-spacing:1px;gap:4px;margin-bottom:19px;}
+      .hero-minimal h1 {font-size:clamp(22px,6.1vw,28px);margin-bottom:26px;}
+      .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.10),rgba(1,7,15,.13) 50%,rgba(1,7,15,.67));}
+    }
   </style>
 </head>
 
@@ -920,25 +940,23 @@
     </div>
   </nav>
 
-  <header class="hero">
+  <header class="hero hero-minimal">
     <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
-    <div class="hero-left">
-      <h1><span class="hero-title-line">Was, wenn all das, was du an dir</span> <span class="hero-title-line">hinterfragst, plötzlich</span> <span class="hero-title-line">einen Sinn ergibt?</span></h1>
-      <p class="hero-lead">Deine Art zu fühlen. Deine Art zu lieben. Die Muster, die dir immer wieder begegnen.</p>
-      <p class="hero-copy">Ich verbinde Astrologie, Numerologie, Psychologie und Bewusstseinsarbeit, um dir einen tieferen Zugang zu dir selbst zu geben.</p>
-      <a href="#angebote" class="button">Deine Reise beginnt hier</a>
-    </div>
-    <div class="hero-center">
+    <div class="hero-intro">
       <div class="logo-wrap">
-        <img src="images/resoul-logo-neu.png" alt="ReSoul" class="logo-image">
+        <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
       </div>
+      <p class="hero-disciplines"><span>Astrologie · Numerologie</span><span>Psychologie · Bewusstseinsarbeit</span></p>
+      <h1>Ein tieferer Zugang zu dir selbst.</h1>
+      <a href="#angebote" class="button">Deine Reise beginnt hier</a>
     </div>
   </header>
 
   <main>
   <section class="journey" id="weg">
-    <h2 class="section-title">Was möchtest du über dich verstehen?</h2>
+    <h2 class="section-title journey-intro-title">Was, wenn all das, was du an dir hinterfragst, plötzlich einen Sinn ergibt?</h2>
+    <p class="journey-intro-lead">Deine Art zu fühlen. Deine Art zu lieben. Die Muster, die dir immer wieder begegnen.</p>
     <p class="section-text">Vielleicht spürst du längst, dass hinter deinen Erfahrungen ein tieferer Zusammenhang liegt. Hier darfst du ihm begegnen.</p>
     <div class="journey-grid">
       <div class="journey-step">
