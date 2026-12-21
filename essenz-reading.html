@@ -120,6 +120,30 @@
       .compact-overview {padding:22px 6% 32px;}
       .booking {padding:0 6% 36px;}
     }
+    /* Produktbeschreibung in voller Länge, ruhige Inhaltsübersicht ohne Kartenkästen. */
+    .product-introduction {max-width:900px;margin:0 auto;}
+    .product-visual {position:relative;overflow:hidden;height:clamp(235px,36vw,385px);background:var(--night);}
+    .product-visual .visual {position:absolute;width:100%;height:100%;max-width:none;inset:0;object-fit:cover;object-position:center 42%;border:0;box-shadow:none;border-radius:0;}
+    .product-visual::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(2,8,18,.3) 63%,var(--night) 100%);pointer-events:none;}
+    .product-visual h1 {position:absolute;z-index:1;bottom:15px;left:6%;right:6%;margin:0;color:var(--cream);font-size:clamp(34px,6vw,57px);text-align:center;line-height:1.15;}
+    .product-copy {max-width:740px;margin:0 auto;padding:18px 6% 34px;}
+    .product-copy .lead {color:var(--gold-light);font-size:clamp(23px,3vw,31px);margin:0 0 22px;text-align:center;max-width:none;}
+    .product-copy p:not(.lead) {color:var(--muted);font-size:16px;line-height:1.72;}
+    .product-copy p+p {margin-top:15px;}
+    .product-copy .emphasis {color:var(--cream)!important;font-weight:400;}
+    .product-scope {background:var(--night);padding:16px 7% 36px;}
+    .product-scope .inner {max-width:740px;}
+    .product-scope h2 {font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 17px;}
+    .product-scope .scope-grid {display:block;border-top:1px solid var(--line);}
+    .product-scope .scope-item {display:flex;align-items:flex-start;gap:14px;padding:15px 0;border:0;border-bottom:1px solid var(--line);background:transparent;}
+    .product-scope .scope-symbol {width:27px;font-size:23px;margin-top:1px;}
+    .product-scope .scope-item h3 {font-size:20px;margin-bottom:4px;}
+    .product-scope .scope-item p {font-size:16px;line-height:1.55;}
+    @media(max-width:650px) {
+      .product-visual {height:clamp(225px,65vw,310px);}
+      .product-copy {padding:11px 6% 27px;}
+      .product-scope {padding:12px 6% 30px;}
+    }
   </style>
 </head>
 <body>
@@ -130,40 +154,13 @@
     </div>
   </nav>
   <main>
-    <header class="hero compact-hero">
-      <div class="hero-inner">
+    <header class="product-introduction">
+      <div class="product-visual">
         <img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async">
-        <div class="copy">
-          <h1>Essenz-Reading</h1>
-          <p class="lead">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
-        </div>
-        <p class="compact-intro">Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst.</p>
+        <h1>Essenz-Reading</h1>
       </div>
-    </header>
-
-    <section class="section compact-overview" aria-labelledby="benefits-title">
-      <div class="inner">
-        <h2 id="benefits-title">Was dir das Reading eröffnet</h2>
-        <ul class="compact-benefits">
-          <li>Deinen inneren Kern und deine Bedürfnisse erkennen.</li>
-          <li>Deine Muster und inneren Zusammenhänge verstehen.</li>
-          <li>Deine einzigartige Kraft bewusst verkörpern.</li>
-        </ul>
-        <div class="reading-details">
-          <details class="faq-item">
-            <summary>Was ist im Reading enthalten?</summary>
-            <div class="faq-answer reading-answer"><div class="scope-grid">
-          <div class="scope-item"><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
-          <div class="scope-item"><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
-          <div class="scope-item"><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
-          <div class="scope-item"><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
-          <div class="scope-item"><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
-          <div class="scope-item"><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
-            </div></div>
-          </details>
-          <details class="faq-item">
-            <summary>Die Tiefe der Selbsterkenntnis</summary>
-            <div class="faq-answer reading-answer">
+      <div class="product-copy">
+        <p class="lead">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
           <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
           <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
           <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
@@ -171,26 +168,19 @@
           <p>Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst. In dem du erkennst, was deiner Natur entspricht, was dich unbewusst geprägt hat und welche Möglichkeiten sich dir durch dieses Bewusstsein eröffnen.</p>
           <p>Denn wahre Selbsterkenntnis endet nicht im Verstehen. Sie beginnt dort, lebendig zu werden, wo du das Erkannte integrierst und verkörperst.</p>
           <p class="emphasis">Es geht nicht darum, in dieser Welt jemand anderes zu werden. Es geht darum, dir selbst so tief zu begegnen, dass du dir erlaubst, in deiner ganzen Einzigartigkeit zu sein.</p>
-              <h3>Entdecke die Zusammenhänge in dir</h3>
-        <p class="section-intro">Jeder Mensch trägt eine einzigartige innere Architektur in sich. Seine Art zu fühlen, zu denken, zu lieben, Entscheidungen zu treffen und mit der Welt in Resonanz zu treten. In deinem Essenz-Reading betrachten wir diese Zusammenhänge in ihrer Ganzheit.</p>
-        <ul class="benefit-list">
-          <li><strong>Deine Identität</strong>Erkenne, was dich in deinem Kern ausmacht, unabhängig von äußeren Erwartungen und erlernten Rollen.</li>
-          <li><strong>Deine emotionale Welt</strong>Verstehe deine Bedürfnisse, deine Empfindsamkeit und die Dynamiken deines inneren Erlebens.</li>
-          <li><strong>Deine Beziehungen</strong>Erkenne, wie du Verbindung erlebst, Nähe gestaltest und welche unbewussten Muster darin wirken können.</li>
-          <li><strong>Deine innere Kraft</strong>Entdecke deine natürlichen Potenziale und die Qualitäten, die durch dich zum Ausdruck kommen möchten.</li>
-          <li><strong>Deine bewusste Entfaltung</strong>Erkenne, wo du dich bisher unbewusst begrenzt hast und wie du beginnen kannst, deine Individualität bewusst zu verkörpern.</li>
-        </ul>
-        <p class="section-intro" style="margin:22px 0 0">Es geht nicht darum, dich in ein System einzuordnen. Es geht darum, durch das Verstehen deiner individuellen Zusammenhänge einen freieren Zugang zu dir selbst zu entwickeln.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Meine Methodik</summary>
-            <div class="faq-answer reading-answer">
-        <p>Ich verbinde Astrologie, chinesische Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
-        <p>Ich mache die tieferen Zusammenhänge, Muster und Dynamiken in dir sichtbar und eröffne dir dadurch einen bewussteren Zugang zu dir selbst.</p>
-        <p class="emphasis">Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p>
-            </div>
-          </details>
+      </div>
+    </header>
+
+    <section class="section product-scope" aria-labelledby="scope-title">
+      <div class="inner">
+        <h2 id="scope-title">Das erwartet dich in deinem Essenz-Reading</h2>
+        <div class="scope-grid">
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
         </div>
       </div>
     </section>
@@ -211,6 +201,14 @@
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
       <div class="faq-list">
+        <details class="faq-item">
+          <summary>Wie ist deine Methodik aufgebaut?</summary>
+          <div class="faq-answer">
+        <p>Ich verbinde Astrologie, chinesische Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
+        <p>Ich mache die tieferen Zusammenhänge, Muster und Dynamiken in dir sichtbar und eröffne dir dadurch einen bewussteren Zugang zu dir selbst.</p>
+        <p class="emphasis">Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p>
+          </div>
+        </details>
         <details class="faq-item">
           <summary>Wie läuft das Essenz-Reading ab?</summary>
           <div class="faq-answer"><p>Nach deiner Buchung erstelle ich dein individuelles Reading innerhalb von 3–5 Tagen. Du erhältst es als PDF per E-Mail oder WhatsApp.</p><p>Anschließend hast du bewusst Raum, die Inhalte auf dich wirken zu lassen. Danach vereinbaren wir individuell einen Termin für dein persönliches 30-minütiges 1:1-Gespräch.</p></div>
