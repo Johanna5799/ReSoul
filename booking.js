@@ -8,8 +8,17 @@
   document.querySelector("#offer-price").textContent=offer.price;
   const birth=document.querySelector("#birth"), fields=[...birth.querySelectorAll("input")];
   const now=new Date(),dateField=document.querySelector("#date");dateField.min="1900-01-01";dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-  birth.hidden=!offer.birth;
-  fields.forEach(x=>{x.required=offer.birth;x.disabled=!offer.birth;});
+  const optional=key==="session";
+  birth.hidden=false;
+  fields.forEach(x=>{x.required=!optional;x.disabled=optional&&x.id==="known";});
+  if(optional){
+    document.querySelector("#birth-heading").textContent="Deine Geburtsdaten (freiwillig)";
+    document.querySelector("#birth-note").textContent="Wenn du möchtest, kannst du mir deine Geburtsdaten bereits bei der Buchung mitteilen. So kann ich dein Geburtshoroskop bei Bedarf in unsere Begegnung einbeziehen.";
+    document.querySelector('label[for="date"]').textContent="Geburtsdatum";
+    document.querySelector('label[for="time"]').textContent="Geburtsuhrzeit";
+    document.querySelector('label[for="place"]').textContent="Geburtsort und Land";
+    document.querySelector("#known").closest("label").hidden=true;
+  }
   let ready=false,busy=false,testVersion=null;
   const update=()=>{pay.disabled=!(ready&&form.checkValidity()&&!busy);};
   form.addEventListener("input",update);form.addEventListener("change",update);
