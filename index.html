@@ -992,6 +992,31 @@
     @media(max-width:800px) {
       .offer-card .offer-inclusions {padding-top:10px;margin-bottom:11px;font-size:13px;}
     }
+
+    /* Kundenstimmen */
+    .testimonials {background:linear-gradient(180deg,#061321,#020812);text-align:center;}
+    .testimonials .section-title {margin:0 auto 30px;}
+    .testimonial-track {display:flex;gap:18px;max-width:1180px;margin:0 auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;text-align:left;padding:2px 2px 12px;}
+    .testimonial-card {flex:0 0 calc((100% - 36px)/3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:linear-gradient(145deg,#102a42,#071422);border:1px solid var(--line);border-radius:14px;padding:24px;overflow-wrap:anywhere;}
+    .testimonial-quote {font-family:Georgia,"Times New Roman",serif;font-size:58px;line-height:.75;color:var(--gold-light);margin:7px 0 17px;}
+    .testimonial-card blockquote {color:var(--cream);font-size:16px;line-height:1.75;margin:0 0 20px;flex:1;}
+    .testimonial-card blockquote p+p {margin-top:12px;}
+    .testimonial-person {border-top:1px solid var(--line);padding-top:15px;}
+    .testimonial-name {display:block;font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--gold-light);}
+    .testimonial-offer {display:block;color:var(--muted);font-size:14px;margin-top:5px;}
+    .testimonial-controls {display:flex;justify-content:center;gap:14px;margin-top:15px;}
+    .testimonial-controls[hidden] {display:none;}
+    .testimonial-controls button {width:44px;height:44px;display:grid;place-items:center;appearance:none;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold-light);cursor:pointer;}
+    .testimonial-controls button:disabled {opacity:.3;cursor:default;}
+    .testimonial-controls button:focus-visible,.testimonial-track:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .testimonial-controls button span {display:block;width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+    .testimonial-controls button[data-direction="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+    @media(max-width:1050px) {.testimonial-card {flex-basis:calc((100% - 18px)/2);}}
+    @media(max-width:650px) {
+      .testimonials .section-title {margin-bottom:20px;}
+      .testimonial-track {gap:12px;scroll-padding-left:2px;}
+      .testimonial-card {flex-basis:100%;padding:22px;scroll-snap-stop:always;}
+    }
   </style>
 </head>
 
@@ -1147,6 +1172,43 @@
       Bei Fragen erreichst du mich auf
       <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer">Instagram</a>.
     </p>
+  </section>
+
+
+  <!-- KUNDENSTIMMEN -->
+  <section class="testimonials" id="kundenstimmen" aria-labelledby="testimonials-title">
+    <h2 class="section-title" id="testimonials-title">Stimmen zu ReSoul</h2>
+    <div class="testimonial-track" id="testimonial-track" tabindex="0" aria-label="Kundenstimmen">
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Johanna ist eine wahre Seelenleserin, die durch ihre Gabe mit dem Tool Astrologie tiefe Erkenntnisse und wahre Transformation und somit Wachstum schenkt.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Diana</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Das Reading hat mir geholfen. Es tat so gut zu lesen, verstehen, fühlen. Vieles hat mir noch keiner gesagt und es erklärt mir so viel.</p><p>Mein Umfeld ist verblüfft und verhält sich anders mir gegenüber. Mit mehr Respekt. Grenzen setzen ist noch nicht so leicht. Doch ich setze jetzt welche und es tut einfach so gut.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Denise</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Ich bin überwältigt von Erkenntnis, Wahrheit und Klarheit.</p><p>Es fallen jetzt noch Groschen, wenn ich mich wieder dem Reading hingebe.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Adnan</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Habe die letzten Tage zurückreflektiert, auch das mit den Angeboten, die mir zukommen werden. Einfach nur krass, einfach nur crazy. Jetzt gilt es bei mir einfach nur, zu- oder abzusagen.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Jermaine</span><span class="testimonial-offer">Monatsausblick</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Heftig, wirklich! Habe zu Ende gelesen und die Asteroiden haben erkannt, was ich nicht mal hätte ausdrücken können. Genauso fühle ich mich immer.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Sarah</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+    </div>
+    <div class="testimonial-controls" id="testimonial-controls" hidden aria-label="Kundenstimmen wechseln">
+      <button type="button" data-direction="-1" aria-label="Vorherige Kundenstimme"><span aria-hidden="true"></span></button>
+      <button type="button" data-direction="1" aria-label="Nächste Kundenstimme"><span aria-hidden="true"></span></button>
+    </div>
   </section>
 
   <!-- SO LÄUFT DEINE BUCHUNG AB -->
@@ -1348,6 +1410,28 @@
       mobile.addEventListener('change', update);
       window.addEventListener('resize', update);
       controls.hidden = false;
+      update();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const track = document.getElementById('testimonial-track');
+      const controls = document.getElementById('testimonial-controls');
+      const buttons = [...controls.querySelectorAll('button')];
+      const cards = [...track.querySelectorAll('.testimonial-card')];
+      function update() {
+        const max = track.scrollWidth - track.clientWidth;
+        controls.hidden = max < 3;
+        buttons[0].disabled = track.scrollLeft < 3;
+        buttons[1].disabled = track.scrollLeft >= max - 3;
+      }
+      buttons.forEach(button => button.addEventListener('click', () => {
+        const step = cards[1].offsetLeft - cards[0].offsetLeft;
+        track.scrollBy({left: Number(button.dataset.direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }));
+      track.addEventListener('scroll', update, {passive:true});
+      window.addEventListener('resize', update);
       update();
     })();
   </script>
