@@ -76,6 +76,50 @@
     .faq-answer li + li {margin-top:10px;}
     .faq-answer strong {color:var(--cream);}
     @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Ruhige Angebotsunterseite: kompakte Übersicht und vertiefende Inhalte auf Wunsch. */
+    .compact-hero {background:radial-gradient(ellipse at 18% 40%,rgba(8,43,80,.48),transparent 72%),var(--night);}
+    .compact-hero .hero-inner {max-width:860px;padding:42px 28px 30px;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px 34px;align-items:center;}
+    .compact-hero .visual {width:100%;height:auto;max-width:none;box-shadow:none;border:0;border-radius:6px;grid-row:span 2;}
+    .compact-hero h1 {font-size:clamp(29px,4.7vw,47px);margin-bottom:13px;overflow-wrap:normal;}
+    .compact-hero .lead {font-size:clamp(19px,2.7vw,27px);line-height:1.35;color:var(--cream);margin:0;}
+    .compact-intro {color:var(--muted);max-width:560px;font-size:16px;line-height:1.6;align-self:start;}
+    .compact-overview {padding:32px 7% 36px;background:var(--night);}
+    .compact-overview .inner {max-width:760px;}
+    .compact-overview h2 {font-size:clamp(26px,4vw,36px);margin-bottom:14px;}
+    .compact-benefits {margin:0 0 25px;padding-left:19px;color:var(--cream);font-size:16px;line-height:1.6;}
+    .compact-benefits li {padding-left:3px;margin:6px 0;}
+    .compact-benefits li::marker {color:var(--gold-light);}
+    .reading-details {border-top:1px solid var(--line);}
+    .reading-details summary {font-size:clamp(18px,2.4vw,21px);padding:17px 0;}
+    .reading-answer {padding-right:0;}
+    .reading-answer h3 {font-size:22px;color:var(--gold-light);margin:21px 0 10px;}
+    .reading-answer .scope-grid {display:block;}
+    .reading-answer .scope-item {display:block;padding:12px 0;border:0;background:none;}
+    .reading-answer .scope-item + .scope-item {border-top:1px solid var(--line);}
+    .reading-answer .scope-item h3 {font-size:19px;margin:0 0 5px;}
+    .reading-answer .benefit-list {display:block;}
+    .reading-answer .benefit-list li {border:0;padding:9px 0;}
+    .reading-answer .benefit-list strong {font-size:19px;}
+    .reading-answer .section-intro {margin:0 0 13px;}
+    .reading-answer .emphasis {color:var(--cream);}
+    .booking {padding:14px 7% 45px;}
+    .panel {box-shadow:none;border:1px solid var(--line);border-radius:8px;padding:26px 24px;max-width:600px;}
+    .panel h2 {font-size:clamp(24px,4.3vw,31px);margin-bottom:8px;}
+    .panel .price {font-size:42px;line-height:1.2;}
+    .panel .included {margin:14px 0 5px;padding:14px 0;gap:8px;font-size:16px;line-height:1.5;}
+    .panel .signoff {margin-top:12px;}
+    .faq {padding:40px 7% 46px;}
+    .faq .section-title {font-size:clamp(27px,4vw,36px);margin-bottom:20px;}
+    @media(max-width:650px) {
+      .nav-inner {min-height:60px;}
+      .compact-hero .hero-inner {grid-template-columns:minmax(0,34%) minmax(0,1fr);padding:25px 6% 14px;gap:16px 17px;}
+      .compact-hero .visual {grid-row:auto;}
+      .compact-hero h1 {font-size:clamp(25px,6.6vw,34px);line-height:1.14;margin-bottom:10px;}
+      .compact-hero .lead {font-size:clamp(17px,4.7vw,21px);}
+      .compact-intro {grid-column:1/-1;}
+      .compact-overview {padding:22px 6% 32px;}
+      .booking {padding:0 6% 36px;}
+    }
   </style>
 </head>
 <body>
@@ -86,12 +130,40 @@
     </div>
   </nav>
   <main>
-    <header class="hero">
+    <header class="hero compact-hero">
       <div class="hero-inner">
         <img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async">
         <div class="copy">
           <h1>Essenz-Reading</h1>
-          <p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
+          <p class="lead">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
+        </div>
+        <p class="compact-intro">Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst.</p>
+      </div>
+    </header>
+
+    <section class="section compact-overview" aria-labelledby="benefits-title">
+      <div class="inner">
+        <h2 id="benefits-title">Was dir das Reading eröffnet</h2>
+        <ul class="compact-benefits">
+          <li>Deinen inneren Kern und deine Bedürfnisse erkennen.</li>
+          <li>Deine Muster und inneren Zusammenhänge verstehen.</li>
+          <li>Deine einzigartige Kraft bewusst verkörpern.</li>
+        </ul>
+        <div class="reading-details">
+          <details class="faq-item">
+            <summary>Was ist im Reading enthalten?</summary>
+            <div class="faq-answer reading-answer"><div class="scope-grid">
+          <div class="scope-item"><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
+          <div class="scope-item"><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
+          <div class="scope-item"><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
+          <div class="scope-item"><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
+          <div class="scope-item"><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
+          <div class="scope-item"><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
+            </div></div>
+          </details>
+          <details class="faq-item">
+            <summary>Die Tiefe der Selbsterkenntnis</summary>
+            <div class="faq-answer reading-answer">
           <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
           <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
           <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
@@ -99,12 +171,7 @@
           <p>Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst. In dem du erkennst, was deiner Natur entspricht, was dich unbewusst geprägt hat und welche Möglichkeiten sich dir durch dieses Bewusstsein eröffnen.</p>
           <p>Denn wahre Selbsterkenntnis endet nicht im Verstehen. Sie beginnt dort, lebendig zu werden, wo du das Erkannte integrierst und verkörperst.</p>
           <p class="emphasis">Es geht nicht darum, in dieser Welt jemand anderes zu werden. Es geht darum, dir selbst so tief zu begegnen, dass du dir erlaubst, in deiner ganzen Einzigartigkeit zu sein.</p>
-        </div>
-      </div>
-    </header>
-    <section class="section benefits" aria-labelledby="benefits-title">
-      <div class="inner">
-        <h2 id="benefits-title">Entdecke die Zusammenhänge in dir</h2>
+              <h3>Entdecke die Zusammenhänge in dir</h3>
         <p class="section-intro">Jeder Mensch trägt eine einzigartige innere Architektur in sich. Seine Art zu fühlen, zu denken, zu lieben, Entscheidungen zu treffen und mit der Welt in Resonanz zu treten. In deinem Essenz-Reading betrachten wir diese Zusammenhänge in ihrer Ganzheit.</p>
         <ul class="benefit-list">
           <li><strong>Deine Identität</strong>Erkenne, was dich in deinem Kern ausmacht, unabhängig von äußeren Erwartungen und erlernten Rollen.</li>
@@ -114,27 +181,17 @@
           <li><strong>Deine bewusste Entfaltung</strong>Erkenne, wo du dich bisher unbewusst begrenzt hast und wie du beginnen kannst, deine Individualität bewusst zu verkörpern.</li>
         </ul>
         <p class="section-intro" style="margin:22px 0 0">Es geht nicht darum, dich in ein System einzuordnen. Es geht darum, durch das Verstehen deiner individuellen Zusammenhänge einen freieren Zugang zu dir selbst zu entwickeln.</p>
-      </div>
-    </section>
-    <section class="section scope" aria-labelledby="scope-title">
-      <div class="inner">
-        <h2 id="scope-title">Das erwartet dich in deinem Essenz-Reading</h2>
-        <div class="scope-grid">
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
-          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
-        </div>
-      </div>
-    </section>
-    <section class="section method" aria-labelledby="method-title">
-      <div class="inner">
-        <h2 id="method-title">Meine Methodik – Bewusstsein durch Selbsterkenntnis</h2>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Meine Methodik</summary>
+            <div class="faq-answer reading-answer">
         <p>Ich verbinde Astrologie, chinesische Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
         <p>Ich mache die tieferen Zusammenhänge, Muster und Dynamiken in dir sichtbar und eröffne dir dadurch einen bewussteren Zugang zu dir selbst.</p>
         <p class="emphasis">Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
     <section class="section booking" id="buchung" aria-labelledby="booking-title">
