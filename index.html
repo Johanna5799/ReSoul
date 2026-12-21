@@ -841,20 +841,23 @@
       .offer-visual {width:100%; align-self:center;}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
-    /* Luftigerer Einstieg und präsenteres Logo */
-    .hero {gap:clamp(38px,6vw,90px);padding-top:84px;padding-bottom:84px;}
-    .hero h1 {line-height:1.13;}
+    /* Ruhiger erster Eindruck, klare visuelle Hierarchie */
+    .hero {gap:clamp(38px,6vw,90px);padding-top:78px;padding-bottom:78px;}
+    .hero h1 {font-weight:400;font-size:clamp(36px,3.8vw,54px);line-height:1.16;margin-bottom:24px;}
+    .hero-lead {font-size:clamp(19px,2vw,24px);line-height:1.5;margin-bottom:18px;}
+    .hero-copy {color:#bfc9d5;font-size:16px;line-height:1.68;margin-bottom:28px;}
     .logo-wrap {width:min(490px,100%);}
     .logo-image {width:86%;}
     @media (max-width:800px) {
-      .hero {gap:38px;padding:52px 6% 54px;}
-      .hero h1 {font-size:clamp(28px,7vw,42px);line-height:1.15;margin-bottom:22px;}
-      .hero .eyebrow {margin-bottom:20px;line-height:1.5;}
-      .hero .gold-line {margin-bottom:22px;}
-      .hero-lead {font-size:clamp(19px,4.6vw,24px);line-height:1.5;margin-bottom:20px;}
-      .hero-copy {font-size:16px;line-height:1.7;margin-bottom:28px;}
-      .logo-wrap {width:min(245px,70%);}
+      .hero {grid-template-columns:1fr;gap:26px;padding:34px 7% 48px;text-align:center;}
+      .hero-center {grid-row:1;min-height:0;}
+      .hero-left {grid-row:2;max-width:540px;width:100%;margin:auto;}
+      .logo-wrap {width:min(245px,72%);}
       .logo-image {width:90%;}
+      .hero h1 {font-size:clamp(27px,6.6vw,38px);font-weight:400;line-height:1.19;margin:0 auto 18px;max-width:19ch;}
+      .hero-lead {font-size:clamp(17px,4.2vw,20px);line-height:1.5;margin:0 auto 18px;max-width:32ch;}
+      .hero-copy {font-size:15px;line-height:1.6;margin:0 auto 23px;max-width:38ch;color:#bfc9d5;}
+      .hero-left .button {min-height:44px;padding:13px 24px;}
     }
   </style>
 </head>
@@ -878,12 +881,10 @@
     <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
     <div class="hero-left">
-      <div class="eyebrow">Wahrheit · Bewusstsein · Transformation</div>
-      <h1>Was, wenn all das, was du bisher an dir hinterfragt hast, plötzlich einen Sinn ergibt?</h1>
-      <div class="gold-line"></div>
+      <h1>Was, wenn all das, was du an dir hinterfragst, plötzlich einen Sinn ergibt?</h1>
       <p class="hero-lead">Deine Art zu fühlen. Deine Art zu lieben. Die Muster, die dir immer wieder begegnen.</p>
-      <p class="hero-copy">ReSoul verbindet Astrologie, Numerologie, psychologische Perspektiven und Bewusstseinsarbeit, um dir einen tieferen Zugang zu dir selbst zu eröffnen.</p>
-      <a href="#angebote" class="button">Finde dein Reading</a>
+      <p class="hero-copy">Ich verbinde Astrologie, Numerologie, Psychologie und Bewusstseinsarbeit, um dir einen tieferen Zugang zu dir selbst zu geben.</p>
+      <a href="#angebote" class="button">Deine Reise beginnt hier</a>
     </div>
     <div class="hero-center">
       <div class="logo-wrap">
