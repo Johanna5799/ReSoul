@@ -923,6 +923,47 @@
     .faq-answer li + li {margin-top:10px;}
     .faq-answer strong {color:var(--cream);}
     @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Angebotskarten: randfüllende Motive und mobiler, wischbarer Slider */
+    .offer-card.has-visual {position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:14px;background:#071727;min-width:0;}
+    .offer-card.has-visual:first-child {background:#071727;border-color:var(--line);}
+    .offer-card.has-visual:hover {transform:none;}
+    .offer-art {position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;flex:none;background:#071727;}
+    .offer-art .offer-visual {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;margin:0;border:0;}
+    .offer-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 95%,rgba(7,23,39,.32));}
+    .offer-card-body {padding:24px;flex:1;min-width:0;width:100%;background:linear-gradient(155deg,#0b2034,#071320);}
+    .offer-card .offer-type {line-height:1.55;margin-bottom:12px;}
+    .offer-card .offer-bottom {margin-top:auto;}
+    .offer-slider-controls {display:none;}
+    @media(min-width:1100px) {
+      .offer-card.has-visual {display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);}
+      .offer-art {height:100%;aspect-ratio:auto;}
+      .offer-art .offer-visual {object-position:right bottom;}
+      .offer-art::after {background:linear-gradient(90deg,transparent 95%,rgba(7,23,39,.3));}
+      .offer-card-body {padding:25px 22px;}
+    }
+    @media(max-width:800px) {
+      .offer-grid {display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82vw,440px);gap:14px;max-width:none;margin-inline:-7vw;padding:4px max(7vw,calc(93vw - min(82vw,440px))) 9px 7vw;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none;align-items:stretch;}
+      .offer-grid::-webkit-scrollbar {display:none;}
+      .offer-card.has-visual {scroll-snap-align:start;scroll-snap-stop:always;}
+      .offer-card-body {padding:22px 19px;}
+      .offer-card .offer-type {letter-spacing:1px;}
+      .offer-card h3 {font-size:clamp(23px,6.6vw,30px);}
+      .offer-card .offer-tagline {font-size:18px;}
+      .offer-card .offer-bottom {gap:10px;}
+      .offer-card .offer-price {font-size:28px;}
+      .offer-card .offer-bottom .button {padding:12px 15px;}
+      .offer-slider-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0;}
+      .offer-slider-arrow,.offer-slider-dots button {appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--gold-light);border:0;cursor:pointer;padding:0;}
+      .offer-slider-arrow {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;}
+      .offer-slider-arrow:disabled {opacity:.3;cursor:default;}
+      .offer-slider-arrow span {width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+      .offer-slider-arrow[data-step="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+      .offer-slider-dots {display:flex;gap:0;align-items:center;}
+      .offer-slider-dots button {width:27px;height:44px;}
+      .offer-slider-dots button::after {content:"";width:7px;height:7px;border-radius:50%;background:rgba(240,206,130,.26);}
+      .offer-slider-dots button[aria-current="true"]::after {background:var(--gold-light);width:9px;height:9px;}
+      .offer-slider-controls button:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    }
   </style>
 </head>
 
@@ -992,9 +1033,9 @@
       <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
     </div>
 
-    <div class="offer-grid">
+    <div class="offer-grid" id="offer-slider" aria-label="ReSoul-Angebote">
       <article class="offer-card has-visual" id="essenz">
-        <img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async">
+        <div class="offer-art"><img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Dein innerer Kern · Selbsterkenntnis · Verkörperung</div>
         <h3>Essenz-Reading</h3>
@@ -1012,7 +1053,7 @@
       </article>
 
       <article class="offer-card has-visual" id="vertiefung">
-        <img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async">
+        <div class="offer-art"><img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
         <h3>Vertiefungsreading</h3>
@@ -1030,7 +1071,7 @@
       </article>
 
       <article class="offer-card has-visual" id="session">
-        <img class="offer-visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async">
+        <div class="offer-art"><img class="offer-visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Bewusstsein · Verbindung · Transformation</div>
         <h3>1:1-Session</h3>
@@ -1048,7 +1089,7 @@
       </article>
 
       <article class="offer-card has-visual" id="monatsausblick">
-        <img class="offer-visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" loading="lazy" decoding="async">
+        <div class="offer-art"><img class="offer-visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Orientierung · Klarheit · Entwicklung</div>
         <h3>Monatsausblick</h3>
@@ -1064,6 +1105,17 @@
         </div>
         </div>
       </article>
+    </div>
+
+    <div class="offer-slider-controls" id="offer-slider-controls" hidden aria-label="Angebote wechseln">
+      <button type="button" class="offer-slider-arrow" data-step="-1" aria-label="Vorheriges Angebot"><span aria-hidden="true"></span></button>
+      <div class="offer-slider-dots">
+        <button type="button" data-slide="0" aria-label="Essenz-Reading anzeigen" aria-current="true"></button>
+        <button type="button" data-slide="1" aria-label="Vertiefungsreading anzeigen"></button>
+        <button type="button" data-slide="2" aria-label="1:1-Session anzeigen"></button>
+        <button type="button" data-slide="3" aria-label="Monatsausblick anzeigen"></button>
+      </div>
+      <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
     </div>
 
     <p class="booking-note">
@@ -1233,6 +1285,42 @@
           item.querySelector('summary').focus();
         });
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const grid = document.getElementById('offer-slider');
+      const controls = document.getElementById('offer-slider-controls');
+      const cards = [...grid.querySelectorAll('.offer-card')];
+      const dots = [...controls.querySelectorAll('[data-slide]')];
+      const arrows = [...controls.querySelectorAll('[data-step]')];
+      const mobile = matchMedia('(max-width: 800px)');
+      let active = 0;
+      let target = null;
+      const left = () => grid.getBoundingClientRect().left + (parseFloat(getComputedStyle(grid).scrollPaddingLeft) || 0);
+      function update() {
+        if (!mobile.matches) return;
+        const edge = left();
+        active = cards.reduce((best, card, i) => Math.abs(card.getBoundingClientRect().left - edge) < Math.abs(cards[best].getBoundingClientRect().left - edge) ? i : best, 0);
+        dots.forEach((dot, i) => i === active ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
+        arrows[0].disabled = active === 0;
+        arrows[1].disabled = active === cards.length - 1;
+        if (target === active) target = null;
+      }
+      function go(i) {
+        if (!mobile.matches) return;
+        i = Math.max(0, Math.min(cards.length - 1, i));
+        target = i;
+        grid.scrollTo({left: grid.scrollLeft + cards[i].getBoundingClientRect().left - left(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+      dots.forEach(dot => dot.addEventListener('click', () => go(Number(dot.dataset.slide))));
+      arrows.forEach(arrow => arrow.addEventListener('click', () => go((target ?? active) + Number(arrow.dataset.step))));
+      grid.addEventListener('scroll', update, {passive:true});
+      grid.addEventListener('touchstart', () => {target = null;}, {passive:true});
+      mobile.addEventListener('change', update);
+      window.addEventListener('resize', update);
+      controls.hidden = false;
+      update();
     })();
   </script>
 </body>
