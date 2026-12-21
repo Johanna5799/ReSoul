@@ -23,6 +23,22 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
     if(birthPlace.length<2||birthPlace.length>180)throw Error("Bitte ergänze deinen Geburtsort.");
     if(data.birthConfirmed!==true)throw Error("Bitte bestätige, dass deine genaue Geburtsuhrzeit bekannt ist.");
   }
+
+  else{
+    // Voluntary 1:1 birth details: accept missing fields independently; validate supplied values.
+    birthDate=trim(data.birthDate,10)||null;
+    birthTime=trim(data.birthTime,12)||null;
+    birthPlace=trim(data.birthPlace,180)||null;
+    if(birthDate!==null){
+      const date=new Date(birthDate+"T00:00:00Z");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==birthDate||birthDate>today||birthDate.slice(0,4)<"1900")throw Error("Bitte prüfe dein Geburtsdatum.");
+    }
+    if(birthTime!==null){
+      if(/^([01]\d|2[0-3]):[0-5]\d:00(?:\.0+)?$/.test(birthTime))birthTime=birthTime.slice(0,5);
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime))throw Error("Bitte prüfe deine Geburtsuhrzeit (Stunden und Minuten).");
+    }
+    if(birthPlace!==null&&(birthPlace.length<2||birthPlace.length>180))throw Error("Bitte prüfe deinen Geburtsort.");
+  }
   return {offer:data.offer,name,email,birthDate,birthTime,birthPlace};
 }
 // This remains disabled until legal copy, deployment settings, tax settings and a test checkout are approved.
