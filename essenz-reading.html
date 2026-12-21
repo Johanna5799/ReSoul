@@ -144,6 +144,22 @@
       .product-copy {padding:11px 6% 27px;}
       .product-scope {padding:12px 6% 30px;}
     }
+    /* Vollständiges Motiv und durchgehende Inhalts- und Buchungsfläche */
+    .product-visual {height:auto;overflow:visible;padding:23px 6% 0;background:radial-gradient(ellipse at 50% 35%,rgba(8,43,80,.48),transparent 72%);}
+    .product-visual .visual {position:static;inset:auto;display:block;width:min(100%,365px);height:auto;max-height:none;object-fit:contain;object-position:center;margin:0 auto;border:0;box-shadow:none;}
+    .product-visual::after {display:none;}
+    .product-visual h1 {position:static;margin:23px 0 0;color:var(--cream);text-align:center;line-height:1.15;}
+    .product-scope .inner {background:transparent;}
+    .product-scope .booking-inline {padding:26px 0 0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:0;}
+    .booking-inline .button {max-width:460px;margin:0 auto;}
+    @media(max-width:650px) {
+      .product-visual {padding-top:16px;}
+      .product-visual .visual {width:min(100%,320px);}
+      .product-visual h1 {margin-top:19px;}
+      .product-scope .booking-inline {padding-top:24px;}
+    }
   </style>
 </head>
 <body>
@@ -182,32 +198,28 @@
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
         </div>
-      </div>
-    </section>
-    <section class="section booking" id="buchung" aria-labelledby="booking-title">
-      <div class="panel">
-        <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
-        <p class="price">177 €</p>
-        <p class="caption">Einmalige Zahlung</p>
-        <ul class="included">
-          <li>Individuell erstelltes Essenz-Reading als PDF</li>
-          <li>Bearbeitungszeit: 3–5 Tage</li>
-          <li>30 Minuten persönliches 1:1-Gespräch</li>
-        </ul>
-        <a class="button" href="buchung.html?angebot=essenz">Jetzt Essenz-Reading buchen</a>
-        <p class="signoff">Dein Weg beginnt hier.</p>
+        <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
+          <div class="panel">
+            <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
+            <p class="price">177 €</p>
+            <p class="caption">Einmalige Zahlung</p>
+            <ul class="included">
+              <li>Individuell erstelltes Essenz-Reading als PDF</li>
+              <li>Bearbeitungszeit: 3–5 Tage</li>
+              <li>30 Minuten persönliches 1:1-Gespräch</li>
+            </ul>
+            <a class="button" href="buchung.html?angebot=essenz">Jetzt Essenz-Reading buchen</a>
+            <p class="signoff">Dein Weg beginnt hier.</p>
+          </div>
+        </section>
       </div>
     </section>
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
       <div class="faq-list">
         <details class="faq-item">
-          <summary>Wie ist deine Methodik aufgebaut?</summary>
-          <div class="faq-answer">
-        <p>Ich verbinde Astrologie, chinesische Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
-        <p>Ich mache die tieferen Zusammenhänge, Muster und Dynamiken in dir sichtbar und eröffne dir dadurch einen bewussteren Zugang zu dir selbst.</p>
-        <p class="emphasis">Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p>
-          </div>
+          <summary>Wie arbeitest du bei ReSoul?</summary>
+          <div class="faq-answer"><p>Ich verbinde Astrologie, Numerologie, chinesische Astrologie, Psychologie und Bewusstseinsarbeit – je nach Angebot auf unterschiedliche Weise.</p><p>Ich mache tiefere Zusammenhänge, Muster und Dynamiken sichtbar, um dir einen bewussteren Zugang zu dir selbst zu eröffnen. In persönlichen Gesprächen arbeite ich intuitiv und orientiere mich an deinem individuellen Anliegen.</p><p>Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p></div>
         </details>
         <details class="faq-item">
           <summary>Wie läuft das Essenz-Reading ab?</summary>
