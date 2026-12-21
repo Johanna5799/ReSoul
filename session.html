@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1:1-Session | ReSoul</title>
+  <meta name="description" content="Eine Begegnung auf Augenhöhe: 60 Minuten individuelle, bewusstseinsorientierte 1:1-Begleitung mit Johanna von ReSoul.">
+  <style>
+    :root{color-scheme:dark;--night:#020812;--night-2:#041426;--gold:#d9a84e;--gold-light:#f0ce82;--cream:#f5ecdc;--muted:#b8c0ca;--line:rgba(217,168,78,.28)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--night);color:var(--cream);font:16px/1.75 Arial,Helvetica,sans-serif}
+    h1,h2,h3,.brand,.price{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.16}
+    h1,h2,h3,p{margin:0}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:2px solid var(--gold-light);outline-offset:5px}
+    .nav{border-bottom:1px solid var(--line);background:var(--night)}
+    .nav-inner{max-width:1180px;min-height:76px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:29px;color:var(--gold-light)}
+    .back{font-size:14px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px}
+    .hero{background:radial-gradient(ellipse at 15% 35%,rgba(8,43,80,.72),transparent 65%),var(--night)}
+    .hero-inner{max-width:1180px;margin:auto;padding:76px 28px 72px;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(36px,6vw,88px);align-items:center}
+    .visual{display:block;width:100%;max-width:380px;height:auto;margin:auto;border:1px solid var(--line);box-shadow:0 16px 70px #0005}
+    h1{font-size:clamp(38px,5vw,62px);color:var(--gold-light);margin-bottom:20px}
+    .lead{font:normal clamp(23px,3vw,32px)/1.32 Georgia,serif;margin:0 0 25px;max-width:620px}
+    .copy{max-width:650px}
+    .copy p+p{margin-top:16px}
+    .copy p{color:var(--muted)}
+    .copy .emphasis{color:var(--cream);font-weight:600}
+    .section{padding:65px 28px}
+    .inner{max-width:940px;margin:auto}
+    h2{font-size:clamp(29px,4vw,43px);margin-bottom:22px}
+    .benefits{background:var(--night-2);border-block:1px solid var(--line)}
+    .section-intro{max-width:750px;color:var(--muted);margin-bottom:23px}
+    .benefit-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+    .benefit-list li{border-top:1px solid var(--line);padding:19px 0;color:var(--muted)}
+    .benefit-list strong{display:block;color:var(--gold-light);font:normal 21px/1.35 Georgia,serif;margin-bottom:6px}
+    .scope{background:linear-gradient(145deg,#07192c,#020812);border-bottom:1px solid var(--line)}
+    .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .scope-item{display:flex;align-items:flex-start;gap:15px;padding:22px;border:1px solid var(--line);background:rgba(8,27,48,.65)}
+    .scope-symbol{color:var(--gold-light);font:28px/1.2 Georgia,serif;width:30px;text-align:center;flex:none}
+    .scope-item h3{color:var(--gold-light);font-size:21px;margin-bottom:8px}
+    .scope-item p{color:var(--muted);font-size:16px;line-height:1.55}
+    @media(max-width:650px){.scope-grid{grid-template-columns:1fr}.scope-item{padding:18px}}
+    .method{background:radial-gradient(ellipse at 80% 60%,rgba(8,43,80,.35),transparent 60%),var(--night)}
+    .method .inner{max-width:780px}
+    .method p{color:var(--muted);margin-bottom:12px}
+    .method .emphasis{color:var(--gold-light);font-weight:600;margin-bottom:0}
+    .booking{padding-top:8px;padding-bottom:78px;background:var(--night)}
+    .panel{max-width:640px;margin:auto;padding:clamp(28px,6vw,48px);background:linear-gradient(145deg,#0b2238,#04101d);border:1px solid var(--line);text-align:center;box-shadow:0 20px 70px #0005}
+    .panel h2{font-size:clamp(27px,4vw,37px);color:var(--gold-light);margin-bottom:18px}
+    .price{font-size:50px;color:var(--gold-light)}
+    .caption{font-size:14px;color:var(--muted)}
+    .included{list-style:none;padding:22px 0;margin:20px 0 5px;border-top:1px solid var(--line);text-align:left;display:grid;gap:14px}
+    .included li{display:flex;gap:12px;align-items:baseline}
+    .included li::before{content:"✓";color:var(--gold-light);flex:none}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,#f0d18a,#c6943f);color:#07101b;font-weight:700;font-size:15px;transition:transform .2s ease}
+    .button:hover{transform:translateY(-2px)}
+    .signoff{font:italic 18px/1.4 Georgia,serif;color:var(--gold-light);margin-top:18px}
+    footer{border-top:1px solid var(--line);padding:25px 28px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:800px){.hero-inner{grid-template-columns:1fr;padding:38px 7% 48px;gap:28px}.visual{max-width:250px}.section{padding:47px 7%}.booking{padding-top:0}.benefit-list{grid-template-columns:1fr}.nav-inner{padding:12px 7%}.copy{max-width:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="ReSoul Startseite">ReSoul</a>
+      <a class="back" href="./#angebote">Zurück zu den Angeboten</a>
+    </div>
+  </nav>
+  <main>
+    <header class="hero">
+      <div class="hero-inner">
+        <img class="visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" decoding="async">
+        <div class="copy">
+          <h1>1:1-Session</h1>
+          <p class="lead" style="color:var(--cream)">Eine Begegnung auf Augenhöhe. Ein Raum für tiefgreifende Veränderung.</p>
+          <p>In einer Begegnung, in der wir wirklich sein dürfen, kann sich etwas in uns öffnen, das bisher keinen Raum gefunden hat.</p>
+          <p>Ich eröffne dir einen Raum, in dem du mit allem sein darfst, was dich innerlich bewegt. In dem wir gemeinsam dorthin schauen, wo deine Muster ihren Ursprung haben und unbewusste Dynamiken dein Erleben beeinflussen.</p>
+          <p>Dabei begleite ich dich, die tieferen Zusammenhänge in dir zu erkennen, deiner eigenen Wahrheit zu begegnen und neue Möglichkeiten für dich zu erschließen.</p>
+          <p>Unsere Begegnung folgt keinem vorgegebenen Konzept. Sie entsteht aus deinem individuellen Anliegen und dem, was sich in diesem Moment in dir zeigt.</p>
+          <p>Du darfst fühlen, hinterfragen, erkennen und integrieren.</p>
+          <p class="emphasis">Denn dort, wo du dir selbst in deiner Ganzheit begegnen darfst, kann Veränderung aus dir heraus entstehen.</p>
+        </div>
+      </div>
+    </header>
+    <section class="section scope" aria-labelledby="scope-title">
+      <div class="inner">
+        <h2 id="scope-title">Was sich in unserer Begegnung eröffnen kann</h2>
+        <div class="scope-grid">
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◎</span><div><h3>Selbsterkenntnis &amp; Bewusstsein</h3><p>Erkenne die tieferen Zusammenhänge deines Erlebens und bringe unbewusste Muster und Dynamiken ins Bewusstsein.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Klarheit &amp; Orientierung</h3><p>Finde Zugang zu deinen Gefühlen, Bedürfnissen und deiner inneren Wahrheit. Erkenne, was deinem weiteren Weg entspricht.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">↻</span><div><h3>Innere Transformation</h3><p>Erschließe neue Handlungsmöglichkeiten und schaffe Raum für tiefgreifende Veränderung.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Selbstführung</h3><p>Verkörpere deine Erkenntnisse zunehmend im Alltag und stärke das Vertrauen in dich und deine Entscheidungen.</p></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="section method" aria-labelledby="method-title">
+      <div class="inner">
+        <h2 id="method-title">Meine Arbeitsweise – Bewusstsein durch Begegnung</h2>
+        <p>In meiner Arbeit verbinde ich psychologische Zusammenhänge, Bewusstseinsarbeit und bei Bedarf astrologische Perspektiven.</p>
+        <p>Dabei lasse ich mich intuitiv von dem leiten, was sich in unserer Begegnung zeigt, und gestalte den gemeinsamen Raum individuell nach deinem Anliegen.</p>
+        <p class="emphasis">Im Mittelpunkt steht nicht, wer du werden sollst, sondern was sich durch Bewusstsein in dir verändern kann.</p>
+      </div>
+    </section>
+    <section class="section booking" id="buchung" aria-labelledby="booking-title">
+      <div class="panel">
+        <h2 id="booking-title">Dein Raum für Veränderung</h2>
+        <p class="price">188 €</p>
+        <p class="caption">Einmalige Zahlung</p>
+        <ul class="included">
+          <li>60 Minuten persönlicher 1:1-Austausch</li>
+          <li>Individuelle, bewusstseinsorientierte Begleitung</li>
+          <li>Persönliche Terminvereinbarung</li>
+        </ul>
+        <p class="caption" style="margin:0 0 20px">Nach deiner Buchung vereinbaren wir deinen Termin persönlich über WhatsApp oder per E-Mail.</p>
+        <a class="button" href="buchung.html?angebot=session">Jetzt 1:1-Session buchen</a>
+        <p class="signoff">Dein Weg beginnt hier.</p>
+      </div>
+    </section>
+  </main>
+  <footer>© 2027 ReSoul · Johanna Hamann</footer>
+</body>
+</html>
