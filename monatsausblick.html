@@ -76,6 +76,52 @@
     .faq-answer li + li {margin-top:10px;}
     .faq-answer strong {color:var(--cream);}
     @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+
+    /* Einheitliche Angebotsdetails und direkt anschließende Buchungsfläche */
+    .nav-inner {min-height:76px;}
+    .panel h2 {font-size:clamp(24px,4.3vw,31px);margin-bottom:8px;}
+    .panel .price {font-size:42px;line-height:1.2;}
+    .panel .included {gap:8px;font-size:16px;line-height:1.5;}
+    .panel .signoff {margin-top:12px;}
+    .faq {padding:40px 7% 46px;}
+    .faq .section-title {font-size:clamp(27px,4vw,36px);margin-bottom:20px;}
+    .product-scope {background:var(--night);padding:16px 7% 36px;}
+    .product-scope .inner {max-width:740px;background:transparent;}
+    .product-scope h2 {font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 17px;}
+    .product-scope .scope-item {display:flex;align-items:flex-start;gap:14px;}
+    .product-scope .scope-symbol {width:27px;font-size:23px;margin-top:1px;}
+    .product-scope .scope-item p {font-size:16px;line-height:1.65;}
+    .product-scope .booking-inline {padding:0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;width:100%;padding:clamp(25px,5vw,36px);border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#0b2238,#04101d);box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:1px solid var(--line);}
+    .booking-inline .button {max-width:460px;margin:0 auto;}
+    .reading-answer .section-intro {margin:0 0 13px;}
+    .reading-answer .emphasis {color:var(--cream);}
+    .benefit-disclosure .section-intro:last-child {margin:12px 0 0;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--gold-light);}
+    /* Zwei geschlossene Inhaltsbereiche, geöffnet mit klaren Trennlinien statt Einzelrahmen. */
+    .benefit-disclosure,.scope-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--night-2);margin:0 0 12px;}
+    .benefit-disclosure summary,.scope-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary,.scope-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list,.product-scope .scope-grid {display:block;border:0;margin:0;}
+    .benefit-disclosure .benefit-list {margin:10px 0 14px;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:17px 0;line-height:1.65;}
+    .benefit-disclosure .benefit-list li:last-child,.product-scope .scope-item:last-child {border-bottom:0;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-size:21px;line-height:1.35;margin-bottom:7px;}
+    .product-scope .scope-item p {line-height:1.65;}
+    .product-scope .booking-inline {padding-top:0;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary,.scope-disclosure summary {padding:15px 14px;font-size:20px;}
+      .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:14px 14px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:16px 0;}
+    }
+
+    @media(max-width:650px) {
+      .nav-inner {min-height:60px;}
+      .product-scope {padding:12px 6% 30px;}
+      .product-scope .booking-inline .panel {padding:24px 18px;}
+    }
   </style>
 </head>
 <body>
@@ -101,27 +147,21 @@
         </div>
       </div>
     </header>
-    <section class="section scope" aria-labelledby="scope-title">
+    <section class="section product-scope" aria-labelledby="scope-title">
       <div class="inner">
-        <h2 id="scope-title">Was dein Monatsausblick dir eröffnet</h2>
-        <div class="scope-grid">
+        <details class="faq-item scope-disclosure">
+          <summary id="scope-title">Was dein Monatsausblick dir eröffnet</summary>
+          <div class="faq-answer reading-answer">
+            <div class="scope-grid">
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◎</span><div><h3>Deine aktuellen Energien</h3><p>Die astrologischen Transite der kommenden vier Wochen und deine Sekundärprogressionen in Verbindung mit deinem Geburtshoroskop.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Neu- &amp; Vollmonde</h3><p>Erkenne, welche persönlichen Lebensthemen die Mondphasen berühren und welche Entwicklungsimpulse damit verbunden sind.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine Entwicklungsthemen</h3><p>Erkenne, welche Lebensbereiche an Bedeutung gewinnen und worauf du deinen Fokus richten kannst.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Deine Möglichkeiten &amp; Potenziale</h3><p>Entdecke die Chancen, Herausforderungen und Entwicklungsmöglichkeiten der kommenden Wochen.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Deine bewusste Ausrichtung</h3><p>Individuelle Impulse, um die Energien der kommenden Wochen bewusst für dich und deinen persönlichen Weg zu nutzen.</p></div></div>
         </div>
-      </div>
-    </section>
-    <section class="section method" aria-labelledby="method-title">
-      <div class="inner">
-        <h2 id="method-title">Meine Methodik – Bewusstsein durch Orientierung</h2>
-        <p>Ich verbinde die aktuellen astrologischen Transite und Sekundärprogressionen mit deinem individuellen Geburtshoroskop.</p>
-        <p>Dabei betrachte ich ihre Wechselwirkungen, um sowohl die aktuellen Entwicklungsimpulse als auch deine tieferliegenden inneren Entwicklungsprozesse sichtbar zu machen.</p>
-        <p class="emphasis">Denn Bewusstsein eröffnet dir die Möglichkeit, deinen Weg aktiv mitzugestalten.</p>
-      </div>
-    </section>
-    <section class="section booking" id="buchung" aria-labelledby="booking-title">
+          </div>
+        </details>
+        <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Dein persönlicher Monatsausblick</h2>
         <p class="price">55 €</p>
@@ -133,6 +173,8 @@
         </ul>
         <a class="button" href="buchung.html?angebot=monatsausblick">Jetzt Monatsausblick buchen</a>
         <p class="signoff">Dein Weg beginnt hier.</p>
+      </div>
+    </section>
       </div>
     </section>
     <section class="faq" id="faq" aria-labelledby="faq-title">
