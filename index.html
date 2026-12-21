@@ -907,6 +907,22 @@
       .hero-minimal h1 {font-size:clamp(22px,6.1vw,28px);margin-bottom:26px;}
       .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
     }
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
   </style>
 </head>
 
@@ -929,6 +945,7 @@
             <a href="#angebote">Angebote</a>
             <a href="#session">1:1</a>
             <a href="#about">Über mich</a>
+            <a href="#faq">FAQ</a>
             <a href="#kontakt">Kontakt</a>
           </div>
         </details>
@@ -1128,6 +1145,41 @@
         in dem du dich wieder daran erinnerst,
         wer du unter all den Schichten längst bist.
       </p>
+    </div>
+  </section>
+
+  <!-- HÄUFIG GESTELLTE FRAGEN -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Was ist ein Reading bei ReSoul?</summary>
+        <div class="faq-answer"><p>Ein Reading ist eine individuell auf dich abgestimmte Analyse auf Grundlage deiner persönlichen Geburtsdaten. Ich verbinde astrologische, numerologische und psychologische Ansätze, um dir innere Zusammenhänge bewusst zu machen und einen tieferen Zugang zu dir selbst zu eröffnen.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Wie läuft das Reading ab?</summary>
+        <div class="faq-answer"><p>Nach deiner Buchung erstelle ich dein individuelles Reading, das du als PDF per E-Mail oder WhatsApp erhältst.</p><p>Beim Essenz- und Vertiefungsreading hast du anschließend bewusst Raum, die Inhalte auf dich wirken zu lassen. Danach vereinbaren wir individuell einen Termin für dein persönliches 30-minütiges 1:1-Gespräch.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Brauche ich Vorkenntnisse?</summary>
+        <div class="faq-answer"><p>Nein. 😊</p><p>Alle Inhalte werden verständlich und zugänglich vermittelt. Begriffe, Zusammenhänge und Dynamiken werden so erklärt, dass du sie nachvollziehen und in deinen Alltag integrieren kannst.</p><p>Du wirst dort abgeholt, wo du gerade stehst.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Welche Daten benötigst du von mir?</summary>
+        <div class="faq-answer"><p>Für dein individuelles Reading benötige ich deinen vollständigen Geburtsnamen, dein Geburtsdatum, deine Geburtszeit und deinen Geburtsort.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Was ist, wenn ich meine genaue Geburtszeit nicht kenne?</summary>
+        <div class="faq-answer"><p>Auch ohne genaue Geburtszeit ist ein Reading grundsätzlich möglich. Manche astrologischen Bereiche lassen sich jedoch nicht eindeutig bestimmen. Kontaktiere mich in diesem Fall gerne vor deiner Buchung, damit wir gemeinsam schauen, was möglich ist.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Welches Reading passt zu mir?</summary>
+        <div class="faq-answer"><ul><li><strong>Essenz-Reading:</strong> Wenn du deinen inneren Kern erkennen und einen tieferen Zugang zu dir selbst entwickeln möchtest.</li><li><strong>Vertiefungsreading:</strong> Wenn du die tieferliegenden Dynamiken, karmischen Themen und Entwicklungspotenziale deiner Seele erkunden möchtest.</li><li><strong>Monatsüberblick:</strong> Wenn du dir Orientierung für die kommenden Wochen wünschst und die Möglichkeiten erkennen möchtest, die sich dir eröffnen.</li></ul></div>
+      </details>
+      <details class="faq-item">
+        <summary>Kann ich das Vertiefungsreading auch ohne vorheriges Essenz-Reading buchen?</summary>
+        <div class="faq-answer"><p>Ja. Das Vertiefungsreading baut auf dem Verständnis deiner Grundenergien auf. Wenn du dir dieser bereits bewusst bist, kannst du es auch unabhängig vom Essenz-Reading buchen.</p><p>Solltest du dich gerade erst auf den Weg der Selbsterkenntnis begeben, empfehle ich dir, mit dem Essenz-Reading zu beginnen.</p></div>
+      </details>
     </div>
   </section>
 
