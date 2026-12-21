@@ -467,6 +467,26 @@
       margin-bottom: 24px;
     }
 
+    .offer-inclusions {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .offer-inclusions li {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .offer-inclusions li::before {
+      content: "✓";
+      color: var(--gold-light);
+      flex: none;
+    }
+
     .offer-bottom {
       margin-top: auto;
       border-top: 1px solid var(--line);
@@ -890,7 +910,10 @@
         <h3>Essenz-Reading</h3>
         <p class="offer-tagline">Dein innerer Kern, deine einzigartige Energie und dein individuelles Potenzial.</p>
         <p>Erkenne, was dich ausmacht, verstehe deine inneren Zusammenhänge und entwickle einen tieferen Zugang zu dir selbst.</p>
-        <p class="offer-detail">Individuelle PDF-Ausarbeitung · inklusive 30 Minuten persönlicher Integration.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Individuelle Analyse deines inneren Kerns als PDF</li>
+          <li>Inklusive 30 Minuten persönlicher Integration</li>
+        </ul>
         <div class="offer-bottom">
           <span class="offer-price">177 €</span>
           <a href="essenz-reading.html" class="button" aria-label="Mehr über das Essenz-Reading erfahren">Mehr erfahren</a>
@@ -901,11 +924,14 @@
       <article class="offer-card has-visual" id="vertiefung">
         <img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async">
         <div class="offer-card-body">
-        <div class="offer-type">Innere Kräfte · Entwicklung · Transformation</div>
+        <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
         <h3>Vertiefungsreading</h3>
         <p class="offer-tagline">Die verborgene Struktur deiner Seele und deine tieferliegenden Kräfte.</p>
         <p>Erkenne, was dich auf einer tieferen Ebene bewegt, welche unbewussten Dynamiken deinen Entwicklungsweg prägen und welches transformative Potenzial in dir liegt.</p>
-        <p class="offer-detail">Weiterführende Tiefenanalyse als PDF · inklusive 30 Minuten persönlicher Integration.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Weiterführende Tiefenanalyse als PDF</li>
+          <li>Inklusive 30 Minuten persönlicher Integration</li>
+        </ul>
         <div class="offer-bottom">
           <span class="offer-price">204 €</span>
           <a href="buchung.html?angebot=vertiefung" class="button" aria-label="Vertiefungsreading buchen">Jetzt buchen</a>
