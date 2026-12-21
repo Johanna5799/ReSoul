@@ -60,6 +60,22 @@
     footer{border-top:1px solid var(--line);padding:25px 28px;text-align:center;color:var(--muted);font-size:13px}
     @media(max-width:800px){.hero-inner{grid-template-columns:1fr;padding:38px 7% 48px;gap:28px}.visual{max-width:250px}.section{padding:47px 7%}.booking{padding-top:0}.benefit-list{grid-template-columns:1fr}.nav-inner{padding:12px 7%}.copy{max-width:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
   </style>
 </head>
 <body>
@@ -117,6 +133,27 @@
         <p class="caption" style="margin:0 0 20px">Nach deiner Buchung vereinbaren wir deinen Termin persönlich über WhatsApp oder per E-Mail.</p>
         <a class="button" href="buchung.html?angebot=session">Jetzt 1:1-Session buchen</a>
         <p class="signoff">Dein Weg beginnt hier.</p>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Wie läuft die 1:1-Session ab?</summary>
+          <div class="faq-answer"><p>Unsere Begegnung dauert 60 Minuten und richtet sich individuell nach deinem Anliegen. Wir schauen gemeinsam auf das, was dich innerlich bewegt, und auf die Zusammenhänge, die für dich gerade wichtig sind.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Muss ich vorher ein Reading gebucht haben?</summary>
+          <div class="faq-answer"><p>Nein. Du kannst die 1:1-Session unabhängig von einem Reading buchen.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Wie vereinbaren wir unseren Termin?</summary>
+          <div class="faq-answer"><p>Nach deiner Buchung sprechen wir deinen Termin persönlich über WhatsApp oder per E-Mail ab.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Muss ich mich auf die Session vorbereiten?</summary>
+          <div class="faq-answer"><p>Unsere Begegnung folgt keinem vorgegebenen Konzept. Du darfst mit dem kommen, was dich gerade bewegt.</p></div>
+        </details>
       </div>
     </section>
   </main>
