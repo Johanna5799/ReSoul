@@ -861,17 +861,35 @@
       .hero-copy {font-size:16px;line-height:1.65;margin:0 auto 24px;max-width:38ch;color:#bfc9d5;}
       .hero-left .button {min-height:44px;padding:13px 24px;}
     }
-    /* Übersichtliche, greifbare Navigation mit großzügigen Klickflächen */
-    .nav {background:#061322;border-bottom:1px solid rgba(217,168,78,.32);}
-    .nav-inner {min-height:74px;gap:24px;padding:12px 5%;}
-    .nav-menu {gap:10px;justify-content:flex-end;}
-    .nav-menu a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 19px;border:1px solid rgba(240,206,130,.26);border-radius:8px;background:rgba(217,168,78,.055);color:var(--gold-light);font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;transition:background .2s,border-color .2s,color .2s;}
-    .nav-menu a:hover,.nav-menu a:focus-visible {background:rgba(217,168,78,.13);border-color:var(--gold-light);color:var(--cream);}
-    @media (max-width:800px) {
-      .nav-inner {min-height:0;padding:13px 5%;display:block;}
-      .nav .brand {display:none;}
-      .nav-menu {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;padding:0;}
-      .nav-menu a {min-height:44px;padding:8px 4px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;letter-spacing:0;text-align:center;border-radius:8px;}
+    /* Kompakte, dauerhaft sichtbare ReSoul-Navigation */
+    html {scroll-padding-top:82px;}
+    body {overflow-x:clip;}
+    .nav {position:sticky;top:0;z-index:100;background:#061322;border-bottom:1px solid rgba(217,168,78,.28);}
+    .nav .nav-inner {display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px;padding:8px 5%;}
+    .nav-brand {display:inline-flex;align-items:center;gap:7px;flex-shrink:0;color:var(--gold-light);font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1;white-space:nowrap;}
+    .nav-emblem {display:block;width:40px;height:40px;position:relative;overflow:hidden;flex:none;}
+    .nav-emblem img {position:absolute;width:52px;height:auto;max-width:none;top:-2px;left:50%;transform:translateX(-50%);}
+    .nav-actions {display:flex;align-items:center;gap:8px;margin-left:auto;position:relative;}
+    .nav-control {display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid transparent;border-radius:9px;cursor:pointer;list-style:none;color:var(--gold-light);transition:background .2s,border-color .2s;}
+    .nav-control::-webkit-details-marker {display:none;}
+    .nav-control:hover,.nav-popover[open] .nav-control {background:rgba(217,168,78,.09);border-color:rgba(217,168,78,.3);}
+    .nav-control:focus-visible,.nav-brand:focus-visible,.nav-panel a:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .nav-bell-icon {display:block;width:15px;height:16px;border:1.6px solid currentColor;border-radius:9px 9px 3px 3px;position:relative;margin-top:-5px;}
+    .nav-bell-icon::before {content:"";position:absolute;bottom:-3px;left:-4px;right:-4px;height:1.6px;background:currentColor;border-radius:3px;}
+    .nav-bell-icon::after {content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;border-radius:0 0 50% 50%;background:currentColor;transform:translateX(-50%);}
+    .nav-menu-icon {display:grid;gap:5px;width:21px;}
+    .nav-menu-icon span {display:block;height:1.6px;background:currentColor;border-radius:2px;}
+    .nav-panel {position:absolute;top:calc(100% + 10px);right:0;width:min(280px,calc(100vw - 32px));padding:8px;background:#0a1a2c;border:1px solid rgba(217,168,78,.3);border-radius:12px;box-shadow:0 16px 42px rgba(0,0,0,.4);}
+    .nav-panel a {display:block;padding:13px 15px;color:var(--cream);font-size:15px;line-height:1.4;border-radius:6px;}
+    .nav-panel a + a {border-top:1px solid rgba(217,168,78,.12);}
+    .nav-panel a:hover {color:var(--gold-light);background:rgba(217,168,78,.08);}
+    .newsletter-panel {padding:20px;}
+    .newsletter-panel h2 {font-size:22px;color:var(--gold-light);margin-bottom:10px;}
+    .newsletter-panel p {font-size:14px;line-height:1.6;color:var(--muted);}
+    @media (max-width:480px) {
+      .nav .nav-inner {min-height:60px;padding:7px 5%;}
+      .nav-brand {font-size:24px;}
+      .nav-actions {gap:4px;}
     }
   </style>
 </head>
@@ -880,12 +898,24 @@
 
   <nav class="nav" aria-label="Hauptnavigation">
     <div class="nav-inner">
-      <a class="brand" href="#" aria-label="ReSoul Startseite">ReSoul</a>
-      <div class="nav-menu">
-        <a href="#angebote">Angebote</a>
-        <a href="#session">1:1</a>
-        <a href="#about">Über mich</a>
-        <a href="#kontakt">Kontakt</a>
+      <a class="nav-brand" href="#" aria-label="ReSoul Startseite"><span class="nav-emblem"><img src="images/resoul-logo-neu.png" alt=""></span><span>ReSoul</span></a>
+      <div class="nav-actions">
+        <details class="nav-popover">
+          <summary class="nav-control" aria-label="Newsletter"><span class="nav-bell-icon" aria-hidden="true"></span></summary>
+          <div class="nav-panel newsletter-panel">
+            <h2>ReSoul-Newsletter</h2>
+            <p>Der Newsletter ist in Vorbereitung. Bald kannst du dich hier anmelden.</p>
+          </div>
+        </details>
+        <details class="nav-popover">
+          <summary class="nav-control" aria-label="Menü"><span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+          <div class="nav-panel">
+            <a href="#angebote">Angebote</a>
+            <a href="#session">1:1</a>
+            <a href="#about">Über mich</a>
+            <a href="#kontakt">Kontakt</a>
+          </div>
+        </details>
       </div>
     </div>
   </nav>
@@ -1120,6 +1150,27 @@
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const popovers = [...document.querySelectorAll('.nav-popover')];
+      const close = (item) => { item.open = false; };
+      popovers.forEach(item => {
+        item.addEventListener('toggle', () => {
+          if (item.open) popovers.filter(other => other !== item).forEach(close);
+        });
+        item.querySelectorAll('a').forEach(link => link.addEventListener('click', () => close(item)));
+      });
+      document.addEventListener('click', event => {
+        popovers.filter(item => !item.contains(event.target)).forEach(close);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') popovers.filter(item => item.open).forEach(item => {
+          close(item);
+          item.querySelector('summary').focus();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
 
