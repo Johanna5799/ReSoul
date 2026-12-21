@@ -35,6 +35,13 @@
     .benefit-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
     .benefit-list li{border-top:1px solid var(--line);padding:19px 0;color:var(--muted)}
     .benefit-list strong{display:block;color:var(--gold-light);font:normal 21px/1.35 Georgia,serif;margin-bottom:6px}
+    .scope{background:linear-gradient(145deg,#07192c,#020812);border-bottom:1px solid var(--line)}
+    .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .scope-item{display:flex;align-items:flex-start;gap:15px;padding:22px;border:1px solid var(--line);background:rgba(8,27,48,.65)}
+    .scope-symbol{color:var(--gold-light);font:28px/1.2 Georgia,serif;width:30px;text-align:center;flex:none}
+    .scope-item h3{color:var(--gold-light);font-size:21px;margin-bottom:8px}
+    .scope-item p{color:var(--muted);font-size:16px;line-height:1.55}
+    @media(max-width:650px){.scope-grid{grid-template-columns:1fr}.scope-item{padding:18px}}
     .method{background:radial-gradient(ellipse at 80% 60%,rgba(8,43,80,.35),transparent 60%),var(--night)}
     .method .inner{max-width:780px}
     .method p{color:var(--muted);margin-bottom:12px}
@@ -93,10 +100,23 @@
         <p class="section-intro" style="margin:22px 0 0">Es geht nicht darum, dich in ein System einzuordnen. Es geht darum, durch das Verstehen deiner individuellen Zusammenhänge einen freieren Zugang zu dir selbst zu entwickeln.</p>
       </div>
     </section>
+    <section class="section scope" aria-labelledby="scope-title">
+      <div class="inner">
+        <h2 id="scope-title">Das erwartet dich in deinem Essenz-Reading</h2>
+        <div class="scope-grid">
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
+        </div>
+      </div>
+    </section>
     <section class="section method" aria-labelledby="method-title">
       <div class="inner">
         <h2 id="method-title">Meine Methodik – Bewusstsein durch Selbsterkenntnis</h2>
-        <p>Ich verbinde Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
+        <p>Ich verbinde Astrologie, chinesische Astrologie, Numerologie und psychologische Betrachtungsweisen zu einer individuellen Analyse, die über die reine Beschreibung deiner Persönlichkeit hinausgeht.</p>
         <p>Ich mache die tieferen Zusammenhänge, Muster und Dynamiken in dir sichtbar und eröffne dir dadurch einen bewussteren Zugang zu dir selbst.</p>
         <p class="emphasis">Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p>
       </div>
