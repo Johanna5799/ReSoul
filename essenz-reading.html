@@ -177,6 +177,23 @@
       .product-scope .booking-inline {padding:0;}
       .product-scope .booking-inline .panel {padding:24px 18px;}
     }
+    /* Zusammenhängende Bild-Text-Fläche ohne sichtbaren Bildrahmen. */
+    .product-introduction.product-story {position:relative;isolation:isolate;overflow:hidden;max-width:980px;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:start;gap:0;background:#08121f;border-bottom:1px solid rgba(217,168,78,.14);}
+    .product-story::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(2,8,18,.63),rgba(2,8,18,.83) 50%,var(--night) 100%),url("images/essenz-reading.webp") center top/cover no-repeat;opacity:.72;}
+    .story-art {position:relative;align-self:start;margin:35px 0 0;overflow:hidden;}
+    .story-art .visual {display:block;width:100%;height:auto;max-width:none;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;}
+    .story-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 95%,rgba(8,18,31,.32));}
+    .product-story .product-copy {position:relative;max-width:none;padding:36px 8% 32px 7%;}
+    .product-story .product-copy h1 {text-align:left;}
+    .product-story .product-copy .lead {text-align:left;}
+    @media(max-width:800px) {
+      .product-introduction.product-story {display:block;margin:0;}
+      .product-story::before {background:linear-gradient(180deg,rgba(2,8,18,.24),rgba(2,8,18,.76) 44%,var(--night) 100%),url("images/essenz-reading.webp") center top/100% auto no-repeat;opacity:.85;}
+      .story-art {margin:0 auto;width:min(100%,360px);}
+      .story-art::after {background:linear-gradient(180deg,transparent 97%,rgba(8,18,31,.30));}
+      .product-story .product-copy {margin:0 auto;padding:20px 6% 34px;max-width:740px;}
+      .product-story .product-copy h1,.product-story .product-copy .lead {text-align:center;}
+    }
   </style>
 </head>
 <body>
@@ -187,12 +204,12 @@
     </div>
   </nav>
   <main>
-    <header class="product-introduction">
+    <header class="product-introduction product-story">
+      <div class="story-art"><img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async"></div>
       <div class="product-copy">
         <h1>Essenz-Reading</h1>
         <p class="lead">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
           <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
-          <figure class="inline-art"><img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async"></figure>
           <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
           <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
           <p>Du beginnst, dich nicht mehr durch die Augen anderer zu betrachten, sondern entwickelst einen eigenen, bewussten Zugang zu deinem inneren Kern.</p>
