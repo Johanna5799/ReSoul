@@ -805,7 +805,6 @@
     .journey-step h3 {font-size: 24px;}
     .journey-step p {font-size: 15px;}
     .journey .section-text {margin-bottom: 36px;}
-    .brand-slogan {max-width:740px;margin:0 auto 30px;color:var(--gold-light);font:italic clamp(18px,2.4vw,27px)/1.45 Georgia,serif;}
     .booking-steps {text-align: center; background: #041426;}
     .booking-steps .section-title {max-width: 800px; margin: 0 auto 32px;}
     .offer-card {min-height: 340px;}
@@ -842,6 +841,21 @@
       .offer-visual {width:100%; align-self:center;}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
+    /* Luftigerer Einstieg und präsenteres Logo */
+    .hero {gap:clamp(38px,6vw,90px);padding-top:84px;padding-bottom:84px;}
+    .hero h1 {line-height:1.13;}
+    .logo-wrap {width:min(490px,100%);}
+    .logo-image {width:86%;}
+    @media (max-width:800px) {
+      .hero {gap:38px;padding:52px 6% 54px;}
+      .hero h1 {font-size:clamp(28px,7vw,42px);line-height:1.15;margin-bottom:22px;}
+      .hero .eyebrow {margin-bottom:20px;line-height:1.5;}
+      .hero .gold-line {margin-bottom:22px;}
+      .hero-lead {font-size:clamp(19px,4.6vw,24px);line-height:1.5;margin-bottom:20px;}
+      .hero-copy {font-size:16px;line-height:1.7;margin-bottom:28px;}
+      .logo-wrap {width:min(245px,70%);}
+      .logo-image {width:90%;}
+    }
   </style>
 </head>
 
@@ -880,7 +894,6 @@
 
   <main>
   <section class="journey" id="weg">
-    <p class="brand-slogan" lang="en">Remember who you were before the world told you who to be.</p>
     <h2 class="section-title">Was möchtest du über dich verstehen?</h2>
     <p class="section-text">Vielleicht spürst du längst, dass hinter deinen Erfahrungen ein tieferer Zusammenhang liegt. Hier darfst du ihm begegnen.</p>
     <div class="journey-grid">
