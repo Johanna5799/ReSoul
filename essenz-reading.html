@@ -198,6 +198,22 @@
     .benefit-disclosure summary {font-size:clamp(20px,3vw,26px);color:var(--gold-light);padding:17px 0;}
     .benefit-disclosure .benefit-list {margin:9px 0 13px;}
     .benefit-disclosure .section-intro:last-child {margin:12px 0 0;}
+    /* Einheitliche, kompakte Kästchen für Nutzen und enthaltene Themen. */
+    .benefit-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(8,27,48,.56);margin:0 0 26px;}
+    .benefit-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list {display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:1px solid var(--line);border-radius:6px;background:rgba(8,27,48,.56);padding:13px 15px;line-height:1.55;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:400;color:var(--gold-light);margin-bottom:4px;}
+    .product-scope .scope-grid {display:grid;grid-template-columns:1fr;gap:7px;border-top:0;}
+    .product-scope .booking-inline {padding-top:7px;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary {padding:15px 14px;}
+      .benefit-disclosure .reading-answer {padding:13px 12px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:12px 13px;}
+      .product-scope .booking-inline {padding-top:7px;}
+    }
   </style>
 </head>
 <body>
