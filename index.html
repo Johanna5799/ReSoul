@@ -861,6 +861,18 @@
       .hero-copy {font-size:16px;line-height:1.65;margin:0 auto 24px;max-width:38ch;color:#bfc9d5;}
       .hero-left .button {min-height:44px;padding:13px 24px;}
     }
+    /* Übersichtliche, greifbare Navigation mit großzügigen Klickflächen */
+    .nav {background:#061322;border-bottom:1px solid rgba(217,168,78,.32);}
+    .nav-inner {min-height:74px;gap:24px;padding:12px 5%;}
+    .nav-menu {gap:10px;justify-content:flex-end;}
+    .nav-menu a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 19px;border:1px solid rgba(240,206,130,.26);border-radius:8px;background:rgba(217,168,78,.055);color:var(--gold-light);font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;transition:background .2s,border-color .2s,color .2s;}
+    .nav-menu a:hover,.nav-menu a:focus-visible {background:rgba(217,168,78,.13);border-color:var(--gold-light);color:var(--cream);}
+    @media (max-width:800px) {
+      .nav-inner {min-height:0;padding:13px 5%;display:block;}
+      .nav .brand {display:none;}
+      .nav-menu {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;padding:0;}
+      .nav-menu a {min-height:44px;padding:8px 4px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;letter-spacing:0;text-align:center;border-radius:8px;}
+    }
   </style>
 </head>
 
@@ -875,7 +887,6 @@
         <a href="#about">Über mich</a>
         <a href="#kontakt">Kontakt</a>
       </div>
-      <a class="nav-button" href="#angebote">Deinen Weg entdecken</a>
     </div>
   </nav>
 
