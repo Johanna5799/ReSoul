@@ -1026,6 +1026,18 @@
     .contact-link {font-size:16px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px;padding:10px 0;}
     .final.contact-compact .contact-address {margin:8px auto 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere;}
     @media(max-width:600px) {.contact-actions {flex-direction:column;gap:5px;}}
+
+    .nav-panel.main-menu {width:min(330px,90vw);padding:17px 18px;background:linear-gradient(145deg,#102338,#071422);border:1px solid var(--line);border-radius:14px;max-height:calc(100dvh - 100px);overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.42);}
+    .main-menu .menu-group h2 {font-size:23px;color:var(--gold-light);padding:4px 10px 6px;}
+    .main-menu a {font-size:16px;padding:12px 10px;min-height:44px;display:flex;align-items:center;}
+    .main-menu .menu-group a {padding-left:22px;border-top:0;}
+    .main-menu .menu-main-link {font-family:Georgia,"Times New Roman",serif;color:var(--gold-light);font-size:23px;border-top:1px solid var(--line);border-radius:0;margin-top:8px;padding:14px 10px;}
+    .main-menu .menu-secondary {border-top:1px solid var(--line);padding-top:6px;}
+    .main-menu .menu-secondary a + a {border-top:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(1) {transform:translateY(6.6px) rotate(45deg);}
+    .nav-popover[open] .nav-menu-icon span:nth-child(2) {opacity:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(3) {transform:translateY(-6.6px) rotate(-45deg);}
+    .nav-menu-icon span {transition:transform .2s,opacity .2s;}
   </style>
 </head>
 
@@ -1044,12 +1056,19 @@
         </details>
         <details class="nav-popover">
           <summary class="nav-control" aria-label="Menü"><span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
-          <div class="nav-panel">
-            <a href="#angebote">Angebote</a>
-            <a href="#session">1:1</a>
-            <a href="#about">Über mich</a>
-            <a href="#faq">FAQ</a>
-            <a href="#kontakt">Kontakt</a>
+          <div class="nav-panel main-menu" aria-label="Menünavigation">
+            <div class="menu-group">
+              <h2>Readings</h2>
+              <a href="monatsausblick.html">Monatsausblick</a>
+              <a href="essenz-reading.html">Essenz-Reading</a>
+              <a href="vertiefungsreading.html">Vertiefungsreading</a>
+            </div>
+            <a class="menu-main-link" href="session.html">1:1-Session</a>
+            <div class="menu-secondary">
+              <a href="#about">Über mich</a>
+              <a href="#faq">FAQ</a>
+              <a href="#kontakt">Kontakt</a>
+            </div>
           </div>
         </details>
       </div>
