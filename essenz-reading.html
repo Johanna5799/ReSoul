@@ -214,6 +214,23 @@
       .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:12px 13px;}
       .product-scope .booking-inline {padding-top:7px;}
     }
+    /* Zwei geschlossene Inhaltsbereiche, geöffnet mit klaren Trennlinien statt Einzelrahmen. */
+    .benefit-disclosure,.scope-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--night-2);margin:0 0 12px;}
+    .benefit-disclosure summary,.scope-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary,.scope-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list,.product-scope .scope-grid {display:block;border:0;margin:0;}
+    .benefit-disclosure .benefit-list {margin:10px 0 14px;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:17px 0;line-height:1.65;}
+    .benefit-disclosure .benefit-list li:last-child,.product-scope .scope-item:last-child {border-bottom:0;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-size:21px;line-height:1.35;margin-bottom:7px;}
+    .product-scope .scope-item p {line-height:1.65;}
+    .product-scope .booking-inline {padding-top:0;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary,.scope-disclosure summary {padding:15px 14px;font-size:20px;}
+      .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:14px 14px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:16px 0;}
+    }
   </style>
 </head>
 <body>
@@ -255,15 +272,19 @@
             <p class="section-intro">Es geht nicht darum, dich in ein System einzuordnen. Es geht darum, durch das Verstehen deiner individuellen Zusammenhänge einen freieren Zugang zu dir selbst zu entwickeln.</p>
           </div>
         </details>
-        <h2 id="scope-title">Das erwartet dich in deinem Essenz-Reading</h2>
-        <div class="scope-grid">
+        <details class="faq-item scope-disclosure">
+          <summary id="scope-title">Was ist im Essenz-Reading enthalten?</summary>
+          <div class="faq-answer reading-answer">
+            <div class="scope-grid">
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
           <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
-        </div>
+            </div>
+          </div>
+        </details>
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
           <div class="panel">
             <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
