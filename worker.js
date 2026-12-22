@@ -11,6 +11,8 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
   if(!data||typeof data!=="object"||!Object.hasOwn(OFFERS,data.offer))throw Error("Bitte wähle ein Angebot.");
   const offer=OFFERS[data.offer],name=trim(data.name,120),email=trim(data.email,254);
   if(name.length<2||name.length>120||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error("Bitte prüfe deine Kontaktdaten.");
+  const phone=trim(data.phone,40)||null;
+  if(phone!==null&&(phone.length>40||!/^[+0-9() .\/-]+$/.test(phone)||phone.replace(/\D/g,"").length<5))throw Error("Bitte prüfe deine Telefonnummer oder lasse das freiwillige Feld leer.");
   let birthDate=null,birthTime=null,birthPlace=null;
   if(offer.birth){
     birthDate=trim(data.birthDate,10);birthTime=trim(data.birthTime,12);birthPlace=trim(data.birthPlace,180);
@@ -21,7 +23,7 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
     if(/^([01]\d|2[0-3]):[0-5]\d:00(?:\.0+)?$/.test(birthTime))birthTime=birthTime.slice(0,5);
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime))throw Error("Bitte prüfe deine Geburtsuhrzeit (Stunden und Minuten).");
     if(birthPlace.length<2||birthPlace.length>180)throw Error("Bitte ergänze deinen Geburtsort.");
-    if(data.birthConfirmed!==true)throw Error("Bitte bestätige, dass deine genaue Geburtsuhrzeit bekannt ist.");
+    if(data.offer==="monatsausblick"&&data.birthConfirmed!==true)throw Error("Bitte bestätige, dass deine genaue Geburtsuhrzeit bekannt ist.");
   }
 
   else{
@@ -39,7 +41,7 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
     }
     if(birthPlace!==null&&(birthPlace.length<2||birthPlace.length>180))throw Error("Bitte prüfe deinen Geburtsort.");
   }
-  return {offer:data.offer,name,email,birthDate,birthTime,birthPlace};
+  return {offer:data.offer,name,email,phone,birthDate,birthTime,birthPlace};
 }
 // This remains disabled until legal copy, deployment settings, tax settings and a test checkout are approved.
 function enabled(env){
@@ -64,7 +66,7 @@ async function checkout(req,env){
   try{
     const price=await stripe(env,"prices/"+encodeURIComponent(env[offer.price]));
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
-    await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
+    await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
     const session=await stripe(env,"checkout/sessions",{
       mode:"payment","line_items[0][price]":env[offer.price],"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
       success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
