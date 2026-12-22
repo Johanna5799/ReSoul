@@ -11,6 +11,12 @@
   const optional=key==="session";
   birth.hidden=false;
   fields.forEach(x=>{x.required=!optional;x.disabled=optional&&x.id==="known";});
+  if(key==="essenz"||key==="vertiefung"){
+    document.querySelector("#birth-note").textContent="Du kannst deine genaue oder ungefähre Geburtsuhrzeit eintragen.";
+    document.querySelector('label[for="time"]').textContent="Geburtsuhrzeit (genau oder ungefähr) *";
+    const known=document.querySelector("#known");
+    known.required=false;known.disabled=true;known.closest("label").hidden=true;
+  }
   if(optional){
     document.querySelector("#birth-heading").textContent="Deine Geburtsdaten (freiwillig)";
     document.querySelector("#birth-note").textContent="Wenn du möchtest, kannst du mir deine Geburtsdaten bereits bei der Buchung mitteilen. So kann ich dein Geburtshoroskop bei Bedarf in unsere Begegnung einbeziehen.";
