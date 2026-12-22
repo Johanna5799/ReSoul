@@ -122,12 +122,85 @@ function testAccess(req,env){
  try{const bytes=Uint8Array.from(atob(header.slice(6)),c=>c.charCodeAt(0));const utf8=new TextDecoder().decode(bytes);return constantEqual(utf8,"resoul:"+env.TEST_ACCESS_PASSWORD)||constantEqual(atob(header.slice(6)),"resoul:"+env.TEST_ACCESS_PASSWORD);}catch{return false;}
 }
 function testAuthResponse(){return new Response("Geschützter ReSoul-Testzugang",{status:401,headers:{"WWW-Authenticate":'Basic realm="ReSoul Test", charset="UTF-8"',"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});}
+
+/* Owner-only administration. All private information is rendered only after server-side authentication. */
+const adminCookie="__Host-resoul-admin";
+const adminStates=Object.freeze({offen:"Offen",bearbeitung:"In Bearbeitung",abgeschlossen:"Abgeschlossen"});
+const adminEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const adminHex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,"0")).join("");
+const adminHash=async s=>adminHex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+const adminHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
+const adminLayout=(title,body)=>'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+adminEsc(title)+' | ReSoul</title><style> *{box-sizing:border-box}body{margin:0;background:#071321;color:#f5ecdc;font:16px/1.5 Arial,sans-serif}main{max-width:980px;margin:auto;padding:28px 18px 60px}h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0 0 12px}h1{font-size:30px;color:#edcc86}h2{font-size:23px}h3{font-size:20px}.brand{color:#edcc86;font:28px Georgia,serif}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:12px}.muted{color:#b8c0ca}.panel,.order,.stat{background:#112338;border:1px solid #665637;border-radius:13px;padding:18px}.panel{max-width:480px;margin:35px auto}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 28px}.stat{padding:15px;min-width:0}.stat b{display:block;color:#edcc86;font-size:26px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.filters a{border:1px solid #665637;border-radius:22px;padding:9px 13px;color:#eee;text-decoration:none}.filters .active{background:#edcc86;color:#071321}.order{margin:12px 0;overflow-wrap:anywhere}.order summary{cursor:pointer;list-style:none}.order summary::-webkit-details-marker{display:none}.order summary strong{font:22px Georgia,serif;color:#edcc86}.order summary:after{content:"＋";float:right;color:#edcc86}.order[open] summary:after{content:"−"}.label{font-size:14px;color:#b8c0ca}.details{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:18px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.paid{color:#a7e0b7;font-size:14px}.order form{border-top:1px solid #665637;padding-top:14px}input,select,button{font:inherit;border:1px solid #665637;border-radius:8px;padding:12px;color:#f5ecdc;background:#061322}input{width:100%;margin:7px 0 16px}button{background:#edcc86;color:#071321;border:none;cursor:pointer;font-weight:600;min-height:44px}.secondary{background:transparent;color:#edcc86;border:1px solid #665637}.error{color:#ffb4a9}.notice{color:#b8c0ca;border:1px solid #665637;padding:12px;border-radius:8px;margin-bottom:20px}.bottom{margin-top:30px;border-top:1px solid #665637;padding-top:18px}.next{display:grid;grid-template-columns:1fr 1fr;gap:10px}.next .panel{margin:0;max-width:none}@media(max-width:520px){.stat{padding:11px}.stat b{font-size:22px}.stat span{font-size:12px}.details,.next{grid-template-columns:1fr}.head{align-items:flex-start}main{padding:20px 14px}.order{padding:15px}}</style></head><body><main>'+body+'</main></body></html>';
+const adminResponse=(html,status=200,extra={})=>new Response(html,{status,headers:{...adminHeaders,...extra}});
+const adminRedirect=(location,extra={})=>new Response(null,{status:303,headers:{...adminHeaders,Location:location,...extra}});
+function adminLogin(message=""){
+  return adminLayout("Anmelden",'<div class="panel"><div class="brand">ReSoul</div><h1>Verwaltung</h1><p class="muted">Nur für Johanna. Bitte melde dich an.</p>'+(message?'<p class="error" role="alert">'+adminEsc(message)+'</p>':'')+'<form method="post" action="/verwaltung/login"><label for="password">Passwort</label><input id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required><button type="submit">Anmelden</button></form></div>');
+}
+async function adminSession(req,env){
+  const token=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(adminCookie+"="))?.slice(adminCookie.length+1);
+  if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
+  const hash=await adminHash(env.ADMIN_PASSWORD+"|"+token);
+  const row=await env.BOOKINGS.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>?").bind(hash,Math.floor(Date.now()/1000)).first();
+  return row?hash:null;
+}
+async function adminAuthenticate(req,env){
+  if(Number(req.headers.get("Content-Length")||0)>4096)return adminResponse(adminLogin("Ungültige Anfrage."),400);
+  const raw=await req.text();if(raw.length>4096)return adminResponse(adminLogin("Ungültige Anfrage."),400);
+  const password=new URLSearchParams(raw).get("password")||"";
+  const now=Math.floor(Date.now()/1000);
+  const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+  const attemptKey=await adminHash(env.ADMIN_PASSWORD+"|"+ip);
+  const attempt=await env.BOOKINGS.prepare("INSERT INTO admin_attempts(attempt_key,attempts,window_start) VALUES(?,1,?) ON CONFLICT(attempt_key) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END RETURNING attempts").bind(attemptKey,now,now-900,now-900).first();
+  if(!attempt||attempt.attempts>5)return adminResponse(adminLogin("Zu viele Anmeldeversuche. Bitte warte 15 Minuten."),429,{"Retry-After":"900"});
+  if(password.length>256||!constantEqual(await adminHash(password),await adminHash(env.ADMIN_PASSWORD)))return adminResponse(adminLogin("Passwort nicht korrekt."),401);
+  const token=adminHex(crypto.getRandomValues(new Uint8Array(32))),hash=await adminHash(env.ADMIN_PASSWORD+"|"+token);
+  await env.BOOKINGS.batch([env.BOOKINGS.prepare("DELETE FROM admin_attempts WHERE attempt_key=? OR window_start<?").bind(attemptKey,now-86400),env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE expires_at<=?").bind(now),env.BOOKINGS.prepare("INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)").bind(hash,now+28800)]);
+  return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"="+token+"; Path=/; Max-Age=28800; HttpOnly; Secure; SameSite=Strict"});
+}
+const adminDisplayDate=v=>{if(!v)return "—";const d=new Date(String(v).replace(" ","T")+(String(v).includes("Z")?"":"Z"));return Number.isNaN(d.getTime())?adminEsc(v):new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"Europe/Berlin"}).format(d);};
+function adminDashboard(rows,filter="alle",preview=false,more=false){
+  const counts=Object.fromEntries(Object.keys(adminStates).map(k=>[k,rows.filter(r=>(r.work_status||"offen")===k).length]));
+  const visible=rows.filter(r=>filter==="alle"||(r.work_status||"offen")===filter);
+  const rowHtml=visible.map(r=>{const state=r.work_status||"offen",offer=OFFERS[r.offer]?.name||r.offer;
+  const opts=Object.entries(adminStates).map(([v,l])=>'<option value="'+v+'"'+(v===state?' selected':'')+'>'+l+'</option>').join("");
+  const detail=[["E-Mail",r.email],["Telefon",r.phone],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
+  return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
+  }).join("");
+  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">PDF-Belege und fortlaufende Belegnummern werden im nächsten Schritt verbunden.</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">Umsätze, Gebühren und Export werden anschließend eingerichtet.</div></div></div></div>');
+}
+async function adminRoute(req,env,url){
+  if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
+  try{
+    if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
+    if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
+    const session=await adminSession(req,env);
+    if(!session)return adminResponse(adminLogin(),200);
+    if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
+      await env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(session).run();
+      return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
+    }
+    if(url.pathname==="/verwaltung/status"&&req.method==="POST"){
+      const raw=await req.text();if(raw.length>2048)return adminResponse(adminLayout("Fehler","Ungültige Anfrage."),400);
+      const data=new URLSearchParams(raw),id=data.get("bookingId"),state=data.get("status");
+      if(!id||!/^[-a-f0-9]{36}$/.test(id)||!Object.hasOwn(adminStates,state))return adminResponse(adminLayout("Fehler","Ungültiger Auftrag."),400);
+      await env.BOOKINGS.prepare("INSERT INTO booking_work_status(booking_id,work_status,updated_at) SELECT id,?,datetime('now') FROM bookings WHERE id=? AND status='paid' ON CONFLICT(booking_id) DO UPDATE SET work_status=excluded.work_status,updated_at=excluded.updated_at").bind(state,id).run();
+      return adminRedirect("/verwaltung");
+    }
+    if(url.pathname!=="/verwaltung"||req.method!=="GET")return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+    const status=url.searchParams.get("status")||"alle",filter=Object.hasOwn(adminStates,status)?status:"alle";
+    const result=await env.BOOKINGS.prepare("SELECT b.id,b.offer,b.name,b.email,b.phone,b.birth_date,b.birth_time,b.birth_place,b.paid_at,COALESCE(w.work_status,'offen') AS work_status FROM bookings b LEFT JOIN booking_work_status w ON w.booking_id=b.id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();
+    const rows=result.results||[];
+    return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250));
+  }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
+}
+
 export default {async fetch(req,env){
  const url=new URL(req.url);
  if(env.TEST_MODE==="true"&&!(url.pathname==="/api/stripe-webhook"&&req.method==="POST")){
   if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return new Response("Testzugang ist noch nicht konfiguriert. Bitte das Secret TEST_ACCESS_PASSWORD im Test-Worker prüfen.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Type":"text/plain; charset=utf-8"}});
   if(!testAccess(req,env))return testAuthResponse();
  }
+ if(url.pathname==="/verwaltung"||url.pathname.startsWith("/verwaltung/"))return adminRoute(req,env,url);
  if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
