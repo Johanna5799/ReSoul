@@ -1,3 +1,4 @@
+import {receiptsEnabled,makeTestReceipt} from "./receipt.mjs";
 // ReSoul booking backend draft. Never place secrets or customer data in Git.
 const OFFERS = Object.freeze({
   essenz: {name:"Essenz-Reading",amount:17700,birth:true,price:"STRIPE_PRICE_ESSENZ"},
@@ -67,6 +68,7 @@ async function checkout(req,env){
     const price=await stripe(env,"prices/"+encodeURIComponent(env[offer.price]));
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
+    if(receiptsEnabled(env))await env.BOOKINGS.prepare("INSERT INTO test_receipt_intents(booking_id,offer_name,amount_cents) VALUES(?,?,?)").bind(id,offer.name,offer.amount).run();
     const session=await stripe(env,"checkout/sessions",{
       mode:"payment","line_items[0][price]":env[offer.price],"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
       success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
@@ -109,7 +111,12 @@ async function webhook(req,env){
  const id=session.metadata?.resoul_booking_id;
  if(!id||session.client_reference_id!==id)return json({received:true});
  if(["checkout.session.completed","checkout.session.async_payment_succeeded"].includes(evt.type)&&session.payment_status==="paid"){
+   try{
+   const intent=receiptsEnabled(env)?await env.BOOKINGS.prepare("SELECT i.offer_name,i.amount_cents FROM test_receipt_intents i JOIN bookings b ON b.id=i.booking_id WHERE b.id=? AND b.stripe_session_id=?").bind(id,session.id).first():null;
+   if(intent&&(evt.livemode!==false||typeof session.id!=="string"||!session.id.startsWith("cs_test_")||session.currency!=="eur"||session.amount_total!==intent.amount_cents))return json({error:"Unexpected payment amount or currency"},400);
    await env.BOOKINGS.prepare("UPDATE bookings SET status='paid',paid_at=COALESCE(paid_at,datetime('now')) WHERE id=? AND stripe_session_id=? AND status!='paid'").bind(id,session.id).run();
+   if(intent){const booking=await env.BOOKINGS.prepare("SELECT id,name,offer,status,paid_at FROM bookings WHERE id=? AND stripe_session_id=?").bind(id,session.id).first();if(booking)await makeTestReceipt(env,intent,booking,session);}
+   }catch{return json({error:"Payment processing temporarily unavailable"},503);}
  }else if(["checkout.session.expired","checkout.session.async_payment_failed"].includes(evt.type)){
    await env.BOOKINGS.prepare("UPDATE bookings SET status='failed' WHERE id=? AND stripe_session_id=? AND status='pending'").bind(id,session.id).run();
  }
@@ -158,7 +165,7 @@ async function adminAuthenticate(req,env){
   return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"="+token+"; Path=/; Max-Age=28800; HttpOnly; Secure; SameSite=Strict"});
 }
 const adminDisplayDate=v=>{if(!v)return "—";const d=new Date(String(v).replace(" ","T")+(String(v).includes("Z")?"":"Z"));return Number.isNaN(d.getTime())?adminEsc(v):new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"Europe/Berlin"}).format(d);};
-function adminDashboard(rows,filter="alle",preview=false,more=false){
+function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabled=false){
   const counts=Object.fromEntries(Object.keys(adminStates).map(k=>[k,rows.filter(r=>(r.work_status||"offen")===k).length]));
   const visible=rows.filter(r=>filter==="alle"||(r.work_status||"offen")===filter);
   const rowHtml=visible.map(r=>{const state=r.work_status||"offen",offer=OFFERS[r.offer]?.name||r.offer;
@@ -166,7 +173,7 @@ function adminDashboard(rows,filter="alle",preview=false,more=false){
   const detail=[["E-Mail",r.email],["Telefon",r.phone],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
   return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
   }).join("");
-  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">PDF-Belege und fortlaufende Belegnummern werden im nächsten Schritt verbunden.</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">Umsätze, Gebühren und Export werden anschließend eingerichtet.</div></div></div></div>');
+  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">Umsätze, Gebühren und Export werden anschließend eingerichtet.</div></div></div></div>');
 }
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
@@ -186,11 +193,27 @@ async function adminRoute(req,env,url){
       await env.BOOKINGS.prepare("INSERT INTO booking_work_status(booking_id,work_status,updated_at) SELECT id,?,datetime('now') FROM bookings WHERE id=? AND status='paid' ON CONFLICT(booking_id) DO UPDATE SET work_status=excluded.work_status,updated_at=excluded.updated_at").bind(state,id).run();
       return adminRedirect("/verwaltung");
     }
+    if(receiptsEnabled(env)&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
+      const path=url.pathname;
+      if(path==="/verwaltung/belege"){
+        const before=url.searchParams.get("vor");
+        const cursor=before&&/^\d{1,15}$/.test(before)?Number(before):Number.MAX_SAFE_INTEGER;
+        const result=await env.BOOKINGS.prepare("SELECT number,customer_name,offer_name,amount_cents,issued_at FROM test_receipts WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all();
+        const rows=result.results||[],shown=rows.slice(0,100);
+        const html=shown.map(r=>'<div class="order"><strong>Test-Beleg '+r.number+'</strong><div>'+adminEsc(r.customer_name)+' · '+adminEsc(r.offer_name)+'</div><div class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(r.amount_cents/100))+'</div><p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></p></div>').join("");
+        return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p>'+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
+      }
+      const m=path.match(/^\/verwaltung\/belege\/(\d{1,15})\.pdf$/);
+      if(m){const row=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_receipts WHERE number=?").bind(Number(m[1])).first();
+        if(row)return new Response(Uint8Array.from(atob(row.pdf_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_TEST_Beleg_'+m[1]+'.pdf"'}});
+      }
+      return adminResponse(adminLayout("Nicht gefunden","Test-Beleg nicht gefunden."),404);
+    }
     if(url.pathname!=="/verwaltung"||req.method!=="GET")return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
     const status=url.searchParams.get("status")||"alle",filter=Object.hasOwn(adminStates,status)?status:"alle";
     const result=await env.BOOKINGS.prepare("SELECT b.id,b.offer,b.name,b.email,b.phone,b.birth_date,b.birth_time,b.birth_place,b.paid_at,COALESCE(w.work_status,'offen') AS work_status FROM bookings b LEFT JOIN booking_work_status w ON w.booking_id=b.id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();
     const rows=result.results||[];
-    return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250));
+    return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250,receiptsEnabled(env)));
   }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
 }
 
