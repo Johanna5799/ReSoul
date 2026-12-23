@@ -10,3 +10,19 @@ CREATE INDEX IF NOT EXISTS bookings_status_created ON bookings(status,created_at
 CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_attempts (attempt_key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, window_start INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS booking_work_status (booking_id TEXT PRIMARY KEY REFERENCES bookings(id), work_status TEXT NOT NULL CHECK(work_status IN ('offen','bearbeitung','abgeschlossen')), updated_at TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS test_receipt_intents (
+ booking_id TEXT PRIMARY KEY REFERENCES bookings(id),
+ offer_name TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 25000)
+);
+CREATE TABLE IF NOT EXISTS test_receipts (
+ number INTEGER PRIMARY KEY CHECK(number>=7),
+ booking_id TEXT NOT NULL UNIQUE REFERENCES bookings(id),
+ customer_name TEXT NOT NULL,
+ offer_name TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 25000),
+ paid_at TEXT NOT NULL,
+ issued_at TEXT NOT NULL,
+ pdf_base64 TEXT NOT NULL
+);
