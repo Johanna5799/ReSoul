@@ -14,7 +14,8 @@ export function receiptPDF(row){
  const rect=(x,y,w,h,c)=>chunks.push(c+" rg "+x+" "+y+" "+w+" "+h+" re f");
  const rule=y=>rect(46,y,503,0.8,"0.80 0.73 0.57");
  chunks.push("q 86 0 0 86 46 700 cm /Logo Do Q");
- text(152,763,23,"ReSoul","F2");text(152,740,11,"Johanna Hamann");text(152,724,11,"resoul99@web.de");
+ text(152,763,23,"ReSoul","F2");text(152,740,11,"Johanna Hamann");
+ const issuer=row.issuer_address||[];issuer.forEach((v,i)=>text(152,724-i*15,11,v));text(152,724-issuer.length*15,11,"resoul99@web.de");
  text(390,765,11,"TESTDOKUMENT","F2","0.65 0.18 0.13");
  text(390,744,10,"Keine echte Zahlung");
  rule(680);
@@ -47,8 +48,10 @@ export async function makeTestReceipt(env,intent,booking,session){
  const db=env.BOOKINGS;
  for(let i=0;i<8;i++){
    const found=await db.prepare("SELECT number FROM test_receipts WHERE booking_id=?").bind(booking.id).first();if(found)return found.number;
+   const issuer=String(env.RECEIPT_ISSUER_ADDRESS||"").split("|").map(v=>v.trim());
+   if(issuer.length!==2||issuer.some(v=>!v||v.length>42||/[\x00-\x1f\x7f]/.test(v)))throw Error("Receipt issuer address not configured");
    const next=await db.prepare("SELECT COALESCE(MAX(number),6)+1 AS number FROM test_receipts").first();
-   const row={number:next.number,booking_id:booking.id,customer_name:booking.name,billing:booking.billing||null,offer:booking.offer,offer_name:intent.offer_name,amount_cents:intent.amount_cents,paid_at:booking.paid_at,issued_at:new Date().toISOString()};
+   const row={number:next.number,booking_id:booking.id,customer_name:booking.name,issuer_address:issuer,billing:booking.billing||null,offer:booking.offer,offer_name:intent.offer_name,amount_cents:intent.amount_cents,paid_at:booking.paid_at,issued_at:new Date().toISOString()};
    const pdf=bytes64(receiptPDF(row)); 
    const result=await db.prepare("INSERT INTO test_receipts(number,booking_id,customer_name,offer_name,amount_cents,paid_at,issued_at,pdf_base64) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING").bind(row.number,row.booking_id,row.customer_name,row.offer_name,row.amount_cents,row.paid_at,row.issued_at,pdf).run();
    if(result.meta?.changes===1||result.changes===1)return row.number;
