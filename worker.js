@@ -1,3 +1,5 @@
+import {connect} from "cloudflare:sockets";
+import {makeTestMessage,sendTestMessage} from "./smtp.mjs";
 import {receiptsEnabled,makeTestReceipt} from "./receipt.mjs";
 // ReSoul booking backend draft. Never place secrets or customer data in Git.
 const OFFERS = Object.freeze({
@@ -222,6 +224,20 @@ async function adminRoute(req,env,url){
       await makeTestReceipt(env,intent,b,session);
       return adminRedirect("/verwaltung/belege");
     }
+    if(env.TEST_MODE==="true"&&req.method==="POST"&&url.pathname==="/verwaltung/belege/testmail"){
+      const fail=(msg,status=400)=>adminResponse(adminLayout("Test-E-Mail",'<p><a style="color:#edcc86" href="/verwaltung/belege">Zurück zum Belegarchiv</a></p><h1>Test-E-Mail</h1><p>'+adminEsc(msg)+'</p>'),status);
+      if(typeof env.WEBDE_APP_PASSWORD!=="string"||!env.WEBDE_APP_PASSWORD.trim())return fail("WEB.DE-App-Passwort noch nicht eingerichtet.",503);
+      const raw=await req.text();if(raw.length>1024)return fail("Ungültige Anfrage.");
+      const number=new URLSearchParams(raw).get("number");if(!number||!/^\d{1,15}$/.test(number))return fail("Ungültiger Beleg.");
+      const row=await env.BOOKINGS.prepare("SELECT r.number,r.pdf_base64,b.offer,COALESCE(a.first_name,'Testkunde') AS first_name FROM test_receipts r JOIN bookings b ON r.booking_id=b.id LEFT JOIN booking_billing a ON b.id=a.booking_id WHERE r.number=? AND b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%'").bind(Number(number)).first();
+      if(!row)return fail("Test-Beleg nicht gefunden.",404);
+      const mail=makeTestMessage(row);
+      const claim=await env.BOOKINGS.prepare("INSERT INTO test_receipt_mail(receipt_number,state,message_id,updated_at,stage) VALUES(?,'sending',?,datetime('now'),NULL) ON CONFLICT(receipt_number) DO UPDATE SET state='sending',message_id=excluded.message_id,updated_at=excluded.updated_at,stage=NULL WHERE test_receipt_mail.state='failed'").bind(row.number,mail.id).run();
+      if(!(claim.meta?.changes===1||claim.changes===1))return fail("Diese Test-E-Mail wurde bereits versendet oder ihr Versandstatus muss zunächst geprüft werden.",409);
+      const result=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
+      await env.BOOKINGS.prepare("UPDATE test_receipt_mail SET state=?,stage=?,updated_at=datetime('now') WHERE receipt_number=? AND message_id=?").bind(result.state,result.stage||null,row.number,mail.id).run();
+      return adminRedirect("/verwaltung/belege");
+    }
     if(env.TEST_MODE==="true"&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
       const path=url.pathname;
       if(path==="/verwaltung/belege"){
@@ -229,9 +245,13 @@ async function adminRoute(req,env,url){
         const cursor=before&&/^\d{1,15}$/.test(before)?Number(before):Number.MAX_SAFE_INTEGER;
         const result=await env.BOOKINGS.prepare("SELECT number,customer_name,offer_name,amount_cents,issued_at FROM test_receipts WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all();
         const rows=result.results||[],shown=rows.slice(0,100);
+        const mailReady=typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim();
+        const mailRows=mailReady?await env.BOOKINGS.prepare("SELECT receipt_number,state,stage FROM test_receipt_mail WHERE receipt_number<? ORDER BY receipt_number DESC LIMIT 101").bind(cursor).all():{results:[]};
+        const mailStates=new Map((mailRows.results||[]).map(r=>[r.receipt_number,r]));
+        const mailStatus=r=>{if(!mailReady)return "";const state=mailStates.get(r.number);if(state?.state==="sent")return '<p class="paid">Test-E-Mail von WEB.DE angenommen.</p>';if(state?.state==="unknown"||state?.state==="sending")return '<p class="notice">Versandstatus unklar. Bitte Postfach prüfen; kein erneuter Versand.</p>';return (state?.state==="failed"?'<p class="error">Versand fehlgeschlagen ('+adminEsc(state.stage||"Verbindung")+').</p>':'')+'<form method="post" action="/verwaltung/belege/testmail"><input type="hidden" name="number" value="'+r.number+'"><button type="submit">Test-E-Mail an mich senden</button></form>';};
         const missing=await env.BOOKINGS.prepare("SELECT b.id,b.name,b.offer,b.paid_at FROM bookings b JOIN booking_billing a ON a.booking_id=b.id LEFT JOIN test_receipts r ON r.booking_id=b.id WHERE b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%' AND r.number IS NULL ORDER BY b.paid_at DESC LIMIT 50").all();
         const recover=(missing.results||[]).map(b=>'<div class="order"><strong>'+adminEsc(b.name)+'</strong><div>'+adminEsc(OFFERS[b.offer]?.name||b.offer)+' · <span class="paid">Bezahlt</span></div><p class="muted">Test-Beleg fehlt.</p><form method="post" action="/verwaltung/belege/nachholen"><input type="hidden" name="bookingId" value="'+adminEsc(b.id)+'"><button type="submit">Test-Beleg nachträglich erstellen</button></form></div>').join("");
-        const html=shown.map(r=>'<div class="order"><strong>Test-Beleg '+r.number+'</strong><div>'+adminEsc(r.customer_name)+' · '+adminEsc(r.offer_name)+'</div><div class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(r.amount_cents/100))+'</div><p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></p></div>').join("");
+        const html=shown.map(r=>'<div class="order"><strong>Test-Beleg '+r.number+'</strong><div>'+adminEsc(r.customer_name)+' · '+adminEsc(r.offer_name)+'</div><div class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(r.amount_cents/100))+'</div><p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></p>'+mailStatus(r)+'</div>').join("");
         return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p>'+(recover?'<h2>Fehlende Test-Belege</h2>'+recover:'')+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
       }
       const m=path.match(/^\/verwaltung\/belege\/(\d{1,15})\.pdf$/);
