@@ -255,7 +255,7 @@ function financeCSV(rows){
   return "\uFEFF"+[header,...rows.map(b=>["TEST",financeDayFmt.format(financeDate(b.paid_at)),b.id,b.number,b.name,OFFERS[b.offer]?.name||b.offer,financeMoneyCSV(b.amount_cents),financeMoneyCSV(b.fee_cents),financeMoneyCSV(b.net_cents),financeMoneyCSV(b.refunded_cents),b.disputed==null?"":b.disputed?"Ja":"Nein",b.synced_at,b.synced_at?"Abgeglichen":"Nicht abgeglichen"])].map(r=>r.map(cell).join(";")).join("\r\n")+"\r\n";
 }
 async function financeRoute(req,env,url){
-  const head='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Finanzen</h1><p class="notice">Nur Testzahlungen. Keine echten Einnahmen oder Auszahlungen.</p>';
+  const head='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Finanzen</h1><p class="notice">Nur Testzahlungen. Keine echten Einnahmen oder Auszahlungen.</p><p><a style="color:#edcc86" href="/verwaltung/finanzen/buchhaltung">Manuelle Buchhaltung &amp; Jahresübersicht öffnen</a></p>';
   const page=(body,status=200)=>adminResponse(adminLayout("Test-Finanzen",head+body),status);
   if(req.method==="POST"&&url.pathname===financePath+"/einrichten"){
     await env.BOOKINGS.prepare("CREATE TABLE IF NOT EXISTS test_finance_transactions (\n booking_id TEXT PRIMARY KEY REFERENCES bookings(id),\n charge_id TEXT NOT NULL UNIQUE,\n transaction_id TEXT NOT NULL UNIQUE,\n amount_cents INTEGER NOT NULL CHECK(amount_cents>0),\n fee_cents INTEGER NOT NULL CHECK(fee_cents>=0),\n net_cents INTEGER NOT NULL CHECK(net_cents=amount_cents-fee_cents),\n refunded_cents INTEGER NOT NULL CHECK(refunded_cents>=0 AND refunded_cents<=amount_cents),\n disputed INTEGER NOT NULL CHECK(disputed IN (0,1)),\n synced_at TEXT NOT NULL\n)").run();
@@ -288,13 +288,126 @@ async function financeRoute(req,env,url){
   return page('<form class="row" method="get" action="'+financePath+'"><label for="monat">Monat</label><input style="width:auto;margin:0" id="monat" type="month" name="monat" value="'+month+'" required><button>Anzeigen</button></form>'+feedback+'<div class="stats">'+stat("Zahlungen",total("amount_cents"))+stat("Stripe-Gebühren",total("fee_cents"))+stat("Nach Gebühren",total("net_cents"))+'</div><p>Erstattungen laut Charge: '+adminEsc(total("refunded_cents"))+'</p><p class="muted">'+known.length+' von '+rows.length+' bezahlten Testbuchungen abgeglichen. Summen enthalten nur abgeglichene Zahlungen, vor Erstattungen. Erstattungen werden der ursprünglichen Buchung zugeordnet; Auszahlung, weitere Gebühren, Rückbuchungen und Steuern sind nicht abgerechnet.</p><form method="post" action="'+action+'"><button>Stripe-Daten abgleichen</button></form><p class="label">Pro Vorgang bis zu 12 Buchungen, fehlende zuerst.</p><p><a style="color:#edcc86" href="'+financePath+'/export.csv?monat='+month+'">Monatsübersicht als CSV herunterladen</a></p><h2>Einzelne Zahlungen</h2>'+(cards||'<p class="muted">Keine bezahlten Testbuchungen in diesem Monat.</p>'));
 }
 
+/* Separate sandbox journal. Originals and test receipts are not overwritten. */
+const ledgerPath=financePath+"/buchhaltung";
+const ledgerSchema="CREATE TABLE IF NOT EXISTS test_ledger_entries (\n id TEXT PRIMARY KEY,\n entry_date TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('income','expense')),\n category TEXT NOT NULL,\n description TEXT NOT NULL,\n counterparty TEXT NOT NULL,\n amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 100000000),\n payment_method TEXT NOT NULL,\n receipt_ref TEXT NOT NULL,\n attachment_name TEXT,\n attachment_type TEXT,\n attachment_base64 TEXT,\n attachment_sha256 TEXT,\n reversal_of TEXT UNIQUE REFERENCES test_ledger_entries(id),\n created_at TEXT NOT NULL,\n CHECK(reversal_of IS NULL OR attachment_base64 IS NULL)\n)";
+const ledgerReady=async env=>!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_ledger_entries'").first();
+const ledgerCategories={income:{reading:"Readings",session:"1:1-Sessions",individual:"Individuelle Aufträge",other:"Sonstige Einnahmen"},expense:{software:"Software / Website",marketing:"Werbung / Marketing",education:"Weiterbildung",office:"Büro / Arbeitsmittel",bank:"Bank- und Zahlungsgebühren (außer automatischem Stripe-Abgleich)",travel:"Fahrt- und Reisekosten",other:"Sonstige Ausgaben"}};
+const ledgerMethods={transfer:"Überweisung",paypal:"PayPal",cash:"Bar",card:"Karte",other:"Sonstige"};
+const ledgerToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const ledgerIdOK=id=>typeof id==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id);
+function ledgerDateOK(s){if(typeof s!=="string"||!/^20\d\d-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
+function ledgerAmount(s){if(typeof s!=="string"||!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(s))return null;const [whole,frac=""]=s.replace(",",".").split(".");const cents=Number(whole)*100+Number(frac.padEnd(2,"0"));return cents>=1&&cents<=100000000?cents:null;}
+function ledgerField(form,key,max,required=false){const v=form.get(key);if(typeof v!=="string"||v.length>max||/[\x00-\x1f\x7f]/.test(v)||required&&!v.trim())throw Error("Bitte überprüfe die Angaben.");return v.trim();}
+async function ledgerForm(req){
+  // Read a bounded body even if the request has no Content-Length.
+  const limit=1100000,reader=req.body?.getReader();if(!reader)throw Error("Ungültige Anfrage.");
+  const chunks=[];let n=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>limit){await reader.cancel();throw Error("Die Datei ist zu groß. Maximal 1 MB.");}chunks.push(value);}}finally{reader.releaseLock();}
+  const bytes=new Uint8Array(n);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}
+  return await new Response(bytes,{headers:{"Content-Type":req.headers.get("Content-Type")||""}}).formData();
+}
+async function ledgerAttachment(file){
+  if(!file||typeof file==="string"||file.size===0)return [null,null,null,null];
+  if(file.size>1000000)throw Error("Die Datei ist zu groß. Maximal 1 MB.");
+  const bytes=new Uint8Array(await file.arrayBuffer());let type=null;
+  if(bytes.length>5&&String.fromCharCode(...bytes.slice(0,5))==="%PDF-")type="application/pdf";
+  else if(bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))type="image/png";
+  else if(bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255)type="image/jpeg";
+  if(!type)throw Error("Bitte lade eine PDF-, JPG- oder PNG-Datei hoch.");
+  const name=String(file.name||"Beleg").replace(/[\x00-\x1f\x7f]/g,"").slice(0,160);
+  let raw="";for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return [name,type,btoa(raw),adminHex(await crypto.subtle.digest("SHA-256",bytes))];
+}
+const ledgerDateLabel=s=>s.split("-").reverse().join(".");
+const ledgerSign=r=>r.reversal_of?-1:1;
+const ledgerCategory=r=>ledgerCategories[r.kind]?.[r.category]||r.category;
+async function ledgerData(env,month,year){
+  const prefix=month||year;
+  const [y,m]=prefix.split("-").map(Number);
+  const end=month?new Date(Date.UTC(y,m,1)).toISOString().slice(0,10):String(y+1)+"-01-01";
+  const start=month?month+"-01":year+"-01-01";
+  const manual=(await env.BOOKINGS.prepare("SELECT id,entry_date,kind,category,description,counterparty,amount_cents,payment_method,receipt_ref,attachment_name,attachment_sha256,reversal_of,created_at FROM test_ledger_entries WHERE entry_date>=? AND entry_date<? ORDER BY entry_date DESC,created_at DESC,id").bind(start,end).all()).results||[];
+  const months=month?[month]:Array.from({length:12},(_,i)=>year+"-"+String(i+1).padStart(2,"0"));
+  const stripeRows=(await Promise.all(months.map(m=>financeRows(env,m)))).flat();
+  const known=stripeRows.filter(b=>b.synced_at),sum=k=>known.reduce((n,b)=>n+b[k],0);
+  const manualIncome=manual.filter(r=>r.kind==="income").reduce((n,r)=>n+ledgerSign(r)*r.amount_cents,0);
+  const manualExpense=manual.filter(r=>r.kind==="expense").reduce((n,r)=>n+ledgerSign(r)*r.amount_cents,0);
+  return {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome:sum("amount_cents"),stripeFee:sum("fee_cents"),refunded:sum("refunded_cents"),disputed:known.filter(r=>r.disputed).length};
+}
+function ledgerCSV(data){
+  const {manual,stripeRows}=data;
+  const header=["Testmodus","Zahlungsdatum (Berlin)","Art","Kategorie","Beschreibung","Geschäftspartner","Buchungs-ID","Belegreferenz","Zahlungsart","Betrag EUR","Erfasst / Abgleich UTC","Storno von","Dateiname","SHA-256","Status"];
+  const lines=manual.map(r=>["TEST",ledgerDateLabel(r.entry_date),r.kind==="income"?"Einnahme":"Ausgabe",ledgerCategory(r),r.description,r.counterparty,r.id,r.receipt_ref,ledgerMethods[r.payment_method]||r.payment_method,ledgerSign(r)*r.amount_cents,r.created_at,r.reversal_of,r.attachment_name,r.attachment_sha256,r.reversal_of?"Storno":r.attachment_name?"Beleg gespeichert":"Kein Dateibeleg"]);
+  for(const b of stripeRows){
+    const base=["TEST",financeDayFmt.format(financeDate(b.paid_at))],desc=OFFERS[b.offer]?.name||b.offer;
+    lines.push([...base,"Einnahme","Stripe-Zahlung",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.amount_cents,b.synced_at,null,null,null,b.synced_at?"Abgeglichen":"Nicht abgeglichen"]);
+    if(b.synced_at){lines.push([...base,"Ausgabe","Stripe-Gebühr",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.fee_cents,b.synced_at,null,null,null,"Abgeglichen"]);if(b.refunded_cents||b.disputed)lines.push([...base,"Prüfhinweis","Erstattung / Streitfall","Erstattung laut Charge (ursprüngliches Zahlungsdatum; kein EÜR-Buchungssatz)",b.name,b.id,null,"Stripe",b.refunded_cents,b.synced_at,null,null,null,b.disputed?"Angefochten":"Erstattung prüfen"]);}
+  }
+  const cell=(v,i)=>{if(v==null)return '""';let s=i===9&&typeof v==="number"?financeMoneyCSV(v):String(v);if(!(i===9&&typeof v==="number")&&/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  return "\uFEFF"+[header,...lines].map(r=>r.map(cell).join(";")).join("\r\n")+"\r\n";
+}
+async function ledgerRoute(req,env,url){
+  const head='<p><a style="color:#edcc86" href="'+financePath+'">Zurück zu Finanzen</a></p><h1>Test-Buchhaltung</h1><p class="notice">Ausschließlich erfundene Testdaten. Kein EÜR-Nachweis und keine echten Einnahmen, Ausgaben oder Belege.</p>';
+  const page=(body,status=200)=>adminResponse(adminLayout("Test-Buchhaltung",head+body),status);
+  const fail=(msg,status=400)=>page('<p class="error">'+adminEsc(msg)+'</p><p><a style="color:#edcc86" href="'+ledgerPath+'">Zurück zur Test-Buchhaltung</a></p>',status);
+  try{
+    if(req.method==="POST"&&url.pathname===ledgerPath+"/einrichten"){await env.BOOKINGS.prepare(ledgerSchema).run();return adminRedirect(ledgerPath);}
+    if(!await ledgerReady(env))return page('<p>Die Test-Buchhaltung ist noch nicht eingerichtet.</p><form method="post" action="'+ledgerPath+'/einrichten"><button>Test-Buchhaltung einrichten</button></form>');
+    if(req.method==="POST"&&url.pathname===ledgerPath+"/erfassen"){
+      let form;try{form=await ledgerForm(req);}catch(e){return fail(e.message==="Die Datei ist zu groß. Maximal 1 MB."?e.message:"Datei oder Formular konnte nicht gelesen werden.");}
+      let id,kind,entryDate,category,description,counterparty,amount,method,ref,attachment;
+      try{
+        id=ledgerField(form,"entryId",36,true);kind=ledgerField(form,"kind",10,true);entryDate=ledgerField(form,"entryDate",10,true);category=ledgerField(form,"category",20,true);description=ledgerField(form,"description",200,true);counterparty=ledgerField(form,"counterparty",120);method=ledgerField(form,"method",20,true);ref=ledgerField(form,"receiptRef",100);amount=ledgerAmount(form.get("amount"));
+        if(!ledgerIdOK(id)||!Object.hasOwn(ledgerCategories,kind)||!Object.hasOwn(ledgerCategories[kind],category)||!ledgerDateOK(entryDate)||entryDate>ledgerToday()||amount===null||!Object.hasOwn(ledgerMethods,method))throw Error("Bitte prüfe Datum, Betrag und Kategorie.");
+        attachment=await ledgerAttachment(form.get("attachment"));
+      }catch(e){return fail(e.message);}
+      await env.BOOKINGS.prepare("INSERT INTO test_ledger_entries(id,entry_date,kind,category,description,counterparty,amount_cents,payment_method,receipt_ref,attachment_name,attachment_type,attachment_base64,attachment_sha256,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now')) ON CONFLICT(id) DO NOTHING").bind(id,entryDate,kind,category,description,counterparty,amount,method,ref,...attachment).run();
+      return adminRedirect(ledgerPath+"?monat="+entryDate.slice(0,7));
+    }
+    if(req.method==="POST"&&url.pathname===ledgerPath+"/storno"){
+      const raw=await req.text();if(raw.length>2048)return fail("Ungültige Anfrage.");
+      const form=new URLSearchParams(raw),id=form.get("id"),reason=(form.get("reason")||"").trim();
+      if(!ledgerIdOK(id)||!reason||reason.length>150||/[\x00-\x1f\x7f]/.test(reason))return fail("Bitte gib einen Stornogrund an.");
+      const original=await env.BOOKINGS.prepare("SELECT entry_date FROM test_ledger_entries WHERE id=? AND reversal_of IS NULL").bind(id).first();if(!original)return fail("Buchung nicht gefunden.",404);
+      await env.BOOKINGS.prepare("INSERT INTO test_ledger_entries(id,entry_date,kind,category,description,counterparty,amount_cents,payment_method,receipt_ref,reversal_of,created_at) SELECT ?,entry_date,kind,category,?,counterparty,amount_cents,payment_method,receipt_ref,id,datetime('now') FROM test_ledger_entries WHERE id=? AND reversal_of IS NULL ON CONFLICT(reversal_of) DO NOTHING").bind(crypto.randomUUID(),"Storno: "+reason,id).run();
+      return adminRedirect(ledgerPath+"?monat="+original.entry_date.slice(0,7));
+    }
+    if(req.method==="GET"&&url.pathname.startsWith(ledgerPath+"/beleg/")){
+      const id=url.pathname.slice((ledgerPath+"/beleg/").length);if(!ledgerIdOK(id))return fail("Beleg nicht gefunden.",404);
+      const b=await env.BOOKINGS.prepare("SELECT attachment_type,attachment_base64 FROM test_ledger_entries WHERE id=?").bind(id).first();if(!b?.attachment_base64)return fail("Beleg nicht gefunden.",404);
+      const ext={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png"}[b.attachment_type];if(!ext)return fail("Beleg nicht verfügbar.",404);
+      return new Response(Uint8Array.from(atob(b.attachment_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":b.attachment_type,"Content-Disposition":'attachment; filename="ReSoul_TEST_Beleg_'+id+'.'+ext+'"'}});
+    }
+    const year=url.searchParams.get("jahr");const month=year?null:(url.searchParams.get("monat")||financeMonthFmt.format(new Date()));
+    if(year&&!/^20\d\d$/.test(year)||month&&!financeMonthOK(month))return fail("Ungültiger Zeitraum.");
+    const query=year?"?jahr="+year:"?monat="+month;
+    if(req.method!=="GET")return fail("Seite nicht gefunden.",404);
+    if(url.pathname!==ledgerPath&&url.pathname!==ledgerPath+"/export.csv")return fail("Seite nicht gefunden.",404);
+    const data=await ledgerData(env,month,year);
+    if(url.pathname===ledgerPath+"/export.csv")return new Response(ledgerCSV(data),{headers:{...adminHeaders,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="ReSoul_TEST_Buchhaltung_'+(year||month)+'.csv"'}});
+    const {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome,stripeFee,refunded,disputed}=data;
+    const complete=known.length===stripeRows.length&&!refunded&&!disputed;
+    const stat=(l,c)=>'<div class="stat"><b style="font-size:clamp(16px,4.2vw,24px)">'+adminEsc(c)+'</b><span>'+l+'</span></div>';
+    const options=o=>Object.entries(o).map(([v,l])=>'<option value="'+v+'">'+adminEsc(l)+'</option>').join("");
+    const currentYear=year||month.slice(0,4),selectedMonth=month||currentYear+"-01";
+    const filter='<form class="row" method="get" action="'+ledgerPath+'"><label for="monat">Monat</label><input id="monat" style="width:auto;margin:0" type="month" name="monat" value="'+selectedMonth+'" required><button>Monat anzeigen</button></form><form class="row" style="margin-top:12px" method="get" action="'+ledgerPath+'"><label for="jahr">Jahr</label><input id="jahr" style="width:100px;margin:0" type="number" min="2000" max="2099" name="jahr" value="'+currentYear+'" required><button>Jahr anzeigen</button></form>';
+    const forms=["income","expense"].map(kind=>'<details class="order"><summary><strong>'+ (kind==="income"?"Manuelle Einnahme erfassen":"Betriebsausgabe erfassen")+'</strong></summary><form method="post" enctype="multipart/form-data" action="'+ledgerPath+'/erfassen"><input type="hidden" name="entryId" value="'+crypto.randomUUID()+'"><input type="hidden" name="kind" value="'+kind+'"><label>Zahlungsdatum<input type="date" name="entryDate" value="'+ledgerToday()+'" max="'+ledgerToday()+'" required></label><label>Kategorie<br><select name="category" style="width:100%;margin-bottom:12px">'+options(ledgerCategories[kind])+'</select></label><label>Beschreibung<input name="description" maxlength="200" required></label><label>Geschäftspartner (optional)<input name="counterparty" maxlength="120"></label><label>Betrag in Euro<input name="amount" inputmode="decimal" placeholder="55,00" required maxlength="10"></label><label>Zahlungsart<br><select name="method" style="width:100%;margin-bottom:12px">'+options(ledgerMethods)+'</select></label><label>Belegnummer / Referenz (optional)<input name="receiptRef" maxlength="100"></label><label>Test-Beleg (PDF, JPG, PNG, max. 1 MB)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"></label><button>Testbuchung speichern</button></form></details>').join("");
+    const reversed=new Set(manual.filter(r=>r.reversal_of).map(r=>r.reversal_of));
+    const cards=manual.map(r=>'<div class="order"><strong>'+adminEsc(r.description)+'</strong><p>'+adminEsc(ledgerDateLabel(r.entry_date))+' · '+adminEsc(r.kind==="income"?"Einnahme":"Ausgabe")+' · '+adminEsc(financeEuro(ledgerSign(r)*r.amount_cents))+'</p><p class="label">'+adminEsc(ledgerCategory(r))+' · '+adminEsc(ledgerMethods[r.payment_method])+(r.counterparty?' · '+adminEsc(r.counterparty):'')+'</p>'+(r.receipt_ref?'<p>Beleg: '+adminEsc(r.receipt_ref)+'</p>':'')+(r.attachment_name?'<p><a style="color:#edcc86" href="'+ledgerPath+'/beleg/'+r.id+'">'+adminEsc(r.attachment_name)+' herunterladen</a></p>':r.reversal_of?'':'<p class="muted">Kein Dateibeleg gespeichert.</p>')+(r.reversal_of?'<p class="label">Storno der ursprünglichen Buchung.</p>':reversed.has(r.id)?'<p class="label">Storniert · Original bleibt gespeichert.</p>':'<details><summary>Testbuchung korrigieren / stornieren</summary><form method="post" action="'+ledgerPath+'/storno"><input type="hidden" name="id" value="'+r.id+'"><label>Stornogrund<input name="reason" maxlength="150" required></label><button class="secondary">Stornobuchung erfassen</button></form></details>')+'<p class="label">Erfasst: '+adminEsc(r.created_at)+' UTC</p></div>').join("");
+    const missing=manual.filter(r=>!r.reversal_of&&!reversed.has(r.id)&&!r.attachment_name).length;
+    return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-manualExpense-stripeFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'</p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung; Erstattungen werden noch nicht nach tatsächlichem Erstattungsdatum gebucht.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
+  }catch{return fail("Die Test-Buchhaltung ist vorübergehend nicht verfügbar. Bitte versuche es erneut.",503);}
+}
+
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
   try{
-    if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
+    if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||(!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")&&!(env.TEST_MODE==="true"&&url.pathname===ledgerPath+"/erfassen"&&req.headers.get("Content-Type")?.startsWith("multipart/form-data;")))))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
     if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
     const session=await adminSession(req,env);
     if(!session)return adminResponse(adminLogin(),200);
+    if(env.TEST_MODE==="true"&&(url.pathname===ledgerPath||url.pathname.startsWith(ledgerPath+"/")))return await ledgerRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===financePath||url.pathname.startsWith(financePath+"/")))return await financeRoute(req,env,url);
     if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
       await env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(session).run();
@@ -386,4 +499,5 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
