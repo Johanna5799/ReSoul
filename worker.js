@@ -152,6 +152,7 @@ async function webhook(req,env,ctx){
        if(ctx?.waitUntil)ctx.waitUntil(delivery);else await delivery;
      }
    }}
+   if(env.TEST_MODE==="true"){const finance=autoFinance(env,id,session.id).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(finance);else await finance;}
    }catch{return json({error:"Payment processing temporarily unavailable"},503);}
  }else if(["checkout.session.expired","checkout.session.async_payment_failed"].includes(evt.type)){
    await env.BOOKINGS.prepare("UPDATE bookings SET status='failed' WHERE id=? AND stripe_session_id=? AND status='pending'").bind(id,session.id).run();
@@ -209,8 +210,84 @@ function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabl
   const detail=[["E-Mail",r.email],["Telefon",r.phone],["Rechnungsanschrift",r.billing_address],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
   return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
   }).join("");
-  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">Umsätze, Gebühren und Export werden anschließend eingerichtet.</div></div></div></div>');
+  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/finanzen">Test-Finanzen öffnen</a><p>Zahlungen, Stripe-Gebühren und Monatsübersicht.</p>':'Umsätze, Gebühren und Export werden anschließend eingerichtet.')+'</div></div></div></div>');
 }
+/* Test-only finance snapshots. Booking and receipt processing never depend on finance. */
+const financePath="/verwaltung/finanzen";
+const financeReady=async env=>env.TEST_MODE==="true"&&!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_finance_transactions'").first();
+const financeKeyOK=env=>env.TEST_MODE==="true"&&/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"");
+async function syncFinance(env,b){
+  if(!financeKeyOK(env)||b.status!=="paid"||!/^cs_test_[A-Za-z0-9_]+$/.test(b.stripe_session_id||""))return false;
+  const s=await stripe(env,"checkout/sessions/"+encodeURIComponent(b.stripe_session_id)+"?expand%5B%5D=payment_intent.latest_charge.balance_transaction");
+  const p=s.payment_intent,c=p?.latest_charge,t=c?.balance_transaction;
+  if(s.id!==b.stripe_session_id||s.livemode!==false||s.mode!=="payment"||s.payment_status!=="paid"||s.metadata?.resoul_booking_id!==b.id||s.client_reference_id!==b.id||s.currency!=="eur"||!Number.isSafeInteger(s.amount_total)||s.amount_total<=0)return false;
+  if(p?.object!=="payment_intent"||p.livemode!==false||p.status!=="succeeded"||p.currency!=="eur"||p.amount_received!==s.amount_total)return false;
+  if(c?.object!=="charge"||c.livemode!==false||c.payment_intent!==p.id||c.currency!=="eur"||c.paid!==true||c.captured!==true||c.amount_captured!==s.amount_total||!Number.isSafeInteger(c.amount_refunded)||c.amount_refunded<0||c.amount_refunded>s.amount_total||typeof c.disputed!=="boolean")return false;
+  if(t?.object!=="balance_transaction"||typeof t.id!=="string"||typeof c.id!=="string"||t.source!==c.id||!["charge","payment"].includes(t.type)||t.currency!=="eur"||t.amount!==s.amount_total||!Number.isSafeInteger(t.fee)||t.fee<0||!Number.isSafeInteger(t.net)||t.net!==t.amount-t.fee)return false;
+  await env.BOOKINGS.prepare("INSERT INTO test_finance_transactions(booking_id,charge_id,transaction_id,amount_cents,fee_cents,net_cents,refunded_cents,disputed,synced_at) VALUES(?,?,?,?,?,?,?,?,datetime('now')) ON CONFLICT(booking_id) DO UPDATE SET charge_id=excluded.charge_id,transaction_id=excluded.transaction_id,amount_cents=excluded.amount_cents,fee_cents=excluded.fee_cents,net_cents=excluded.net_cents,refunded_cents=excluded.refunded_cents,disputed=excluded.disputed,synced_at=excluded.synced_at").bind(b.id,c.id,t.id,t.amount,t.fee,t.net,c.amount_refunded,c.disputed?1:0).run();
+  return true;
+}
+async function autoFinance(env,id,sessionId){
+  if(!financeKeyOK(env)||!await financeReady(env))return;
+  const b=await env.BOOKINGS.prepare("SELECT id,status,stripe_session_id FROM bookings WHERE id=? AND stripe_session_id=? AND status='paid'").bind(id,sessionId).first();
+  if(b)await syncFinance(env,b);
+}
+const financeMonthFmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit"});
+const financeDayFmt=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"});
+const financeDate=v=>new Date(String(v||"").replace(" ","T")+(String(v||"").endsWith("Z")?"":"Z"));
+const financeMonth=v=>{const d=financeDate(v);return Number.isNaN(d.getTime())?"":financeMonthFmt.format(d);};
+const financeEuro=v=>v==null?"—":new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(v/100);
+const financeMonthOK=m=>typeof m==="string"&&/^20\d\d-(0[1-9]|1[0-2])$/.test(m);
+function financeRange(m){
+  const [y,mo]=m.split("-").map(Number);
+  // UTC interval padded on both sides, then filtered by Berlin calendar month.
+  return [new Date(Date.UTC(y,mo-1,0)).toISOString().slice(0,10),new Date(Date.UTC(y,mo,2)).toISOString().slice(0,10)];
+}
+async function financeRows(env,month){
+  const [start,end]=financeRange(month);
+  const r=await env.BOOKINGS.prepare("SELECT b.id,b.status,b.stripe_session_id,b.name,b.offer,b.paid_at,r.number,f.amount_cents,f.fee_cents,f.net_cents,f.refunded_cents,f.disputed,f.synced_at FROM bookings b LEFT JOIN test_receipts r ON r.booking_id=b.id LEFT JOIN test_finance_transactions f ON f.booking_id=b.id WHERE b.status='paid' AND substr(b.stripe_session_id,1,8)='cs_test_' AND b.paid_at>=? AND b.paid_at<? ORDER BY b.paid_at DESC,b.id").bind(start,end).all();
+  return (r.results||[]).filter(b=>financeMonth(b.paid_at)===month);
+}
+const financeMoneyCSV=v=>v==null?"":(v/100).toFixed(2).replace(".",",");
+function financeCSV(rows){
+  const cell=v=>{let s=String(v??"");if(/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const header=["Testmodus","Zahlungsdatum (Berlin)","Buchungs-ID","Test-Beleg","Name","Angebot","Zahlung EUR","Stripe-Gebühr EUR","Nach Zahlungsgebühr EUR","Erstattungen laut Charge EUR","Angefochten","Abgleich (UTC)","Status"];
+  return "\uFEFF"+[header,...rows.map(b=>["TEST",financeDayFmt.format(financeDate(b.paid_at)),b.id,b.number,b.name,OFFERS[b.offer]?.name||b.offer,financeMoneyCSV(b.amount_cents),financeMoneyCSV(b.fee_cents),financeMoneyCSV(b.net_cents),financeMoneyCSV(b.refunded_cents),b.disputed==null?"":b.disputed?"Ja":"Nein",b.synced_at,b.synced_at?"Abgeglichen":"Nicht abgeglichen"])].map(r=>r.map(cell).join(";")).join("\r\n")+"\r\n";
+}
+async function financeRoute(req,env,url){
+  const head='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Finanzen</h1><p class="notice">Nur Testzahlungen. Keine echten Einnahmen oder Auszahlungen.</p>';
+  const page=(body,status=200)=>adminResponse(adminLayout("Test-Finanzen",head+body),status);
+  if(req.method==="POST"&&url.pathname===financePath+"/einrichten"){
+    await env.BOOKINGS.prepare("CREATE TABLE IF NOT EXISTS test_finance_transactions (\n booking_id TEXT PRIMARY KEY REFERENCES bookings(id),\n charge_id TEXT NOT NULL UNIQUE,\n transaction_id TEXT NOT NULL UNIQUE,\n amount_cents INTEGER NOT NULL CHECK(amount_cents>0),\n fee_cents INTEGER NOT NULL CHECK(fee_cents>=0),\n net_cents INTEGER NOT NULL CHECK(net_cents=amount_cents-fee_cents),\n refunded_cents INTEGER NOT NULL CHECK(refunded_cents>=0 AND refunded_cents<=amount_cents),\n disputed INTEGER NOT NULL CHECK(disputed IN (0,1)),\n synced_at TEXT NOT NULL\n)").run();
+    return adminRedirect(financePath);
+  }
+  if(!await financeReady(env))return page('<p>Die Finanzdatenbank ist noch nicht eingerichtet.</p><form method="post" action="'+financePath+'/einrichten"><button>Test-Finanzen einrichten</button></form>');
+  const month=url.searchParams.get("monat")||financeMonthFmt.format(new Date());
+  if(!financeMonthOK(month))return page('<p class="error">Ungültiger Monat.</p>',400);
+  const rows=await financeRows(env,month);
+  if(req.method==="GET"&&url.pathname===financePath+"/export.csv"){
+    return new Response(financeCSV(rows),{headers:{...adminHeaders,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="ReSoul_TEST_Finanzen_'+month+'.csv"'}});
+  }
+  if(req.method==="POST"&&url.pathname===financePath+"/abgleich"){
+    if(!financeKeyOK(env))return page('<p class="error">Der Stripe-Testzugang ist nicht eingerichtet.</p>',503);
+    const raw=await req.text();if(raw.length>1024)return page('<p>Ungültige Anfrage.</p>',400);
+    const id=new URLSearchParams(raw).get("bookingId");
+    const candidates=id?rows.filter(b=>b.id===id):[...rows].sort((a,b)=>(a.synced_at||"").localeCompare(b.synced_at||"")).slice(0,12);
+    let ok=0,failed=0;
+    for(const b of candidates){try{if(await syncFinance(env,b))ok++;else failed++;}catch{failed++;}}
+    return adminRedirect(financePath+"?monat="+month+"&ok="+ok+"&offen="+failed);
+  }
+  if(req.method!=="GET"||url.pathname!==financePath)return page("Seite nicht gefunden.",404);
+  const known=rows.filter(b=>b.synced_at),sum=k=>known.reduce((n,b)=>n+b[k],0);
+  const total=k=>known.length?financeEuro(sum(k)):"—";
+  const stat=(l,v)=>'<div class="stat"><b style="font-size:clamp(16px,4.4vw,25px)">'+adminEsc(v)+'</b><span>'+l+'</span></div>';
+  const ok=url.searchParams.get("ok"),failed=url.searchParams.get("offen");
+  const feedback=ok!==null&&/^\d{1,4}$/.test(ok)&&/^\d{1,4}$/.test(failed||"")?'<p class="notice">'+ok+' aktualisiert, '+failed+' nicht abgleichbar. Fehlende Angaben bleiben offen; vorhandene Werte zeigen den letzten erfolgreichen Abgleich.</p>':"";
+  const link=financePath+"?monat="+month,action=financePath+"/abgleich?monat="+month;
+  const cards=rows.map(b=>'<div class="order"><strong>'+adminEsc(OFFERS[b.offer]?.name||b.offer)+'</strong><div>'+adminEsc(b.name)+' · '+adminEsc(adminDisplayDate(b.paid_at))+(b.number?' · Test-Beleg '+b.number:'')+'</div><div class="details">'+[["Zahlung",financeEuro(b.amount_cents)],["Stripe-Gebühr",financeEuro(b.fee_cents)],["Nach Zahlungsgebühr",financeEuro(b.net_cents)],["Erstattungen laut Charge",financeEuro(b.refunded_cents)]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v)+'</div>').join("")+'</div>'+(b.disputed?'<p class="error">Zahlung angefochten.</p>':'')+'<p class="label">'+(b.synced_at?'Letzter Abgleich: '+adminEsc(b.synced_at)+' UTC':'Noch nicht abgeglichen')+'</p><form method="post" action="'+action+'"><input type="hidden" name="bookingId" value="'+adminEsc(b.id)+'"><button class="secondary">Aktualisieren</button></form></div>').join("");
+  return page('<form class="row" method="get" action="'+financePath+'"><label for="monat">Monat</label><input style="width:auto;margin:0" id="monat" type="month" name="monat" value="'+month+'" required><button>Anzeigen</button></form>'+feedback+'<div class="stats">'+stat("Zahlungen",total("amount_cents"))+stat("Stripe-Gebühren",total("fee_cents"))+stat("Nach Gebühren",total("net_cents"))+'</div><p>Erstattungen laut Charge: '+adminEsc(total("refunded_cents"))+'</p><p class="muted">'+known.length+' von '+rows.length+' bezahlten Testbuchungen abgeglichen. Summen enthalten nur abgeglichene Zahlungen, vor Erstattungen. Erstattungen werden der ursprünglichen Buchung zugeordnet; Auszahlung, weitere Gebühren, Rückbuchungen und Steuern sind nicht abgerechnet.</p><form method="post" action="'+action+'"><button>Stripe-Daten abgleichen</button></form><p class="label">Pro Vorgang bis zu 12 Buchungen, fehlende zuerst.</p><p><a style="color:#edcc86" href="'+financePath+'/export.csv?monat='+month+'">Monatsübersicht als CSV herunterladen</a></p><h2>Einzelne Zahlungen</h2>'+(cards||'<p class="muted">Keine bezahlten Testbuchungen in diesem Monat.</p>'));
+}
+
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
   try{
@@ -218,6 +295,7 @@ async function adminRoute(req,env,url){
     if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
     const session=await adminSession(req,env);
     if(!session)return adminResponse(adminLogin(),200);
+    if(env.TEST_MODE==="true"&&(url.pathname===financePath||url.pathname.startsWith(financePath+"/")))return await financeRoute(req,env,url);
     if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
       await env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(session).run();
       return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
@@ -308,3 +386,4 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
