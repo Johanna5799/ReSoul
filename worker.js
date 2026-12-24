@@ -1,6 +1,6 @@
 import {connect} from "cloudflare:sockets";
 import {makeTestMessage,sendTestMessage} from "./smtp.mjs";
-import {receiptsEnabled,makeTestReceipt} from "./receipt.mjs";
+import {receiptsEnabled,makeTestReceipt,receiptPDF} from "./receipt.mjs";
 // ReSoul booking backend draft. Never place secrets or customer data in Git.
 const OFFERS = Object.freeze({
   essenz: {name:"Essenz-Reading",amount:17700,birth:true,price:"STRIPE_PRICE_ESSENZ"},
@@ -336,6 +336,10 @@ async function ledgerData(env,month,year){
     const attachments=(await env.BOOKINGS.prepare("SELECT a.id,a.entry_id,a.attachment_name,a.attachment_sha256,a.created_at FROM test_ledger_attachments a JOIN test_ledger_entries e ON e.id=a.entry_id WHERE e.entry_date>=? AND e.entry_date<? ORDER BY a.created_at,a.id").bind(start,end).all()).results||[];
     for(const a of attachments)byEntry.get(a.entry_id)?.extra_attachments.push(a);
   }
+  if(await manualInvoicesReady(env)){
+    const invoices=(await env.BOOKINGS.prepare("SELECT i.entry_id,i.number,i.mail_state FROM test_manual_invoices i JOIN test_ledger_entries e ON e.id=i.entry_id WHERE e.entry_date>=? AND e.entry_date<?").bind(start,end).all()).results||[];
+    for(const i of invoices){const r=byEntry.get(i.entry_id);if(r)r.manual_invoice=i;}
+  }
   const months=month?[month]:Array.from({length:12},(_,i)=>year+"-"+String(i+1).padStart(2,"0"));
   const stripeRows=(await Promise.all(months.map(m=>financeRows(env,m)))).flat();
   const known=stripeRows.filter(b=>b.synced_at),sum=k=>known.reduce((n,b)=>n+b[k],0);
@@ -346,7 +350,7 @@ async function ledgerData(env,month,year){
 function ledgerCSV(data){
   const {manual,stripeRows}=data;
   const header=["Testmodus","Zahlungsdatum (Berlin)","Art","Kategorie","Beschreibung","Geschäftspartner","Buchungs-ID","Belegreferenz","Zahlungsart","Betrag EUR","Erfasst / Abgleich UTC","Storno von","Dateiname","SHA-256","Status","Nachgereichte Dateibelege (ID, Name, SHA-256, UTC)"];
-  const lines=manual.map(r=>["TEST",ledgerDateLabel(r.entry_date),r.kind==="income"?"Einnahme":"Ausgabe",ledgerCategory(r),r.description,r.counterparty,r.id,r.receipt_ref,ledgerMethods[r.payment_method]||r.payment_method,ledgerSign(r)*r.amount_cents,r.created_at,r.reversal_of,r.attachment_name,r.attachment_sha256,r.reversal_of?"Storno":r.attachment_name||r.extra_attachments.length?"Beleg gespeichert":"Kein Dateibeleg",r.extra_attachments.map(a=>[a.id,a.attachment_name,a.attachment_sha256,a.created_at].join(" | ")).join("\n")]);
+  const lines=manual.map(r=>["TEST",ledgerDateLabel(r.entry_date),r.kind==="income"?"Einnahme":"Ausgabe",ledgerCategory(r),r.description,r.counterparty,r.id,[r.receipt_ref,r.manual_invoice?"Test-Rechnung M-"+r.manual_invoice.number:""].filter(Boolean).join(" | "),ledgerMethods[r.payment_method]||r.payment_method,ledgerSign(r)*r.amount_cents,r.created_at,r.reversal_of,r.attachment_name,r.attachment_sha256,r.reversal_of?"Storno":r.attachment_name||r.extra_attachments.length?"Beleg gespeichert":"Kein Dateibeleg",r.extra_attachments.map(a=>[a.id,a.attachment_name,a.attachment_sha256,a.created_at].join(" | ")).join("\n")]);
   for(const b of stripeRows){
     const base=["TEST",financeDayFmt.format(financeDate(b.paid_at))],desc=OFFERS[b.offer]?.name||b.offer;
     lines.push([...base,"Einnahme","Stripe-Zahlung",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.amount_cents,b.synced_at,null,null,null,b.synced_at?"Abgeglichen":"Nicht abgeglichen"]);
@@ -430,10 +434,83 @@ async function ledgerRoute(req,env,url){
       if(r.reversal_of)return original+added;
       return original+added+(!original&&!added?'<p class="muted">Kein Dateibeleg gespeichert.</p>':'')+'<details><summary>Beleg nachreichen</summary><form method="post" enctype="multipart/form-data" action="'+ledgerPath+'/beleg-nachreichen"><input type="hidden" name="entryId" value="'+r.id+'"><label>Test-Datei (PDF, JPG, PNG, max. 1 MB)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" required></label><button>Beleg hinzufügen</button></form></details>';
     };
-    const cards=manual.map(r=>'<div class="order"><strong>'+adminEsc(r.description)+'</strong><p>'+adminEsc(ledgerDateLabel(r.entry_date))+' · '+adminEsc(r.kind==="income"?"Einnahme":"Ausgabe")+' · '+adminEsc(financeEuro(ledgerSign(r)*r.amount_cents))+'</p><p class="label">'+adminEsc(ledgerCategory(r))+' · '+adminEsc(ledgerMethods[r.payment_method])+(r.counterparty?' · '+adminEsc(r.counterparty):'')+'</p>'+(r.receipt_ref?'<p>Beleg: '+adminEsc(r.receipt_ref)+'</p>':'')+attachmentsHTML(r)+(r.reversal_of?'<p class="label">Storno der ursprünglichen Buchung.</p>':reversed.has(r.id)?'<p class="label">Storniert · Original bleibt gespeichert.</p>':'<details><summary>Testbuchung korrigieren / stornieren</summary><form method="post" action="'+ledgerPath+'/storno"><input type="hidden" name="id" value="'+r.id+'"><label>Stornogrund<input name="reason" maxlength="150" required></label><button class="secondary">Stornobuchung erfassen</button></form></details>')+'<p class="label">Erfasst: '+adminEsc(r.created_at)+' UTC</p></div>').join("");
+    const invoiceHTML=r=>r.reversal_of||r.kind!=="income"?"":r.manual_invoice?manualInvoiceLink(r.manual_invoice,reversed.has(r.id)):reversed.has(r.id)?"":manualInvoiceForm(r);
+    const cards=manual.map(r=>'<div class="order"><strong>'+adminEsc(r.description)+'</strong><p>'+adminEsc(ledgerDateLabel(r.entry_date))+' · '+adminEsc(r.kind==="income"?"Einnahme":"Ausgabe")+' · '+adminEsc(financeEuro(ledgerSign(r)*r.amount_cents))+'</p><p class="label">'+adminEsc(ledgerCategory(r))+' · '+adminEsc(ledgerMethods[r.payment_method])+(r.counterparty?' · '+adminEsc(r.counterparty):'')+'</p>'+(r.receipt_ref?'<p>Beleg: '+adminEsc(r.receipt_ref)+'</p>':'')+attachmentsHTML(r)+invoiceHTML(r)+(r.reversal_of?'<p class="label">Storno der ursprünglichen Buchung.</p>':reversed.has(r.id)?'<p class="label">Storniert · Original bleibt gespeichert.</p>':'<details><summary>Testbuchung korrigieren / stornieren</summary><form method="post" action="'+ledgerPath+'/storno"><input type="hidden" name="id" value="'+r.id+'"><label>Stornogrund<input name="reason" maxlength="150" required></label><button class="secondary">Stornobuchung erfassen</button></form></details>')+'<p class="label">Erfasst: '+adminEsc(r.created_at)+' UTC</p></div>').join("");
     const missing=manual.filter(r=>!r.reversal_of&&!reversed.has(r.id)&&!r.attachment_name&&!r.extra_attachments.length).length;
     return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-manualExpense-stripeFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'</p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung; Erstattungen werden noch nicht nach tatsächlichem Erstattungsdatum gebucht.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
   }catch{return fail("Die Test-Buchhaltung ist vorübergehend nicht verfügbar. Bitte versuche es erneut.",503);}
+}
+
+const manualInvoicePath=ledgerPath+"/rechnungen";
+const manualInvoiceSchema="CREATE TABLE IF NOT EXISTS test_manual_invoices (\n number INTEGER PRIMARY KEY CHECK(number>=1),\n entry_id TEXT NOT NULL UNIQUE REFERENCES test_ledger_entries(id),\n customer_name TEXT NOT NULL,\n customer_email TEXT NOT NULL,\n first_name TEXT NOT NULL,\n street TEXT NOT NULL,\n postal_code TEXT NOT NULL,\n city TEXT NOT NULL,\n country TEXT NOT NULL,\n service_name TEXT NOT NULL,\n amount_cents INTEGER NOT NULL,\n payment_method TEXT NOT NULL,\n paid_at TEXT NOT NULL,\n issued_at TEXT NOT NULL,\n pdf_base64 TEXT NOT NULL,\n mail_state TEXT CHECK(mail_state IN ('sending','sent','failed','unknown')),\n mail_id TEXT,\n mail_updated_at TEXT,\n mail_stage TEXT\n)";
+const manualInvoicesReady=async env=>!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_manual_invoices'").first();
+async function sendManualInvoice(env,number){
+  if(!testMailReady(env))return "not_configured";
+  const invoice=await env.BOOKINGS.prepare("SELECT i.number,i.first_name,i.pdf_base64,i.entry_id FROM test_manual_invoices i WHERE i.number=? AND NOT EXISTS(SELECT 1 FROM test_ledger_entries e WHERE e.reversal_of=i.entry_id)").bind(number).first();
+  if(!invoice)return "not_found";
+  const mail=makeTestMessage({number:"M-"+invoice.number,first_name:invoice.first_name,pdf_base64:invoice.pdf_base64,manual:true});
+  const result=await env.BOOKINGS.prepare("UPDATE test_manual_invoices SET mail_state='sending',mail_id=?,mail_updated_at=datetime('now'),mail_stage=NULL WHERE number=? AND (mail_state IS NULL OR mail_state='failed')").bind(mail.id,number).run();
+  if(!(result.meta?.changes===1||result.changes===1))return "already_claimed";
+  const send=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
+  await env.BOOKINGS.prepare("UPDATE test_manual_invoices SET mail_state=?,mail_stage=?,mail_updated_at=datetime('now') WHERE number=? AND mail_id=?").bind(send.state,send.stage||null,number,mail.id).run();
+  return send.state;
+}
+function manualInvoiceForm(r){
+  return '<details><summary>Test-Rechnung erstellen</summary><form method="post" action="'+manualInvoicePath+'/erstellen"><input type="hidden" name="entryId" value="'+r.id+'"><p class="notice">Nur erfundene Kundendaten verwenden. Die Test-E-Mail geht ausschließlich an Johanna.</p><label>Vorname<input name="firstName" required maxlength="45"></label><label>Nachname<input name="lastName" required maxlength="50"></label><label>Test-E-Mail-Adresse<input type="email" name="email" required maxlength="120" placeholder="kunde@example.invalid"></label><label>Straße und Hausnummer<input name="street" required maxlength="100"></label><label>Postleitzahl<input name="postalCode" required maxlength="20"></label><label>Ort<input name="city" required maxlength="70"></label><label>Land<input name="country" value="Deutschland" required maxlength="55"></label><label>Leistung<input name="service" value="'+adminEsc(r.description.slice(0,40))+'" maxlength="40" required></label><label style="display:block"><input style="width:auto" type="checkbox" name="confirmed" value="yes" required> Zahlungseingang (Test) bestätigt.</label><label style="display:block"><input style="width:auto" type="checkbox" name="send" value="yes" checked> Test-E-Mail mit Rechnung an mich senden.</label><button>Test-Rechnung erstellen</button></form></details>';
+}
+function manualInvoiceLink(i,reversed=false){
+  const n=i.number;
+  return '<p><a style="color:#edcc86" href="'+manualInvoicePath+'/'+n+'.pdf">Test-Rechnung M-'+n+' herunterladen</a></p>'+(reversed?'<p class="error">Buchung storniert; Rechnung bleibt archiviert. Kein erneuter Versand.</p>':i.mail_state==="sent"?'<p class="paid">Test-E-Mail von WEB.DE angenommen.</p>':i.mail_state==="sending"||i.mail_state==="unknown"?'<p class="notice">Versandstatus unklar. Bitte Postfach prüfen.</p>':(i.mail_state==="failed"?'<p class="error">Test-E-Mail fehlgeschlagen.</p>':'')+'<form method="post" action="'+manualInvoicePath+'/testmail"><input type="hidden" name="number" value="'+n+'"><button class="secondary">Test-E-Mail an mich senden</button></form>');
+}
+async function manualInvoiceRoute(req,env,url){
+  const head='<p><a style="color:#edcc86" href="'+ledgerPath+'">Zurück zur Test-Buchhaltung</a></p><h1>Manuelle Test-Rechnungen</h1><p class="notice">Nur Testdokumente. Separate Testnummern M-1, M-2 usw. Keine echte Rechnung oder Zahlung.</p>';
+  const page=(body,status=200)=>adminResponse(adminLayout("Manuelle Test-Rechnungen",head+body),status);
+  const fail=(msg,status=400)=>page('<p class="error">'+adminEsc(msg)+'</p>',status);
+  if(!await ledgerReady(env))return fail("Die Test-Buchhaltung ist noch nicht eingerichtet.",503);
+  try{
+    if(req.method==="POST"&&url.pathname===manualInvoicePath+"/erstellen"){
+      const raw=await req.text();if(raw.length>4096)return fail("Ungültige Anfrage.");
+      const f=new URLSearchParams(raw),id=f.get("entryId");if(!ledgerIdOK(id)||f.get("confirmed")!=="yes")return fail("Bitte bestätige den Test-Zahlungseingang.");
+      const entry=await env.BOOKINGS.prepare("SELECT id,entry_date,kind,amount_cents,payment_method FROM test_ledger_entries WHERE id=? AND kind='income' AND reversal_of IS NULL AND NOT EXISTS(SELECT 1 FROM test_ledger_entries s WHERE s.reversal_of=?)").bind(id,id).first();
+      if(!entry)return fail("Keine aktive manuelle Einnahme gefunden.",404);
+      const issuer=String(env.RECEIPT_ISSUER_ADDRESS||"").split("|").map(v=>v.trim());
+      if(issuer.length!==2||issuer.some(v=>!v||v.length>42||/[\x00-\x1f\x7f]/.test(v)))return fail("Die Geschäftsanschrift fehlt.",503);
+      let first,last,email,street,postal,city,country,service;
+      try{
+        first=ledgerField(f,"firstName",45,true);last=ledgerField(f,"lastName",50,true);email=ledgerField(f,"email",120,true);
+        street=ledgerField(f,"street",100,true);postal=ledgerField(f,"postalCode",20,true);city=ledgerField(f,"city",70,true);country=ledgerField(f,"country",55,true);service=ledgerField(f,"service",40,true);
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error("Ungültige Test-E-Mail-Adresse.");
+      }catch(e){return fail(e.message);}
+      await env.BOOKINGS.prepare(manualInvoiceSchema).run();
+      let number;
+      for(let attempt=0;attempt<8;attempt++){
+        const existing=await env.BOOKINGS.prepare("SELECT number FROM test_manual_invoices WHERE entry_id=?").bind(id).first();if(existing){number=existing.number;break;}
+        const n=(await env.BOOKINGS.prepare("SELECT COALESCE(MAX(number),0)+1 AS n FROM test_manual_invoices").first()).n;
+        const row={manual:true,number:n,customer_name:first+" "+last,issuer_address:issuer,billing:{street,postal_code:postal,city,country},offer_name:service,amount_cents:entry.amount_cents,payment_method:ledgerMethods[entry.payment_method],paid_at:entry.entry_date+"T12:00:00Z",issued_at:new Date().toISOString()};
+        const bytes=receiptPDF(row);let binary="";for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        const result=await env.BOOKINGS.prepare("INSERT INTO test_manual_invoices(number,entry_id,customer_name,customer_email,first_name,street,postal_code,city,country,service_name,amount_cents,payment_method,paid_at,issued_at,pdf_base64) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM test_ledger_entries s WHERE s.reversal_of=?) ON CONFLICT DO NOTHING").bind(n,id,row.customer_name,email,first,street,postal,city,country,service,row.amount_cents,row.payment_method,row.paid_at,row.issued_at,btoa(binary),id).run();
+        if(result.meta?.changes===1||result.changes===1){number=n;break;}
+      }
+      if(!number)return fail("Test-Rechnung konnte noch nicht erstellt werden. Bitte erneut versuchen.",409);
+      if(f.get("send")==="yes")await sendManualInvoice(env,number).catch(()=>{});
+      return adminRedirect(manualInvoicePath);
+    }
+    if(!await manualInvoicesReady(env))return page("<p>Noch keine manuellen Test-Rechnungen vorhanden.</p>");
+    if(req.method==="POST"&&url.pathname===manualInvoicePath+"/testmail"){
+      const raw=await req.text();if(raw.length>1024)return fail("Ungültige Anfrage.");
+      const n=new URLSearchParams(raw).get("number");if(!n||!/^\d{1,15}$/.test(n))return fail("Ungültige Nummer.");
+      const result=await sendManualInvoice(env,Number(n));if(result==="not_configured")return fail("WEB.DE-App-Passwort fehlt.",503);
+      if(result==="not_found")return fail("Keine aktive Test-Rechnung gefunden.",404);
+      return adminRedirect(manualInvoicePath);
+    }
+    if(req.method==="GET"&&url.pathname===manualInvoicePath){
+      const rows=(await env.BOOKINGS.prepare("SELECT i.number,i.customer_name,i.service_name,i.amount_cents,i.issued_at,i.mail_state,EXISTS(SELECT 1 FROM test_ledger_entries e WHERE e.reversal_of=i.entry_id) AS reversed FROM test_manual_invoices i ORDER BY i.number DESC").all()).results||[];
+      return page(rows.map(i=>'<div class="order"><strong>Test-Rechnung M-'+i.number+'</strong><p>'+adminEsc(i.customer_name)+' · '+adminEsc(i.service_name)+' · '+adminEsc(financeEuro(i.amount_cents))+'</p>'+manualInvoiceLink(i,!!i.reversed)+'</div>').join("")||"<p>Noch keine manuellen Test-Rechnungen vorhanden.</p>");
+    }
+    const m=url.pathname.match(/\/rechnungen\/(\d{1,15})\.pdf$/);
+    if(req.method==="GET"&&m){const row=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_manual_invoices WHERE number=?").bind(Number(m[1])).first();if(row)return new Response(Uint8Array.from(atob(row.pdf_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_TEST_Rechnung_M-'+m[1]+'.pdf"'}});}
+    return fail("Nicht gefunden.",404);
+  }catch{return fail("Die Test-Rechnungen sind vorübergehend nicht verfügbar.",503);}
 }
 
 async function adminRoute(req,env,url){
@@ -443,6 +520,7 @@ async function adminRoute(req,env,url){
     if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
     const session=await adminSession(req,env);
     if(!session)return adminResponse(adminLogin(),200);
+    if(env.TEST_MODE==="true"&&(url.pathname===manualInvoicePath||url.pathname.startsWith(manualInvoicePath+"/")))return await manualInvoiceRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===ledgerPath||url.pathname.startsWith(ledgerPath+"/")))return await ledgerRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===financePath||url.pathname.startsWith(financePath+"/")))return await financeRoute(req,env,url);
     if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
@@ -502,7 +580,7 @@ async function adminRoute(req,env,url){
         const missing=await env.BOOKINGS.prepare("SELECT b.id,b.name,b.offer,b.paid_at FROM bookings b JOIN booking_billing a ON a.booking_id=b.id LEFT JOIN test_receipts r ON r.booking_id=b.id WHERE b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%' AND r.number IS NULL ORDER BY b.paid_at DESC LIMIT 50").all();
         const recover=(missing.results||[]).map(b=>'<div class="order"><strong>'+adminEsc(b.name)+'</strong><div>'+adminEsc(OFFERS[b.offer]?.name||b.offer)+' · <span class="paid">Bezahlt</span></div><p class="muted">Test-Beleg fehlt.</p><form method="post" action="/verwaltung/belege/nachholen"><input type="hidden" name="bookingId" value="'+adminEsc(b.id)+'"><button type="submit">Test-Beleg nachträglich erstellen</button></form></div>').join("");
         const html=shown.map(r=>'<div class="order"><strong>Test-Beleg '+r.number+'</strong><div>'+adminEsc(r.customer_name)+' · '+adminEsc(r.offer_name)+'</div><div class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(r.amount_cents/100))+'</div><p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></p>'+mailStatus(r)+'</div>').join("");
-        return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p>'+(recover?'<h2>Fehlende Test-Belege</h2>'+recover:'')+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
+        return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p><p><a style="color:#edcc86" href="/verwaltung/finanzen/buchhaltung/rechnungen">Manuelle Test-Rechnungen öffnen</a></p>'+(recover?'<h2>Fehlende Test-Belege</h2>'+recover:'')+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
       }
       const m=path.match(/^\/verwaltung\/belege\/(\d{1,15})\.pdf$/);
       if(m){const row=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_receipts WHERE number=?").bind(Number(m[1])).first();
@@ -535,6 +613,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
