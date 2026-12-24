@@ -9,9 +9,11 @@
 <div class="offer"><span id="offer-name"></span><b id="offer-price"></b></div>
 <form id="booking" method="post" action="/api/checkout" autocomplete="on">
 <h2>Deine Kontaktdaten</h2>
-<label for="name">Vor- und Nachname *</label><input id="name" name="name" autocomplete="name" maxlength="120" required>
+<div id="legacy-name"><label for="name">Vor- und Nachname *</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
+<fieldset id="billing-names" hidden disabled><div class="split"><div><label for="firstName">Vorname *</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="60" required></div><div><label for="lastName">Nachname *</label><input id="lastName" name="lastName" autocomplete="family-name" maxlength="60" required></div></div></fieldset>
 <label for="email">E-Mail-Adresse *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
 <label for="phone">Telefonnummer (freiwillig, für WhatsApp)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+<fieldset id="billing-address" hidden disabled><h2>Deine Rechnungsanschrift</h2><label for="street">Straße und Hausnummer *</label><input id="street" name="street" autocomplete="address-line1" maxlength="100" required><div class="split"><div><label for="postalCode">Postleitzahl *</label><input id="postalCode" name="postalCode" autocomplete="postal-code" maxlength="20" required></div><div><label for="city">Ort *</label><input id="city" name="city" autocomplete="address-level2" maxlength="70" required></div></div><label for="country">Land *</label><input id="country" name="country" autocomplete="country-name" maxlength="55" required></fieldset>
 <fieldset id="birth"><h2 id="birth-heading">Deine Geburtsdaten</h2>
 <p class="note" id="birth-note">Für dein astrologisches Reading benötige ich deine genaue Geburtszeit. Falls du sie noch nicht kennst, kläre sie bitte vor deiner Buchung.</p>
 <div class="split"><div><label for="date">Geburtsdatum *</label><input id="date" name="birthDate" type="date"></div><div><label for="time">Geburtsuhrzeit *</label><input id="time" name="birthTime" type="time"></div></div>
