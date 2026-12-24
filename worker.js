@@ -8,7 +8,8 @@ const OFFERS = Object.freeze({
 });
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const trim=(v,max)=>typeof v==="string"?v.trim().slice(0,max+1):"";
-const billingEnabled=env=>env.TEST_MODE==="true"&&env.BILLING_ADDRESS_ENABLED==="true";
+// The dedicated test database already has billing tables; no dashboard flag is required.
+const billingEnabled=env=>env.TEST_MODE==="true"&&env.BILLING_ADDRESS_ENABLED!=="false";
 export function validateBilling(data){
  const limits={firstName:60,lastName:60,street:100,postalCode:20,city:70,country:55},b={};
  for(const [k,max] of Object.entries(limits)){const v=trim(data[k],max);if(!v||v.length>max||/[\x00-\x1f\x7f]/.test(v))throw Error("Bitte vervollständige deine Rechnungsanschrift.");b[k]=v;}
@@ -200,7 +201,7 @@ async function adminRoute(req,env,url){
       await env.BOOKINGS.prepare("INSERT INTO booking_work_status(booking_id,work_status,updated_at) SELECT id,?,datetime('now') FROM bookings WHERE id=? AND status='paid' ON CONFLICT(booking_id) DO UPDATE SET work_status=excluded.work_status,updated_at=excluded.updated_at").bind(state,id).run();
       return adminRedirect("/verwaltung");
     }
-    if(receiptsEnabled(env)&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
+    if(env.TEST_MODE==="true"&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
       const path=url.pathname;
       if(path==="/verwaltung/belege"){
         const before=url.searchParams.get("vor");
@@ -221,7 +222,7 @@ async function adminRoute(req,env,url){
     const result=await env.BOOKINGS.prepare("SELECT b.id,b.offer,b.name,b.email,b.phone,b.birth_date,b.birth_time,b.birth_place,b.paid_at,COALESCE(w.work_status,'offen') AS work_status FROM bookings b LEFT JOIN booking_work_status w ON w.booking_id=b.id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();
     const rows=result.results||[];
     if(billingEnabled(env)){const details=await env.BOOKINGS.prepare("SELECT a.booking_id,a.street,a.postal_code,a.city,a.country FROM booking_billing a JOIN bookings b ON b.id=a.booking_id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();const byId=new Map((details.results||[]).map(r=>[r.booking_id,r]));for(const row of rows){const b=byId.get(row.id);if(b)row.billing_address=b.street+", "+b.postal_code+" "+b.city+", "+b.country;}}
-    return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250,receiptsEnabled(env)));
+    return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250,env.TEST_MODE==="true"));
   }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
 }
 
