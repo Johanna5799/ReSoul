@@ -20,15 +20,18 @@ export function receiptPDF(row){
  rule(680);
  text(46,642,26,"Test-Beleg "+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,"Zahlung bestätigt am "+date(row.paid_at));
  text(46,559,12,"Kundenangaben","F2");
- const names=String(row.customer_name).match(/.{1,55}/gu)||[""];names.slice(0,3).forEach((line,i)=>text(46,537-i*15,11,line));
- rect(46,452,503,30,"0.91 0.92 0.94");text(55,463,11,"Leistung","F2");text(340,463,11,"Anzahl","F2");text(460,463,11,"Gesamtpreis","F2");
- text(55,426,12,row.offer_name);text(357,426,12,"1");text(460,426,12,euro(row.amount_cents));
- rule(408);
- text(322,373,12,"Gesamtsumme","F2");text(460,373,12,euro(row.amount_cents),"F2");
- text(322,348,12,"Bezahlte Summe","F2");text(460,348,12,euro(row.amount_cents),"F2");
- text(46,300,11,"Zahlungsart: Stripe (Testmodus)");
- text(46,277,10,"Testhinweis: Bei Anwendung der Kleinunternehmerregelung gilt die");
- text(46,262,10,"Steuerbefreiung nach § 19 UStG. Keine echte Rechnung.");
+ const wrap=v=>Array.from(String(v||"").normalize("NFC").match(/.{1,55}/gu)||[]);
+ let y=537;
+ const lines=[...wrap(row.customer_name),...(row.billing?[...wrap(row.billing.street),...wrap(row.billing.postal_code+" "+row.billing.city),...wrap(row.billing.country)]:[])];
+ for(const line of lines){text(46,y,10,line);y-=12;}
+ rect(46,382,503,30,"0.91 0.92 0.94");text(55,393,11,"Leistung","F2");text(340,393,11,"Anzahl","F2");text(460,393,11,"Gesamtpreis","F2");
+ text(55,356,12,row.offer_name);text(357,356,12,"1");text(460,356,12,euro(row.amount_cents));
+ rule(338);
+ text(322,303,12,"Gesamtsumme","F2");text(460,303,12,euro(row.amount_cents),"F2");
+ text(322,278,12,"Bezahlte Summe","F2");text(460,278,12,euro(row.amount_cents),"F2");
+ text(46,230,11,"Zahlungsart: Stripe (Testmodus)");
+ text(46,207,10,"Testhinweis: Bei Anwendung der Kleinunternehmerregelung gilt die");
+ text(46,192,10,"Steuerbefreiung nach § 19 UStG. Keine echte Rechnung.");
  rect(46,87,503,48,"0.96 0.95 0.91");
  text(58,116,11,"Nur für Testzwecke. Nicht zur Buchhaltung verwenden.","F2");text(58,99,10,"Keine echte Zahlung und keine steuerliche Gültigkeit.");
  const content=enc.encode(chunks.join("\n"));
@@ -45,7 +48,7 @@ export async function makeTestReceipt(env,intent,booking,session){
  for(let i=0;i<8;i++){
    const found=await db.prepare("SELECT number FROM test_receipts WHERE booking_id=?").bind(booking.id).first();if(found)return found.number;
    const next=await db.prepare("SELECT COALESCE(MAX(number),6)+1 AS number FROM test_receipts").first();
-   const row={number:next.number,booking_id:booking.id,customer_name:booking.name,offer:booking.offer,offer_name:intent.offer_name,amount_cents:intent.amount_cents,paid_at:booking.paid_at,issued_at:new Date().toISOString()};
+   const row={number:next.number,booking_id:booking.id,customer_name:booking.name,billing:booking.billing||null,offer:booking.offer,offer_name:intent.offer_name,amount_cents:intent.amount_cents,paid_at:booking.paid_at,issued_at:new Date().toISOString()};
    const pdf=bytes64(receiptPDF(row)); 
    const result=await db.prepare("INSERT INTO test_receipts(number,booking_id,customer_name,offer_name,amount_cents,paid_at,issued_at,pdf_base64) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING").bind(row.number,row.booking_id,row.customer_name,row.offer_name,row.amount_cents,row.paid_at,row.issued_at,pdf).run();
    if(result.meta?.changes===1||result.changes===1)return row.number;
