@@ -56,7 +56,7 @@ export function validate(data,today=new Date().toISOString().slice(0,10)){
 }
 // This remains disabled until legal copy, deployment settings, tax settings and a test checkout are approved.
 function enabled(env){
- return (env.TEST_MODE!=="true"||(/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.LEGAL_VERSION==="test-only-2026-12-18"))&&env.BOOKING_ENABLED==="true"&&!!env.LEGAL_VERSION&&!!env.STRIPE_SECRET_KEY&&!!env.STRIPE_WEBHOOK_SECRET&&!!env.BOOKINGS&&!!env.APP_ORIGIN&&Object.values(OFFERS).every(o=>/^price_/.test(env[o.price]||""));
+ return env.TEST_MODE==="true"&&/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")&&env.LEGAL_VERSION==="test-only-2026-12-18"&&env.BOOKING_ENABLED==="true"&&!!env.LEGAL_VERSION&&!!env.STRIPE_SECRET_KEY&&!!env.STRIPE_WEBHOOK_SECRET&&!!env.BOOKINGS&&!!env.APP_ORIGIN&&Object.values(OFFERS).every(o=>/^price_/.test(env[o.price]||""));
 }
 async function stripe(env,path,params=null){
   const res=await fetch("https://api.stripe.com/v1/"+path,{method:params?"POST":"GET",headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY,...(params?{"Content-Type":"application/x-www-form-urlencoded"}:{})},...(params?{body:new URLSearchParams(params)}:{})});
@@ -135,6 +135,8 @@ async function deliverTestReceipt(env,number,manual=false){
 }
 
 async function webhook(req,env,ctx){
+ // This draft must never process live events until production bookkeeping and receipts exist.
+ if(env.TEST_MODE!=="true")return json({error:"Live payment processing is not enabled"},503);
  if(!env.STRIPE_WEBHOOK_SECRET||!env.BOOKINGS)return json({error:"Webhook unavailable"},503);
  const raw=await req.text();if(raw.length>1000000||!await signatureOK(raw,req.headers.get("Stripe-Signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid signature"},400);
  let evt;try{evt=JSON.parse(raw);}catch{return json({error:"Invalid payload"},400);}
