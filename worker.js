@@ -256,7 +256,7 @@ function financeCSV(rows){
   return "\uFEFF"+[header,...rows.map(b=>["TEST",financeDayFmt.format(financeDate(b.paid_at)),b.id,b.number,b.name,OFFERS[b.offer]?.name||b.offer,financeMoneyCSV(b.amount_cents),financeMoneyCSV(b.fee_cents),financeMoneyCSV(b.net_cents),financeMoneyCSV(b.refunded_cents),b.disputed==null?"":b.disputed?"Ja":"Nein",b.synced_at,b.synced_at?"Abgeglichen":"Nicht abgeglichen"])].map(r=>r.map(cell).join(";")).join("\r\n")+"\r\n";
 }
 async function financeRoute(req,env,url){
-  const head='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Finanzen</h1><p class="notice">Nur Testzahlungen. Keine echten Einnahmen oder Auszahlungen.</p><p><a style="color:#edcc86" href="/verwaltung/finanzen/buchhaltung">Manuelle Buchhaltung &amp; Jahresübersicht öffnen</a></p>';
+  const head='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Finanzen</h1><p class="notice">Nur Testzahlungen. Keine echten Einnahmen oder Auszahlungen.</p><p><a style="color:#edcc86" href="/verwaltung/finanzen/buchhaltung">Manuelle Buchhaltung &amp; Jahresübersicht öffnen</a></p><p><a style="color:#edcc86" href="/verwaltung/finanzen/erstattungen">Rückerstattungen öffnen</a></p>';
   const page=(body,status=200)=>adminResponse(adminLayout("Test-Finanzen",head+body),status);
   if(req.method==="POST"&&url.pathname===financePath+"/einrichten"){
     await env.BOOKINGS.prepare("CREATE TABLE IF NOT EXISTS test_finance_transactions (\n booking_id TEXT PRIMARY KEY REFERENCES bookings(id),\n charge_id TEXT NOT NULL UNIQUE,\n transaction_id TEXT NOT NULL UNIQUE,\n amount_cents INTEGER NOT NULL CHECK(amount_cents>0),\n fee_cents INTEGER NOT NULL CHECK(fee_cents>=0),\n net_cents INTEGER NOT NULL CHECK(net_cents=amount_cents-fee_cents),\n refunded_cents INTEGER NOT NULL CHECK(refunded_cents>=0 AND refunded_cents<=amount_cents),\n disputed INTEGER NOT NULL CHECK(disputed IN (0,1)),\n synced_at TEXT NOT NULL\n)").run();
@@ -346,7 +346,10 @@ async function ledgerData(env,month,year){
   const known=stripeRows.filter(b=>b.synced_at),sum=k=>known.reduce((n,b)=>n+b[k],0);
   const manualIncome=manual.filter(r=>r.kind==="income").reduce((n,r)=>n+ledgerSign(r)*r.amount_cents,0);
   const manualExpense=manual.filter(r=>r.kind==="expense").reduce((n,r)=>n+ledgerSign(r)*r.amount_cents,0);
-  return {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome:sum("amount_cents"),stripeFee:sum("fee_cents"),refunded:sum("refunded_cents"),disputed:known.filter(r=>r.disputed).length};
+  const refunds=await refundPeriod(env,prefix,start,end);
+  const refundAmount=refunds.rows.reduce((n,r)=>n+r.amount_cents,0),refundFee=refunds.rows.reduce((n,r)=>n+r.fee_cents,0);
+  const unresolved=known.filter(b=>b.refunded_cents>(refunds.totals.get(b.id)||0)).length;
+  return {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome:sum("amount_cents"),stripeFee:sum("fee_cents"),refunded:sum("refunded_cents"),disputed:known.filter(r=>r.disputed).length,refundRows:refunds.rows,refundAmount,refundFee,unresolved};
 }
 function ledgerCSV(data){
   const {manual,stripeRows}=data;
@@ -355,7 +358,12 @@ function ledgerCSV(data){
   for(const b of stripeRows){
     const base=["TEST",financeDayFmt.format(financeDate(b.paid_at))],desc=OFFERS[b.offer]?.name||b.offer;
     lines.push([...base,"Einnahme","Stripe-Zahlung",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.amount_cents,b.synced_at,null,null,null,b.synced_at?"Abgeglichen":"Nicht abgeglichen"]);
-    if(b.synced_at){lines.push([...base,"Ausgabe","Stripe-Gebühr",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.fee_cents,b.synced_at,null,null,null,"Abgeglichen"]);if(b.refunded_cents||b.disputed)lines.push([...base,"Prüfhinweis","Erstattung / Streitfall","Erstattung laut Charge (ursprüngliches Zahlungsdatum; kein EÜR-Buchungssatz)",b.name,b.id,null,"Stripe",b.refunded_cents,b.synced_at,null,null,null,b.disputed?"Angefochten":"Erstattung prüfen"]);}
+    if(b.synced_at){lines.push([...base,"Ausgabe","Stripe-Gebühr",desc,b.name,b.id,b.number?"Test-Beleg "+b.number:"","Stripe",b.fee_cents,b.synced_at,null,null,null,"Abgeglichen"]);if(b.refunded_cents||b.disputed)lines.push([...base,"Prüfhinweis","Erstattung / Streitfall","Erstattung laut Charge (ursprüngliches Zahlungsdatum; kein EÜR-Buchungssatz)",b.name,b.id,null,"Stripe",null,b.synced_at,null,null,null,b.disputed?"Angefochten":"Erstattungsabgleich prüfen"]);}
+  }
+  for(const r of data.refundRows||[]){
+    const base=["TEST",financeDayFmt.format(financeDate(r.posted_at))],desc=OFFERS[r.offer]?.name||r.offer,ref=r.has_pdf?"Test-Korrektur R-"+r.number:"";
+    lines.push([...base,"Einnahme","Stripe-Erstattung",desc,r.name,r.booking_id,ref,"Stripe",-r.amount_cents,r.synced_at,r.refund_id,null,null,"Bestätigte Stripe-Saldobuchung"]);
+    if(r.fee_cents)lines.push([...base,"Ausgabe","Stripe-Erstattungsgebühr / Korrektur",desc,r.name,r.booking_id,ref,"Stripe",r.fee_cents,r.synced_at,r.refund_id,null,null,"Bestätigte Stripe-Saldobuchung"]);
   }
   const cell=(v,i)=>{if(v==null)return '""';let s=i===9&&typeof v==="number"?financeMoneyCSV(v):String(v);if(!(i===9&&typeof v==="number")&&/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
   return "\uFEFF"+[header,...lines].map(r=>r.map(cell).join(";")).join("\r\n")+"\r\n";
@@ -422,8 +430,8 @@ async function ledgerRoute(req,env,url){
     const data=await ledgerData(env,month,year);
     if(url.pathname===ledgerPath+"/archiv.zip")return await ledgerArchive(env,data,month,year);
     if(url.pathname===ledgerPath+"/export.csv")return new Response(ledgerCSV(data),{headers:{...adminHeaders,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="ReSoul_TEST_Buchhaltung_'+(year||month)+'.csv"'}});
-    const {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome,stripeFee,refunded,disputed}=data;
-    const complete=known.length===stripeRows.length&&!refunded&&!disputed;
+    const {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome,stripeFee,refunded,disputed,refundAmount,refundFee,unresolved}=data;
+    const complete=known.length===stripeRows.length&&!unresolved&&!disputed;
     const stat=(l,c)=>'<div class="stat"><b style="font-size:clamp(16px,4.2vw,24px)">'+adminEsc(c)+'</b><span>'+l+'</span></div>';
     const options=o=>Object.entries(o).map(([v,l])=>'<option value="'+v+'">'+adminEsc(l)+'</option>').join("");
     const currentYear=year||month.slice(0,4),selectedMonth=month||currentYear+"-01";
@@ -439,7 +447,7 @@ async function ledgerRoute(req,env,url){
     const invoiceHTML=r=>r.reversal_of||r.kind!=="income"?"":r.manual_invoice?manualInvoiceLink(r.manual_invoice,reversed.has(r.id)):reversed.has(r.id)?"":manualInvoiceForm(r);
     const cards=manual.map(r=>'<div class="order"><strong>'+adminEsc(r.description)+'</strong><p>'+adminEsc(ledgerDateLabel(r.entry_date))+' · '+adminEsc(r.kind==="income"?"Einnahme":"Ausgabe")+' · '+adminEsc(financeEuro(ledgerSign(r)*r.amount_cents))+'</p><p class="label">'+adminEsc(ledgerCategory(r))+' · '+adminEsc(ledgerMethods[r.payment_method])+(r.counterparty?' · '+adminEsc(r.counterparty):'')+'</p>'+(r.receipt_ref?'<p>Beleg: '+adminEsc(r.receipt_ref)+'</p>':'')+attachmentsHTML(r)+invoiceHTML(r)+(r.reversal_of?'<p class="label">Storno der ursprünglichen Buchung.</p>':reversed.has(r.id)?'<p class="label">Storniert · Original bleibt gespeichert.</p>':'<details><summary>Testbuchung korrigieren / stornieren</summary><form method="post" action="'+ledgerPath+'/storno"><input type="hidden" name="id" value="'+r.id+'"><label>Stornogrund<input name="reason" maxlength="150" required></label><button class="secondary">Stornobuchung erfassen</button></form></details>')+'<p class="label">Erfasst: '+adminEsc(r.created_at)+' UTC</p></div>').join("");
     const missing=manual.filter(r=>!r.reversal_of&&!reversed.has(r.id)&&!r.attachment_name&&!r.extra_attachments.length).length;
-    return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-manualExpense-stripeFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'</p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung; Erstattungen werden noch nicht nach tatsächlichem Erstattungsdatum gebucht.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><p><a style="color:#edcc86" href="'+ledgerPath+'/archiv.zip'+query+'">'+(year?'Jahresarchiv':'Monatsarchiv')+' als ZIP herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
+    return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome-refundAmount))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee+refundFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-refundAmount-manualExpense-stripeFee-refundFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'<br>Stripe-Erstattungen: '+adminEsc(financeEuro(refundAmount))+'<br>Gebührenänderungen bei Erstattungen: '+adminEsc(financeEuro(refundFee))+'</p><p><a style="color:#edcc86" href="/verwaltung/finanzen/erstattungen">Rückerstattungen abgleichen / Korrekturbelege</a></p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung. Bestätigte Erstattungen werden nach Stripe-Saldobuchungsdatum berücksichtigt; Auszahlungen und Streitfälle sind noch nicht vollständig abgerechnet.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><p><a style="color:#edcc86" href="'+ledgerPath+'/archiv.zip'+query+'">'+(year?'Jahresarchiv':'Monatsarchiv')+' als ZIP herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
   }catch{return fail("Die Test-Buchhaltung ist vorübergehend nicht verfügbar. Bitte versuche es erneut.",503);}
 }
 
@@ -563,6 +571,10 @@ async function ledgerArchive(env,data,month,year){
     const rows=(await env.BOOKINGS.prepare("SELECT number,entry_id,paid_at,issued_at,length(pdf_base64) AS size FROM test_manual_invoices WHERE (paid_at>=? AND paid_at<?) OR (issued_at>=? AND issued_at<?) ORDER BY number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
     for(const r of rows.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Belege/Einnahmen/TEST_Beleg_M-"+r.number+".pdf",r,"Manuelle Test-Rechnung",r.entry_id,"Test-Rechnung M-"+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_manual_invoices WHERE number=?",r.number);
   }
+  if(await refundReady(env)){
+    const refunds=(await env.BOOKINGS.prepare("SELECT number,booking_id,posted_at,issued_at,length(pdf_base64) AS size FROM test_stripe_refunds WHERE pdf_base64 IS NOT NULL AND ((posted_at>=? AND posted_at<?) OR (issued_at>=? AND issued_at<?)) ORDER BY number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
+    for(const r of refunds.filter(r=>fits(r.posted_at)||fits(r.issued_at)))add("Belege/Einnahmen/TEST_Korrektur_R-"+r.number+".pdf",r,"Test-Korrekturbeleg",r.booking_id,"Test-Korrektur R-"+r.number,r.posted_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_stripe_refunds WHERE number=?",r.number);
+  }
   const originals=(await env.BOOKINGS.prepare("SELECT id,kind,entry_date,created_at,attachment_name,attachment_type,attachment_sha256,length(attachment_base64) AS size FROM test_ledger_entries WHERE attachment_base64 IS NOT NULL AND ((entry_date>=? AND entry_date<?) OR (created_at>=? AND created_at<?)) ORDER BY id").bind(start,end,padStart,padEnd).all()).results||[];
   for(const r of originals.filter(r=>point(r.entry_date)||fits(r.created_at))){
     const ext=zipExt(r.attachment_type);if(!ext||!ledgerIdOK(r.id))throw Error("Invalid archive attachment");
@@ -580,7 +592,7 @@ async function ledgerArchive(env,data,month,year){
   const manifest=[["Archivpfad","Dokumentart","Buchungs-ID","Originalname / Nummer","Zahlungsdatum bzw. Buchungsdatum","Erstellt / nachgereicht (UTC)","SHA-256","Dateigröße (Bytes)"]];
   const items=[];
   const staticFile=(path,content)=>items.push({path,read:async()=>zipEncoder.encode(content)});
-  staticFile("Belege/Nachweise/HINWEISE.txt",["ReSoul TEST-DATENSICHERUNG – "+period,"Erstellt am "+new Date().toISOString(),"Nur erfundene Testdaten, keine echte Buchhaltung oder Steuererklärung.","","Buchhaltung.csv: manuelle Buchungen und Stripe-Zahlungen im gewählten Zahlungszeitraum.","Belege/Nachweise/Stripe_Abgleich.csv: Stripe-Abgleich einschließlich Prüfhinweisen auf Erstattungen/Streitfälle.","Belege/Nachweise/Dokumentindex.csv: alle enthaltenen Dateien mit Buchungs-ID und SHA-256-Prüfsumme.","Dokumente werden aufgenommen, wenn ihr Zahlungs-/Buchungsdatum oder Erstellungs-/Nachtragsdatum im Zeitraum liegt. Über Jahresgrenzen können Dateien in mehreren Archiven erscheinen.","Stornierte Originale werden nicht gelöscht. Fehlende Dateibelege bleiben in der CSV erkennbar.","Erstattungen, Gebührenkorrekturen und Auszahlungstermine sind nicht vollständig steuerlich verbucht.","Diese ZIP ist ein manueller Beleg- und Datenexport, keine vollständige Systemwiederherstellung, kein GoBD-Nachweis und keine automatische Langzeitarchivierung.","Das Archiv kann personenbezogene Daten enthalten. Lokal geschützt aufbewahren. Zugangsdaten und Geburtsdatenfelder werden nicht exportiert; hochgeladene Dateien können weitere Angaben enthalten.","Bei abgebrochenem Download erneut laden und ZIP öffnen. Prüfsummen in Belege/Nachweise/Dokumentindex.csv können zur Integritätsprüfung verwendet werden."].join("\r\n"));
+  staticFile("Belege/Nachweise/HINWEISE.txt",["ReSoul TEST-DATENSICHERUNG – "+period,"Erstellt am "+new Date().toISOString(),"Nur erfundene Testdaten, keine echte Buchhaltung oder Steuererklärung.","","Buchhaltung.csv: manuelle Buchungen und Stripe-Zahlungen im gewählten Zahlungszeitraum.","Belege/Nachweise/Stripe_Abgleich.csv: Stripe-Abgleich einschließlich Prüfhinweisen auf Erstattungen/Streitfälle.","Belege/Nachweise/Dokumentindex.csv: alle enthaltenen Dateien mit Buchungs-ID und SHA-256-Prüfsumme.","Dokumente werden aufgenommen, wenn ihr Zahlungs-/Buchungsdatum oder Erstellungs-/Nachtragsdatum im Zeitraum liegt. Über Jahresgrenzen können Dateien in mehreren Archiven erscheinen.","Stornierte Originale werden nicht gelöscht. Fehlende Dateibelege bleiben in der CSV erkennbar.","Bestätigte Erstattungen und ihre Gebührenänderungen werden nach Stripe-Saldobuchungsdatum erfasst. Streitfälle, Auszahlungen und steuerliche Zuordnung sind noch nicht vollständig abgerechnet.","Diese ZIP ist ein manueller Beleg- und Datenexport, keine vollständige Systemwiederherstellung, kein GoBD-Nachweis und keine automatische Langzeitarchivierung.","Das Archiv kann personenbezogene Daten enthalten. Lokal geschützt aufbewahren. Zugangsdaten und Geburtsdatenfelder werden nicht exportiert; hochgeladene Dateien können weitere Angaben enthalten.","Bei abgebrochenem Download erneut laden und ZIP öffnen. Prüfsummen in Belege/Nachweise/Dokumentindex.csv können zur Integritätsprüfung verwendet werden."].join("\r\n"));
   staticFile("Buchhaltung.csv",ledgerCSV(data));
   staticFile("Belege/Nachweise/Stripe_Abgleich.csv",financeCSV(data.stripeRows));
   for(const d of docs)items.push({path:d.path,read:async()=>{
@@ -625,6 +637,83 @@ async function taxProfileRoute(req,env,url){
   }catch{return page("Die steuerliche Vorschau ist vorübergehend nicht verfügbar.",503);}
 }
 
+/* Confirmed Stripe test refunds: read-only Stripe API, separate journal and corrections. */
+const refundPath=financePath+"/erstattungen";
+const refundSchema="CREATE TABLE IF NOT EXISTS test_stripe_refunds (\n number INTEGER PRIMARY KEY,\n refund_id TEXT NOT NULL UNIQUE,\n booking_id TEXT NOT NULL REFERENCES bookings(id),\n charge_id TEXT NOT NULL,\n transaction_id TEXT NOT NULL UNIQUE,\n amount_cents INTEGER NOT NULL CHECK(amount_cents>0),\n fee_cents INTEGER NOT NULL,\n posted_at TEXT NOT NULL,\n refund_created_at TEXT NOT NULL,\n synced_at TEXT NOT NULL,\n original_number INTEGER REFERENCES test_receipts(number),\n issued_at TEXT,\n pdf_base64 TEXT\n)";
+const refundReady=async env=>env.TEST_MODE==="true"&&!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_stripe_refunds'").first();
+const stripeEpoch=v=>Number.isSafeInteger(v)&&v>0&&v<4102444800?new Date(v*1000).toISOString():null;
+async function saveRefund(env,r,b){
+  const t=r.balance_transaction,posted=stripeEpoch(t?.created),created=stripeEpoch(r.created);
+  if(r.object!=="refund"||!/^re_[A-Za-z0-9_]+$/.test(r.id||"")||r.charge!==b.charge_id||r.status!=="succeeded"||r.currency!=="eur"||!Number.isSafeInteger(r.amount)||r.amount<=0||r.amount>b.amount_cents||!created)return false;
+  if(t?.object!=="balance_transaction"||!/^txn_[A-Za-z0-9_]+$/.test(t.id||"")||t.source!==r.id||!["refund","payment_refund"].includes(t.type)||t.currency!=="eur"||t.amount!==-r.amount||!Number.isSafeInteger(t.fee)||!Number.isSafeInteger(t.net)||t.net!==t.amount-t.fee||!posted)return false;
+  const db=env.BOOKINGS;
+  const previous=await db.prepare("SELECT * FROM test_stripe_refunds WHERE refund_id=?").bind(r.id).first();
+  if(previous&&(previous.booking_id!==b.id||previous.charge_id!==b.charge_id||previous.transaction_id!==t.id||previous.amount_cents!==r.amount||previous.fee_cents!==t.fee||previous.posted_at!==posted))return false;
+  if(!previous){
+    // Guard partial refunds in aggregate; never book more than the verified original charge.
+    await db.prepare("INSERT INTO test_stripe_refunds(refund_id,booking_id,charge_id,transaction_id,amount_cents,fee_cents,posted_at,refund_created_at,synced_at) SELECT ?,?,?,?,?,?,?,?,datetime('now') WHERE (SELECT COALESCE(SUM(amount_cents),0) FROM test_stripe_refunds WHERE booking_id=?)+?<=? ON CONFLICT(refund_id) DO NOTHING").bind(r.id,b.id,b.charge_id,t.id,r.amount,t.fee,posted,created,b.id,r.amount,b.amount_cents).run();
+  }
+  const stored=await db.prepare("SELECT number,booking_id,transaction_id,amount_cents,fee_cents,posted_at,pdf_base64 FROM test_stripe_refunds WHERE refund_id=?").bind(r.id).first();
+  if(!stored||stored.booking_id!==b.id||stored.transaction_id!==t.id||stored.amount_cents!==r.amount||stored.fee_cents!==t.fee||stored.posted_at!==posted)return false;
+  if(!stored.pdf_base64){
+    const original=await db.prepare("SELECT r.number,r.customer_name,r.offer_name,b.offer,a.street,a.postal_code,a.city,a.country FROM test_receipts r JOIN bookings b ON b.id=r.booking_id LEFT JOIN booking_billing a ON a.booking_id=b.id WHERE r.booking_id=?").bind(b.id).first();
+    const issuer=issuerAddress(env);
+    if(original&&issuer&&Object.hasOwn(OFFERS,original.offer)){
+      const issued=new Date().toISOString();
+      const pdf=receiptPDF({refund:true,number:stored.number,original_number:original.number,customer_name:original.customer_name,issuer_address:issuer,billing:original.street?original:null,offer:original.offer,offer_name:original.offer_name,amount_cents:r.amount,paid_at:posted,issued_at:issued});
+      let raw="";for(let i=0;i<pdf.length;i+=8192)raw+=String.fromCharCode(...pdf.subarray(i,i+8192));
+      await db.prepare("UPDATE test_stripe_refunds SET original_number=?,issued_at=?,pdf_base64=? WHERE refund_id=? AND pdf_base64 IS NULL").bind(original.number,issued,btoa(raw),r.id).run();
+    }
+  }
+  return true;
+}
+async function refundSync(env){
+  if(!financeKeyOK(env)||!await financeReady(env))throw Error("Test configuration missing");
+  const db=env.BOOKINGS;
+  await db.prepare(refundSchema).run();
+  const charges=(await db.prepare("SELECT b.id,f.charge_id,f.amount_cents FROM bookings b JOIN test_finance_transactions f ON f.booking_id=b.id WHERE b.status='paid' AND substr(b.stripe_session_id,1,8)='cs_test_'").all()).results||[];
+  const byCharge=new Map(charges.map(b=>[b.charge_id,b]));
+  const refunds=[];let cursor="";
+  for(let page=0;page<3;page++){
+    const list=await stripe(env,"refunds?limit=100&expand%5B%5D=data.balance_transaction"+(cursor?"&starting_after="+encodeURIComponent(cursor):""));
+    if(list.object!=="list"||!Array.isArray(list.data)||typeof list.has_more!=="boolean")throw Error("Unverified refund response");
+    refunds.push(...list.data);
+    if(!list.has_more){cursor="";break;}
+    cursor=list.data.at(-1)?.id;if(!cursor||!/^re_[A-Za-z0-9_]+$/.test(cursor))throw Error("Invalid refund pagination");
+  }
+  if(cursor)throw Error("Too many refunds for this test sync");
+  let ok=0,open=0,other=0;
+  for(const r of refunds){
+    const b=byCharge.get(r.charge);if(!b){other++;continue;}
+    try{if(await saveRefund(env,r,b))ok++;else open++;}catch{open++;}
+  }
+  return {ok,open,other};
+}
+async function refundPeriod(env,period,start,end){
+  if(!await refundReady(env))return {rows:[],totals:new Map()};
+  const from=new Date(Date.parse(start+"T00:00:00Z")-86400000).toISOString().slice(0,10),to=new Date(Date.parse(end+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+  const rows=(await env.BOOKINGS.prepare("SELECT r.number,r.refund_id,r.booking_id,r.amount_cents,r.fee_cents,r.posted_at,r.synced_at,r.original_number,r.issued_at,b.name,b.offer,r.pdf_base64 IS NOT NULL AS has_pdf FROM test_stripe_refunds r JOIN bookings b ON b.id=r.booking_id WHERE r.posted_at>=? AND r.posted_at<? ORDER BY r.posted_at DESC").bind(from,to).all()).results||[];
+  const totals=new Map(((await env.BOOKINGS.prepare("SELECT booking_id,SUM(amount_cents) AS amount FROM test_stripe_refunds GROUP BY booking_id").all()).results||[]).map(r=>[r.booking_id,r.amount]));
+  return {rows:rows.filter(r=>financeMonth(r.posted_at).startsWith(period)),totals};
+}
+async function refundRoute(req,env,url){
+  const head='<p><a style="color:#edcc86" href="'+ledgerPath+'">Zurück zur Test-Buchhaltung</a></p><h1>Test-Rückerstattungen</h1><p class="notice">Nur bereits in Stripe ausgeführte Testerstattungen werden gelesen. Hier wird keine Rückzahlung ausgelöst.</p>';
+  const page=(body,status=200)=>adminResponse(adminLayout("Test-Rückerstattungen",head+body),status);
+  try{
+    if(req.method==="POST"&&url.pathname===refundPath+"/abgleich"){
+      if(!financeKeyOK(env)||!await financeReady(env))return page("Stripe-Testzugang oder Finanzbereich ist noch nicht eingerichtet.",503);
+      const sync=await refundSync(env);
+      return adminRedirect(refundPath+"?ok="+sync.ok+"&offen="+sync.open+"&andere="+sync.other);
+    }
+    const ready=await refundReady(env),pdf=url.pathname.match(/^\/verwaltung\/finanzen\/erstattungen\/(\d{1,15})\.pdf$/);
+    if(req.method==="GET"&&pdf&&ready){const r=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_stripe_refunds WHERE number=?").bind(Number(pdf[1])).first();if(r?.pdf_base64)return new Response(Uint8Array.from(atob(r.pdf_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_TEST_Korrektur_R-'+pdf[1]+'.pdf"'}});}
+    if(req.method!=="GET"||url.pathname!==refundPath)return page("Nicht gefunden.",404);
+    const rows=ready?(await env.BOOKINGS.prepare("SELECT r.number,r.amount_cents,r.fee_cents,r.posted_at,r.original_number,r.pdf_base64 IS NOT NULL AS has_pdf,b.name,b.offer FROM test_stripe_refunds r JOIN bookings b ON b.id=r.booking_id ORDER BY r.posted_at DESC LIMIT 300").all()).results||[]:[];
+    const ok=url.searchParams.get("ok"),open=url.searchParams.get("offen"),other=url.searchParams.get("andere"),valid=[ok,open,other].every(v=>typeof v==="string"&&/^\d{1,4}$/.test(v));
+    return page((valid?'<p class="notice">'+ok+' bestätigte Erstattungen erfasst oder bereits vorhanden. '+open+' noch nicht eindeutig abgleichbar. '+other+' nicht zugeordnet (andere oder noch nicht synchronisierte Testzahlungen).</p>':'')+'<p class="muted">Zuerst die ursprünglichen Testzahlungen unter Finanzen mit Stripe abgleichen.</p><form method="post" action="'+refundPath+'/abgleich"><button>Stripe-Erstattungen abgleichen</button></form><h2 style="margin-top:24px">Erstattungen</h2>'+(rows.map(r=>'<div class="order"><strong>'+adminEsc(r.name)+'</strong><p>'+adminEsc(OFFERS[r.offer]?.name||r.offer)+' · '+adminEsc(financeEuro(r.amount_cents))+'</p><p class="label">Stripe-Saldobuchung: '+adminEsc(adminDisplayDate(r.posted_at))+' · Gebührenänderung: '+adminEsc(financeEuro(r.fee_cents))+'</p>'+(r.has_pdf?'<p><a style="color:#edcc86" href="'+refundPath+'/'+r.number+'.pdf">Korrekturbeleg R-'+r.number+' herunterladen</a></p>':'<p class="notice">Ursprünglicher Test-Beleg oder Geschäftsanschrift fehlt; Korrekturbeleg noch nicht erstellt.</p>')+'</div>').join("")||'<p class="muted">Noch keine abgeglichenen Stripe-Testerstattungen vorhanden.</p>'));
+  }catch{return page('<p class="error">Erstattungen konnten nicht vollständig geprüft werden. Bitte versuche den Abgleich erneut oder prüfe Stripe.</p>',503);}
+}
+
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
   try{
@@ -635,6 +724,7 @@ async function adminRoute(req,env,url){
     if(env.TEST_MODE==="true"&&(url.pathname===taxProfilePath||url.pathname.startsWith(taxProfilePath+"/")))return await taxProfileRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===manualInvoicePath||url.pathname.startsWith(manualInvoicePath+"/")))return await manualInvoiceRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===ledgerPath||url.pathname.startsWith(ledgerPath+"/")))return await ledgerRoute(req,env,url);
+    if(env.TEST_MODE==="true"&&(url.pathname===refundPath||url.pathname.startsWith(refundPath+"/")))return await refundRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===financePath||url.pathname.startsWith(financePath+"/")))return await financeRoute(req,env,url);
     if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
       await env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(session).run();
@@ -726,6 +816,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
