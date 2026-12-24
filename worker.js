@@ -78,7 +78,10 @@ async function checkout(req,env){
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
     if(billing)await env.BOOKINGS.prepare("INSERT INTO booking_billing(booking_id,first_name,last_name,street,postal_code,city,country) VALUES(?,?,?,?,?,?,?)").bind(id,billing.firstName,billing.lastName,billing.street,billing.postalCode,billing.city,billing.country).run();
-    if(receiptsEnabled(env))await env.BOOKINGS.prepare("INSERT INTO test_receipt_intents(booking_id,offer_name,amount_cents) VALUES(?,?,?)").bind(id,offer.name,offer.amount).run();
+    if(receiptsEnabled(env)){
+      await env.BOOKINGS.prepare("INSERT INTO test_receipt_intents(booking_id,offer_name,amount_cents) VALUES(?,?,?)").bind(id,offer.name,offer.amount).run();
+      if(await testAutoMailReady(env))await env.BOOKINGS.prepare("INSERT INTO test_auto_mail_intents(booking_id) VALUES(?)").bind(id).run();
+    }
     const session=await stripe(env,"checkout/sessions",{
       mode:"payment","line_items[0][price]":env[offer.price],"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
       success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
@@ -112,7 +115,25 @@ async function signatureOK(raw,header,secret){
  const hex=[...new Uint8Array(mac)].map(n=>n.toString(16).padStart(2,"0")).join("");
  return sigs.some(s=>constantEqual(s,hex));
 }
-async function webhook(req,env){
+const testMailReady=env=>env.TEST_MODE==="true"&&typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim();
+async function testAutoMailReady(env){
+ if(!testMailReady(env))return false;
+ return !!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_auto_mail_intents'").first();
+}
+async function deliverTestReceipt(env,number,manual=false){
+ if(!testMailReady(env))return "not_configured";
+ const row=await env.BOOKINGS.prepare("SELECT r.number,r.pdf_base64,b.offer,COALESCE(a.first_name,'Testkunde') AS first_name FROM test_receipts r JOIN bookings b ON r.booking_id=b.id LEFT JOIN booking_billing a ON b.id=a.booking_id WHERE r.number=? AND b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%'").bind(number).first();
+ if(!row)return "not_found";
+ const mail=makeTestMessage(row);
+ const claimSql="INSERT INTO test_receipt_mail(receipt_number,state,message_id,updated_at,stage) VALUES(?,'sending',?,datetime('now'),NULL) "+(manual?"ON CONFLICT(receipt_number) DO UPDATE SET state='sending',message_id=excluded.message_id,updated_at=excluded.updated_at,stage=NULL WHERE test_receipt_mail.state='failed'":"ON CONFLICT(receipt_number) DO NOTHING");
+ const claim=await env.BOOKINGS.prepare(claimSql).bind(row.number,mail.id).run();
+ if(!(claim.meta?.changes===1||claim.changes===1))return "already_claimed";
+ const result=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
+ await env.BOOKINGS.prepare("UPDATE test_receipt_mail SET state=?,stage=?,updated_at=datetime('now') WHERE receipt_number=? AND message_id=?").bind(result.state,result.stage||null,row.number,mail.id).run();
+ return result.state;
+}
+
+async function webhook(req,env,ctx){
  if(!env.STRIPE_WEBHOOK_SECRET||!env.BOOKINGS)return json({error:"Webhook unavailable"},503);
  const raw=await req.text();if(raw.length>1000000||!await signatureOK(raw,req.headers.get("Stripe-Signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid signature"},400);
  let evt;try{evt=JSON.parse(raw);}catch{return json({error:"Invalid payload"},400);}
@@ -125,7 +146,12 @@ async function webhook(req,env){
    const intent=receiptsEnabled(env)?await env.BOOKINGS.prepare("SELECT i.offer_name,i.amount_cents FROM test_receipt_intents i JOIN bookings b ON b.id=i.booking_id WHERE b.id=? AND b.stripe_session_id=?").bind(id,session.id).first():null;
    if(intent&&(evt.livemode!==false||typeof session.id!=="string"||!session.id.startsWith("cs_test_")||session.currency!=="eur"||session.amount_total!==intent.amount_cents))return json({error:"Unexpected payment amount or currency"},400);
    await env.BOOKINGS.prepare("UPDATE bookings SET status='paid',paid_at=COALESCE(paid_at,datetime('now')) WHERE id=? AND stripe_session_id=? AND status!='paid'").bind(id,session.id).run();
-   if(intent){const booking=await env.BOOKINGS.prepare("SELECT id,name,offer,status,paid_at FROM bookings WHERE id=? AND stripe_session_id=?").bind(id,session.id).first();if(booking){if(billingEnabled(env))booking.billing=await env.BOOKINGS.prepare("SELECT first_name,last_name,street,postal_code,city,country FROM booking_billing WHERE booking_id=?").bind(id).first();await makeTestReceipt(env,intent,booking,session);}}
+   if(intent){const booking=await env.BOOKINGS.prepare("SELECT id,name,offer,status,paid_at FROM bookings WHERE id=? AND stripe_session_id=?").bind(id,session.id).first();if(booking){if(billingEnabled(env))booking.billing=await env.BOOKINGS.prepare("SELECT first_name,last_name,street,postal_code,city,country FROM booking_billing WHERE booking_id=?").bind(id).first();const number=await makeTestReceipt(env,intent,booking,session);
+     if(await testAutoMailReady(env)&&await env.BOOKINGS.prepare("SELECT booking_id FROM test_auto_mail_intents WHERE booking_id=?").bind(id).first()){
+       const delivery=deliverTestReceipt(env,number,false).catch(()=>{});
+       if(ctx?.waitUntil)ctx.waitUntil(delivery);else await delivery;
+     }
+   }}
    }catch{return json({error:"Payment processing temporarily unavailable"},503);}
  }else if(["checkout.session.expired","checkout.session.async_payment_failed"].includes(evt.type)){
    await env.BOOKINGS.prepare("UPDATE bookings SET status='failed' WHERE id=? AND stripe_session_id=? AND status='pending'").bind(id,session.id).run();
@@ -229,13 +255,10 @@ async function adminRoute(req,env,url){
       if(typeof env.WEBDE_APP_PASSWORD!=="string"||!env.WEBDE_APP_PASSWORD.trim())return fail("WEB.DE-App-Passwort noch nicht eingerichtet.",503);
       const raw=await req.text();if(raw.length>1024)return fail("Ungültige Anfrage.");
       const number=new URLSearchParams(raw).get("number");if(!number||!/^\d{1,15}$/.test(number))return fail("Ungültiger Beleg.");
-      const row=await env.BOOKINGS.prepare("SELECT r.number,r.pdf_base64,b.offer,COALESCE(a.first_name,'Testkunde') AS first_name FROM test_receipts r JOIN bookings b ON r.booking_id=b.id LEFT JOIN booking_billing a ON b.id=a.booking_id WHERE r.number=? AND b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%'").bind(Number(number)).first();
-      if(!row)return fail("Test-Beleg nicht gefunden.",404);
-      const mail=makeTestMessage(row);
-      const claim=await env.BOOKINGS.prepare("INSERT INTO test_receipt_mail(receipt_number,state,message_id,updated_at,stage) VALUES(?,'sending',?,datetime('now'),NULL) ON CONFLICT(receipt_number) DO UPDATE SET state='sending',message_id=excluded.message_id,updated_at=excluded.updated_at,stage=NULL WHERE test_receipt_mail.state='failed'").bind(row.number,mail.id).run();
-      if(!(claim.meta?.changes===1||claim.changes===1))return fail("Diese Test-E-Mail wurde bereits versendet oder ihr Versandstatus muss zunächst geprüft werden.",409);
-      const result=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
-      await env.BOOKINGS.prepare("UPDATE test_receipt_mail SET state=?,stage=?,updated_at=datetime('now') WHERE receipt_number=? AND message_id=?").bind(result.state,result.stage||null,row.number,mail.id).run();
+      const result=await deliverTestReceipt(env,Number(number),true);
+      if(result==="not_found")return fail("Test-Beleg nicht gefunden.",404);
+      if(result==="already_claimed")return fail("Diese Test-E-Mail wurde bereits versendet oder ihr Versandstatus muss zunächst geprüft werden.",409);
+      if(result==="not_configured")return fail("WEB.DE-App-Passwort noch nicht eingerichtet.",503);
       return adminRedirect("/verwaltung/belege");
     }
     if(env.TEST_MODE==="true"&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
@@ -269,7 +292,7 @@ async function adminRoute(req,env,url){
   }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
 }
 
-export default {async fetch(req,env){
+export default {async fetch(req,env,ctx){
  const url=new URL(req.url);
  if(env.TEST_MODE==="true"&&!(url.pathname==="/api/stripe-webhook"&&req.method==="POST")){
   if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return new Response("Testzugang ist noch nicht konfiguriert. Bitte das Secret TEST_ACCESS_PASSWORD im Test-Worker prüfen.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Type":"text/plain; charset=utf-8"}});
@@ -279,7 +302,7 @@ export default {async fetch(req,env){
  if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env),...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
- if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env);
+ if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env,ctx);
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  const response=await env.ASSETS.fetch(req);
  if(env.TEST_MODE!=="true")return response;
