@@ -121,3 +121,19 @@ CREATE TABLE IF NOT EXISTS test_launch_invoice_previews (
  created_at TEXT NOT NULL,
  pdf_base64 TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS test_stripe_refunds (
+ number INTEGER PRIMARY KEY,
+ refund_id TEXT NOT NULL UNIQUE,
+ booking_id TEXT NOT NULL REFERENCES bookings(id),
+ charge_id TEXT NOT NULL,
+ transaction_id TEXT NOT NULL UNIQUE,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+ fee_cents INTEGER NOT NULL,
+ posted_at TEXT NOT NULL,
+ refund_created_at TEXT NOT NULL,
+ synced_at TEXT NOT NULL,
+ original_number INTEGER REFERENCES test_receipts(number),
+ issued_at TEXT,
+ pdf_base64 TEXT
+);
