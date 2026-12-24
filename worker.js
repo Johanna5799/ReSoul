@@ -8,6 +8,12 @@ const OFFERS = Object.freeze({
 });
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const trim=(v,max)=>typeof v==="string"?v.trim().slice(0,max+1):"";
+const billingEnabled=env=>env.TEST_MODE==="true"&&env.BILLING_ADDRESS_ENABLED==="true";
+export function validateBilling(data){
+ const limits={firstName:60,lastName:60,street:100,postalCode:20,city:70,country:55},b={};
+ for(const [k,max] of Object.entries(limits)){const v=trim(data[k],max);if(!v||v.length>max||/[\x00-\x1f\x7f]/.test(v))throw Error("Bitte vervollständige deine Rechnungsanschrift.");b[k]=v;}
+ return b;
+}
 export function validate(data,today=new Date().toISOString().slice(0,10)){
   if(!data||typeof data!=="object"||!Object.hasOwn(OFFERS,data.offer))throw Error("Bitte wähle ein Angebot.");
   const offer=OFFERS[data.offer],name=trim(data.name,120),email=trim(data.email,254);
@@ -60,7 +66,7 @@ async function checkout(req,env){
   if(Number(req.headers.get("Content-Length")||0)>10000)return json({error:"Anfrage zu groß."},413);
   let input;
   try{const raw=await req.text();if(raw.length>10000)return json({error:"Anfrage zu groß."},413);input=JSON.parse(raw);}catch{return json({error:"Ungültige Anfrage."},400);}
-  let booking;try{booking=validate(input);}catch(e){return json({error:e.message},400);}
+  let booking,billing=null;try{if(billingEnabled(env)){billing=validateBilling(input);input.name=billing.firstName+" "+billing.lastName;if(input.name.length>120)throw Error("Vor- und Nachname sind zusammen zu lang.");}booking=validate(input);}catch(e){return json({error:e.message},400);}
   // Legal consent UI will be integrated only after review. Fail closed without version and explicit acceptance.
   if(input.termsAccepted!==true||input.legalVersion!==env.LEGAL_VERSION)return json({error:"Bitte bestätige die gültigen Buchungsbedingungen."},400);
   const offer=OFFERS[booking.offer],id=crypto.randomUUID();
@@ -68,6 +74,7 @@ async function checkout(req,env){
     const price=await stripe(env,"prices/"+encodeURIComponent(env[offer.price]));
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
+    if(billing)await env.BOOKINGS.prepare("INSERT INTO booking_billing(booking_id,first_name,last_name,street,postal_code,city,country) VALUES(?,?,?,?,?,?,?)").bind(id,billing.firstName,billing.lastName,billing.street,billing.postalCode,billing.city,billing.country).run();
     if(receiptsEnabled(env))await env.BOOKINGS.prepare("INSERT INTO test_receipt_intents(booking_id,offer_name,amount_cents) VALUES(?,?,?)").bind(id,offer.name,offer.amount).run();
     const session=await stripe(env,"checkout/sessions",{
       mode:"payment","line_items[0][price]":env[offer.price],"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
@@ -115,7 +122,7 @@ async function webhook(req,env){
    const intent=receiptsEnabled(env)?await env.BOOKINGS.prepare("SELECT i.offer_name,i.amount_cents FROM test_receipt_intents i JOIN bookings b ON b.id=i.booking_id WHERE b.id=? AND b.stripe_session_id=?").bind(id,session.id).first():null;
    if(intent&&(evt.livemode!==false||typeof session.id!=="string"||!session.id.startsWith("cs_test_")||session.currency!=="eur"||session.amount_total!==intent.amount_cents))return json({error:"Unexpected payment amount or currency"},400);
    await env.BOOKINGS.prepare("UPDATE bookings SET status='paid',paid_at=COALESCE(paid_at,datetime('now')) WHERE id=? AND stripe_session_id=? AND status!='paid'").bind(id,session.id).run();
-   if(intent){const booking=await env.BOOKINGS.prepare("SELECT id,name,offer,status,paid_at FROM bookings WHERE id=? AND stripe_session_id=?").bind(id,session.id).first();if(booking)await makeTestReceipt(env,intent,booking,session);}
+   if(intent){const booking=await env.BOOKINGS.prepare("SELECT id,name,offer,status,paid_at FROM bookings WHERE id=? AND stripe_session_id=?").bind(id,session.id).first();if(booking){if(billingEnabled(env))booking.billing=await env.BOOKINGS.prepare("SELECT first_name,last_name,street,postal_code,city,country FROM booking_billing WHERE booking_id=?").bind(id).first();await makeTestReceipt(env,intent,booking,session);}}
    }catch{return json({error:"Payment processing temporarily unavailable"},503);}
  }else if(["checkout.session.expired","checkout.session.async_payment_failed"].includes(evt.type)){
    await env.BOOKINGS.prepare("UPDATE bookings SET status='failed' WHERE id=? AND stripe_session_id=? AND status='pending'").bind(id,session.id).run();
@@ -170,7 +177,7 @@ function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabl
   const visible=rows.filter(r=>filter==="alle"||(r.work_status||"offen")===filter);
   const rowHtml=visible.map(r=>{const state=r.work_status||"offen",offer=OFFERS[r.offer]?.name||r.offer;
   const opts=Object.entries(adminStates).map(([v,l])=>'<option value="'+v+'"'+(v===state?' selected':'')+'>'+l+'</option>').join("");
-  const detail=[["E-Mail",r.email],["Telefon",r.phone],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
+  const detail=[["E-Mail",r.email],["Telefon",r.phone],["Rechnungsanschrift",r.billing_address],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
   return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
   }).join("");
   return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">Umsätze, Gebühren und Export werden anschließend eingerichtet.</div></div></div></div>');
@@ -213,6 +220,7 @@ async function adminRoute(req,env,url){
     const status=url.searchParams.get("status")||"alle",filter=Object.hasOwn(adminStates,status)?status:"alle";
     const result=await env.BOOKINGS.prepare("SELECT b.id,b.offer,b.name,b.email,b.phone,b.birth_date,b.birth_time,b.birth_place,b.paid_at,COALESCE(w.work_status,'offen') AS work_status FROM bookings b LEFT JOIN booking_work_status w ON w.booking_id=b.id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();
     const rows=result.results||[];
+    if(billingEnabled(env)){const details=await env.BOOKINGS.prepare("SELECT a.booking_id,a.street,a.postal_code,a.city,a.country FROM booking_billing a JOIN bookings b ON b.id=a.booking_id WHERE b.status='paid' ORDER BY b.paid_at DESC LIMIT 251").all();const byId=new Map((details.results||[]).map(r=>[r.booking_id,r]));for(const row of rows){const b=byId.get(row.id);if(b)row.billing_address=b.street+", "+b.postal_code+" "+b.city+", "+b.country;}}
     return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250,receiptsEnabled(env)));
   }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
 }
@@ -224,7 +232,7 @@ export default {async fetch(req,env){
   if(!testAccess(req,env))return testAuthResponse();
  }
  if(url.pathname==="/verwaltung"||url.pathname.startsWith("/verwaltung/"))return adminRoute(req,env,url);
- if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
+ if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env),...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env);
