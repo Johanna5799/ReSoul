@@ -557,21 +557,21 @@ async function ledgerArchive(env,data,month,year){
     docs.push({path,kind,ref,name,date,added,hash,size:r.size,query,id});
   };
   const stripe=(await env.BOOKINGS.prepare("SELECT r.number,r.booking_id,r.paid_at,r.issued_at,length(r.pdf_base64) AS size FROM test_receipts r JOIN bookings b ON b.id=r.booking_id WHERE substr(b.stripe_session_id,1,8)='cs_test_' AND ((r.paid_at>=? AND r.paid_at<?) OR (r.issued_at>=? AND r.issued_at<?)) ORDER BY r.number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
-  for(const r of stripe.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Rechnungen/Stripe/TEST_Beleg_"+r.number+".pdf",r,"Stripe-Test-Beleg",r.booking_id,"Test-Beleg "+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_receipts WHERE number=?",r.number);
+  for(const r of stripe.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Belege/Einnahmen/TEST_Beleg_"+r.number+".pdf",r,"Stripe-Test-Beleg",r.booking_id,"Test-Beleg "+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_receipts WHERE number=?",r.number);
   if(await manualInvoicesReady(env)){
     const rows=(await env.BOOKINGS.prepare("SELECT number,entry_id,paid_at,issued_at,length(pdf_base64) AS size FROM test_manual_invoices WHERE (paid_at>=? AND paid_at<?) OR (issued_at>=? AND issued_at<?) ORDER BY number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
-    for(const r of rows.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Rechnungen/Manuell/TEST_Rechnung_M-"+r.number+".pdf",r,"Manuelle Test-Rechnung",r.entry_id,"Test-Rechnung M-"+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_manual_invoices WHERE number=?",r.number);
+    for(const r of rows.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Belege/Einnahmen/TEST_Beleg_M-"+r.number+".pdf",r,"Manuelle Test-Rechnung",r.entry_id,"Test-Rechnung M-"+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_manual_invoices WHERE number=?",r.number);
   }
-  const originals=(await env.BOOKINGS.prepare("SELECT id,entry_date,created_at,attachment_name,attachment_type,attachment_sha256,length(attachment_base64) AS size FROM test_ledger_entries WHERE attachment_base64 IS NOT NULL AND ((entry_date>=? AND entry_date<?) OR (created_at>=? AND created_at<?)) ORDER BY id").bind(start,end,padStart,padEnd).all()).results||[];
+  const originals=(await env.BOOKINGS.prepare("SELECT id,kind,entry_date,created_at,attachment_name,attachment_type,attachment_sha256,length(attachment_base64) AS size FROM test_ledger_entries WHERE attachment_base64 IS NOT NULL AND ((entry_date>=? AND entry_date<?) OR (created_at>=? AND created_at<?)) ORDER BY id").bind(start,end,padStart,padEnd).all()).results||[];
   for(const r of originals.filter(r=>point(r.entry_date)||fits(r.created_at))){
     const ext=zipExt(r.attachment_type);if(!ext||!ledgerIdOK(r.id))throw Error("Invalid archive attachment");
-    add("Dateibelege/Original_"+r.id+"."+ext,r,"Ursprünglicher Dateibeleg",r.id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_entries WHERE id=?",r.id);
+    add("Belege/"+(r.kind==="income"?"Einnahmen":"Ausgaben")+"/Original_"+r.id+"."+ext,r,"Ursprünglicher Dateibeleg",r.id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_entries WHERE id=?",r.id);
   }
   if(await ledgerAttachmentsReady(env)){
-    const extras=(await env.BOOKINGS.prepare("SELECT a.id,a.entry_id,e.entry_date,a.created_at,a.attachment_name,a.attachment_type,a.attachment_sha256,length(a.attachment_base64) AS size FROM test_ledger_attachments a JOIN test_ledger_entries e ON e.id=a.entry_id WHERE (e.entry_date>=? AND e.entry_date<?) OR (a.created_at>=? AND a.created_at<?) ORDER BY a.id").bind(start,end,padStart,padEnd).all()).results||[];
+    const extras=(await env.BOOKINGS.prepare("SELECT a.id,a.entry_id,e.kind,e.entry_date,a.created_at,a.attachment_name,a.attachment_type,a.attachment_sha256,length(a.attachment_base64) AS size FROM test_ledger_attachments a JOIN test_ledger_entries e ON e.id=a.entry_id WHERE (e.entry_date>=? AND e.entry_date<?) OR (a.created_at>=? AND a.created_at<?) ORDER BY a.id").bind(start,end,padStart,padEnd).all()).results||[];
     for(const r of extras.filter(r=>point(r.entry_date)||fits(r.created_at))){
       const ext=zipExt(r.attachment_type);if(!ext||!ledgerIdOK(r.id)||!ledgerIdOK(r.entry_id))throw Error("Invalid archive attachment");
-      add("Dateibelege/Nachtrag_"+r.entry_id+"_"+r.id+"."+ext,r,"Nachgereichter Dateibeleg",r.entry_id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_attachments WHERE id=?",r.id);
+      add("Belege/"+(r.kind==="income"?"Einnahmen":"Ausgaben")+"/Nachtrag_"+r.entry_id+"_"+r.id+"."+ext,r,"Nachgereichter Dateibeleg",r.entry_id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_attachments WHERE id=?",r.id);
     }
   }
   // Reject over-limit requests before returning a ZIP; never silently truncate.
@@ -579,9 +579,9 @@ async function ledgerArchive(env,data,month,year){
   const manifest=[["Archivpfad","Dokumentart","Buchungs-ID","Originalname / Nummer","Zahlungsdatum bzw. Buchungsdatum","Erstellt / nachgereicht (UTC)","SHA-256","Dateigröße (Bytes)"]];
   const items=[];
   const staticFile=(path,content)=>items.push({path,read:async()=>zipEncoder.encode(content)});
-  staticFile("HINWEISE.txt",["ReSoul TEST-DATENSICHERUNG – "+period,"Erstellt am "+new Date().toISOString(),"Nur erfundene Testdaten, keine echte Buchhaltung oder Steuererklärung.","","Buchhaltung.csv: manuelle Buchungen und Stripe-Zahlungen im gewählten Zahlungszeitraum.","Stripe_Finanzen.csv: Stripe-Abgleich einschließlich Prüfhinweisen auf Erstattungen/Streitfälle.","Dokumentindex.csv: alle enthaltenen Dateien mit Buchungs-ID und SHA-256-Prüfsumme.","Dokumente werden aufgenommen, wenn ihr Zahlungs-/Buchungsdatum oder Erstellungs-/Nachtragsdatum im Zeitraum liegt. Über Jahresgrenzen können Dateien in mehreren Archiven erscheinen.","Stornierte Originale werden nicht gelöscht. Fehlende Dateibelege bleiben in der CSV erkennbar.","Erstattungen, Gebührenkorrekturen und Auszahlungstermine sind nicht vollständig steuerlich verbucht.","Diese ZIP ist ein manueller Beleg- und Datenexport, keine vollständige Systemwiederherstellung, kein GoBD-Nachweis und keine automatische Langzeitarchivierung.","Das Archiv kann personenbezogene Daten enthalten. Lokal geschützt aufbewahren. Zugangsdaten und Geburtsdatenfelder werden nicht exportiert; hochgeladene Dateien können weitere Angaben enthalten.","Bei abgebrochenem Download erneut laden und ZIP öffnen. Prüfsummen in Dokumentindex.csv können zur Integritätsprüfung verwendet werden."].join("\r\n"));
+  staticFile("Belege/Nachweise/HINWEISE.txt",["ReSoul TEST-DATENSICHERUNG – "+period,"Erstellt am "+new Date().toISOString(),"Nur erfundene Testdaten, keine echte Buchhaltung oder Steuererklärung.","","Buchhaltung.csv: manuelle Buchungen und Stripe-Zahlungen im gewählten Zahlungszeitraum.","Belege/Nachweise/Stripe_Abgleich.csv: Stripe-Abgleich einschließlich Prüfhinweisen auf Erstattungen/Streitfälle.","Belege/Nachweise/Dokumentindex.csv: alle enthaltenen Dateien mit Buchungs-ID und SHA-256-Prüfsumme.","Dokumente werden aufgenommen, wenn ihr Zahlungs-/Buchungsdatum oder Erstellungs-/Nachtragsdatum im Zeitraum liegt. Über Jahresgrenzen können Dateien in mehreren Archiven erscheinen.","Stornierte Originale werden nicht gelöscht. Fehlende Dateibelege bleiben in der CSV erkennbar.","Erstattungen, Gebührenkorrekturen und Auszahlungstermine sind nicht vollständig steuerlich verbucht.","Diese ZIP ist ein manueller Beleg- und Datenexport, keine vollständige Systemwiederherstellung, kein GoBD-Nachweis und keine automatische Langzeitarchivierung.","Das Archiv kann personenbezogene Daten enthalten. Lokal geschützt aufbewahren. Zugangsdaten und Geburtsdatenfelder werden nicht exportiert; hochgeladene Dateien können weitere Angaben enthalten.","Bei abgebrochenem Download erneut laden und ZIP öffnen. Prüfsummen in Belege/Nachweise/Dokumentindex.csv können zur Integritätsprüfung verwendet werden."].join("\r\n"));
   staticFile("Buchhaltung.csv",ledgerCSV(data));
-  staticFile("Stripe_Finanzen.csv",financeCSV(data.stripeRows));
+  staticFile("Belege/Nachweise/Stripe_Abgleich.csv",financeCSV(data.stripeRows));
   for(const d of docs)items.push({path:d.path,read:async()=>{
     const row=await env.BOOKINGS.prepare(d.query).bind(d.id).first();
     if(!row?.content||row.content.length!==d.size)throw Error("Document unavailable");
@@ -591,7 +591,7 @@ async function ledgerArchive(env,data,month,year){
     manifest.push([d.path,d.kind,d.ref,d.name,d.date,d.added,hash,bytes.length]);
     return bytes;
   }});
-  items.push({path:"Dokumentindex.csv",read:async()=>zipEncoder.encode(zipCSV(manifest))});
+  items.push({path:"Belege/Nachweise/Dokumentindex.csv",read:async()=>zipEncoder.encode(zipCSV(manifest))});
   return new Response(zipStream(items),{headers:{...adminHeaders,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="ReSoul_TEST_Archiv_'+period+'.zip"'}});
 }
 
@@ -695,6 +695,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
