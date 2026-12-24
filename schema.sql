@@ -60,3 +60,22 @@ CREATE TABLE IF NOT EXISTS test_finance_transactions (
  disputed INTEGER NOT NULL CHECK(disputed IN (0,1)),
  synced_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS test_ledger_entries (
+ id TEXT PRIMARY KEY,
+ entry_date TEXT NOT NULL,
+ kind TEXT NOT NULL CHECK(kind IN ('income','expense')),
+ category TEXT NOT NULL,
+ description TEXT NOT NULL,
+ counterparty TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 100000000),
+ payment_method TEXT NOT NULL,
+ receipt_ref TEXT NOT NULL,
+ attachment_name TEXT,
+ attachment_type TEXT,
+ attachment_base64 TEXT,
+ attachment_sha256 TEXT,
+ reversal_of TEXT UNIQUE REFERENCES test_ledger_entries(id),
+ created_at TEXT NOT NULL,
+ CHECK(reversal_of IS NULL OR attachment_base64 IS NULL)
+);
