@@ -417,8 +417,9 @@ async function ledgerRoute(req,env,url){
     if(year&&!/^20\d\d$/.test(year)||month&&!financeMonthOK(month))return fail("Ungültiger Zeitraum.");
     const query=year?"?jahr="+year:"?monat="+month;
     if(req.method!=="GET")return fail("Seite nicht gefunden.",404);
-    if(url.pathname!==ledgerPath&&url.pathname!==ledgerPath+"/export.csv")return fail("Seite nicht gefunden.",404);
+    if(url.pathname!==ledgerPath&&url.pathname!==ledgerPath+"/export.csv"&&url.pathname!==ledgerPath+"/archiv.zip")return fail("Seite nicht gefunden.",404);
     const data=await ledgerData(env,month,year);
+    if(url.pathname===ledgerPath+"/archiv.zip")return await ledgerArchive(env,data,month,year);
     if(url.pathname===ledgerPath+"/export.csv")return new Response(ledgerCSV(data),{headers:{...adminHeaders,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="ReSoul_TEST_Buchhaltung_'+(year||month)+'.csv"'}});
     const {manual,stripeRows,known,manualIncome,manualExpense,stripeIncome,stripeFee,refunded,disputed}=data;
     const complete=known.length===stripeRows.length&&!refunded&&!disputed;
@@ -437,7 +438,7 @@ async function ledgerRoute(req,env,url){
     const invoiceHTML=r=>r.reversal_of||r.kind!=="income"?"":r.manual_invoice?manualInvoiceLink(r.manual_invoice,reversed.has(r.id)):reversed.has(r.id)?"":manualInvoiceForm(r);
     const cards=manual.map(r=>'<div class="order"><strong>'+adminEsc(r.description)+'</strong><p>'+adminEsc(ledgerDateLabel(r.entry_date))+' · '+adminEsc(r.kind==="income"?"Einnahme":"Ausgabe")+' · '+adminEsc(financeEuro(ledgerSign(r)*r.amount_cents))+'</p><p class="label">'+adminEsc(ledgerCategory(r))+' · '+adminEsc(ledgerMethods[r.payment_method])+(r.counterparty?' · '+adminEsc(r.counterparty):'')+'</p>'+(r.receipt_ref?'<p>Beleg: '+adminEsc(r.receipt_ref)+'</p>':'')+attachmentsHTML(r)+invoiceHTML(r)+(r.reversal_of?'<p class="label">Storno der ursprünglichen Buchung.</p>':reversed.has(r.id)?'<p class="label">Storniert · Original bleibt gespeichert.</p>':'<details><summary>Testbuchung korrigieren / stornieren</summary><form method="post" action="'+ledgerPath+'/storno"><input type="hidden" name="id" value="'+r.id+'"><label>Stornogrund<input name="reason" maxlength="150" required></label><button class="secondary">Stornobuchung erfassen</button></form></details>')+'<p class="label">Erfasst: '+adminEsc(r.created_at)+' UTC</p></div>').join("");
     const missing=manual.filter(r=>!r.reversal_of&&!reversed.has(r.id)&&!r.attachment_name&&!r.extra_attachments.length).length;
-    return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-manualExpense-stripeFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'</p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung; Erstattungen werden noch nicht nach tatsächlichem Erstattungsdatum gebucht.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
+    return page(filter+'<h2 style="margin-top:22px">Übersicht '+adminEsc(year||month)+'</h2><div class="stats">'+stat("Einnahmen",financeEuro(manualIncome+stripeIncome))+stat("Ausgaben inkl. Stripe",financeEuro(manualExpense+stripeFee))+stat(complete?"Test-Überschuss":"Vorläufiger Saldo",financeEuro(manualIncome+stripeIncome-manualExpense-stripeFee))+'</div><p>Manuelle Einnahmen: '+adminEsc(financeEuro(manualIncome))+'<br>Stripe-Zahlungen: '+adminEsc(financeEuro(stripeIncome))+'<br>Manuelle Ausgaben: '+adminEsc(financeEuro(manualExpense))+'<br>Stripe-Gebühren: '+adminEsc(financeEuro(stripeFee))+'</p><p class="muted">'+known.length+' von '+stripeRows.length+' Stripe-Testbuchungen abgeglichen. '+missing+' manuelle Buchungen ohne Dateibeleg. '+(!complete?'Erstattungen, Streitfälle oder fehlende Stripe-Daten müssen separat geprüft werden. ':'')+'Keine steuerliche Gewinnermittlung; Erstattungen werden noch nicht nach tatsächlichem Erstattungsdatum gebucht.</p><p><a style="color:#edcc86" href="'+ledgerPath+'/export.csv'+query+'">Buchhaltung als CSV herunterladen</a></p><p><a style="color:#edcc86" href="'+ledgerPath+'/archiv.zip'+query+'">'+(year?'Jahresarchiv':'Monatsarchiv')+' als ZIP herunterladen</a></p><h2>Manuelle Testbuchungen</h2><p class="label">Stripe-Zahlungen und deren Gebühren nicht erneut manuell erfassen.</p>'+forms+(cards||'<p class="muted">Keine manuellen Testbuchungen im gewählten Zeitraum.</p>'));
   }catch{return fail("Die Test-Buchhaltung ist vorübergehend nicht verfügbar. Bitte versuche es erneut.",503);}
 }
 
@@ -511,6 +512,87 @@ async function manualInvoiceRoute(req,env,url){
     if(req.method==="GET"&&m){const row=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_manual_invoices WHERE number=?").bind(Number(m[1])).first();if(row)return new Response(Uint8Array.from(atob(row.pdf_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_TEST_Rechnung_M-'+m[1]+'.pdf"'}});}
     return fail("Nicht gefunden.",404);
   }catch{return fail("Die Test-Rechnungen sind vorübergehend nicht verfügbar.",503);}
+}
+
+/* Store-only ZIP; each authorized document is loaded individually.
+   No credentials, full birth data or database dump enter the archive. */
+const zipCrcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+function zipCRC(bytes){let crc=0xffffffff;for(const b of bytes)crc=zipCrcTable[(crc^b)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
+const zipEncoder=new TextEncoder();
+function zipRecord(size,fill){const a=new Uint8Array(size);fill(new DataView(a.buffer));return a;}
+function zipJoin(parts){const a=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let offset=0;for(const p of parts){a.set(p,offset);offset+=p.length;}return a;}
+function zipStream(items){
+  let index=0,offset=0;const central=[];
+  // Fixed safe DOS timestamp; document dates are in the manifest.
+  const dosDate=(1<<5)|1;
+  return new ReadableStream({async pull(controller){
+    try{
+      if(index<items.length){
+        const item=items[index++],name=zipEncoder.encode(item.path),bytes=await item.read(),crc=zipCRC(bytes);
+        const local=zipRecord(30,v=>{v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,dosDate,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);});
+        const entry=zipRecord(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x800,true);v.setUint16(14,dosDate,true);v.setUint32(16,crc,true);v.setUint32(20,bytes.length,true);v.setUint32(24,bytes.length,true);v.setUint16(28,name.length,true);v.setUint32(42,offset,true);});
+        central.push(zipJoin([entry,name]));offset+=local.length+name.length+bytes.length;
+        controller.enqueue(zipJoin([local,name]));controller.enqueue(bytes);
+        return;
+      }
+      const directory=zipJoin(central);
+      const end=zipRecord(22,v=>{v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,directory.length,true);v.setUint32(16,offset,true);});
+      controller.enqueue(directory);controller.enqueue(end);controller.close();
+    }catch(e){controller.error(e);}
+  }});
+}
+const zipCSVCell=v=>{let s=String(v??"");if(/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+const zipCSV=lines=>"\uFEFF"+lines.map(r=>r.map(zipCSVCell).join(";")).join("\r\n")+"\r\n";
+const zipExt=type=>({"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png"}[type]);
+async function ledgerArchive(env,data,month,year){
+  const period=year||month,[y,m]=period.split("-").map(Number);
+  const start=month?month+"-01":year+"-01-01",end=month?new Date(Date.UTC(y,m,1)).toISOString().slice(0,10):String(y+1)+"-01-01";
+  const padStart=new Date(Date.parse(start+"T00:00:00Z")-86400000).toISOString().slice(0,10);
+  const padEnd=new Date(Date.parse(end+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+  const fits=v=>financeMonth(v).startsWith(period);
+  const point=v=>typeof v==="string"&&v>=start&&v<end;
+  const docs=[];
+  const add=(path,r,kind,ref,name,date,added,hash,query,id)=>{
+    if(!/^[A-Za-z0-9_./-]+$/.test(path)||path.includes("..")||!Number.isSafeInteger(r.size)||r.size<1||r.size>2000000)throw Error("Invalid archive metadata");
+    docs.push({path,kind,ref,name,date,added,hash,size:r.size,query,id});
+  };
+  const stripe=(await env.BOOKINGS.prepare("SELECT r.number,r.booking_id,r.paid_at,r.issued_at,length(r.pdf_base64) AS size FROM test_receipts r JOIN bookings b ON b.id=r.booking_id WHERE substr(b.stripe_session_id,1,8)='cs_test_' AND ((r.paid_at>=? AND r.paid_at<?) OR (r.issued_at>=? AND r.issued_at<?)) ORDER BY r.number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
+  for(const r of stripe.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Rechnungen/Stripe/TEST_Beleg_"+r.number+".pdf",r,"Stripe-Test-Beleg",r.booking_id,"Test-Beleg "+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_receipts WHERE number=?",r.number);
+  if(await manualInvoicesReady(env)){
+    const rows=(await env.BOOKINGS.prepare("SELECT number,entry_id,paid_at,issued_at,length(pdf_base64) AS size FROM test_manual_invoices WHERE (paid_at>=? AND paid_at<?) OR (issued_at>=? AND issued_at<?) ORDER BY number").bind(padStart,padEnd,padStart,padEnd).all()).results||[];
+    for(const r of rows.filter(r=>fits(r.paid_at)||fits(r.issued_at)))add("Rechnungen/Manuell/TEST_Rechnung_M-"+r.number+".pdf",r,"Manuelle Test-Rechnung",r.entry_id,"Test-Rechnung M-"+r.number,r.paid_at,r.issued_at,null,"SELECT pdf_base64 AS content FROM test_manual_invoices WHERE number=?",r.number);
+  }
+  const originals=(await env.BOOKINGS.prepare("SELECT id,entry_date,created_at,attachment_name,attachment_type,attachment_sha256,length(attachment_base64) AS size FROM test_ledger_entries WHERE attachment_base64 IS NOT NULL AND ((entry_date>=? AND entry_date<?) OR (created_at>=? AND created_at<?)) ORDER BY id").bind(start,end,padStart,padEnd).all()).results||[];
+  for(const r of originals.filter(r=>point(r.entry_date)||fits(r.created_at))){
+    const ext=zipExt(r.attachment_type);if(!ext||!ledgerIdOK(r.id))throw Error("Invalid archive attachment");
+    add("Dateibelege/Original_"+r.id+"."+ext,r,"Ursprünglicher Dateibeleg",r.id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_entries WHERE id=?",r.id);
+  }
+  if(await ledgerAttachmentsReady(env)){
+    const extras=(await env.BOOKINGS.prepare("SELECT a.id,a.entry_id,e.entry_date,a.created_at,a.attachment_name,a.attachment_type,a.attachment_sha256,length(a.attachment_base64) AS size FROM test_ledger_attachments a JOIN test_ledger_entries e ON e.id=a.entry_id WHERE (e.entry_date>=? AND e.entry_date<?) OR (a.created_at>=? AND a.created_at<?) ORDER BY a.id").bind(start,end,padStart,padEnd).all()).results||[];
+    for(const r of extras.filter(r=>point(r.entry_date)||fits(r.created_at))){
+      const ext=zipExt(r.attachment_type);if(!ext||!ledgerIdOK(r.id)||!ledgerIdOK(r.entry_id))throw Error("Invalid archive attachment");
+      add("Dateibelege/Nachtrag_"+r.entry_id+"_"+r.id+"."+ext,r,"Nachgereichter Dateibeleg",r.entry_id,r.attachment_name,r.entry_date,r.created_at,r.attachment_sha256,"SELECT attachment_base64 AS content FROM test_ledger_attachments WHERE id=?",r.id);
+    }
+  }
+  // Reject over-limit requests before returning a ZIP; never silently truncate.
+  if(docs.length>300||docs.reduce((n,d)=>n+d.size,0)>200000000)return adminResponse(adminLayout("Test-Datensicherung",'<p><a style="color:#edcc86" href="'+ledgerPath+'">Zurück zur Buchhaltung</a></p><h1>Archiv zu groß</h1><p>Dieser Zeitraum überschreitet die Testgrenze von 300 Dateien oder 200 MB Base64-Daten. Bitte exportiere kleinere Zeiträume einzeln. Es wurden keine Dateien weggelassen oder gespeichert.</p>'),413);
+  const manifest=[["Archivpfad","Dokumentart","Buchungs-ID","Originalname / Nummer","Zahlungsdatum bzw. Buchungsdatum","Erstellt / nachgereicht (UTC)","SHA-256","Dateigröße (Bytes)"]];
+  const items=[];
+  const staticFile=(path,content)=>items.push({path,read:async()=>zipEncoder.encode(content)});
+  staticFile("HINWEISE.txt",["ReSoul TEST-DATENSICHERUNG – "+period,"Erstellt am "+new Date().toISOString(),"Nur erfundene Testdaten, keine echte Buchhaltung oder Steuererklärung.","","Buchhaltung.csv: manuelle Buchungen und Stripe-Zahlungen im gewählten Zahlungszeitraum.","Stripe_Finanzen.csv: Stripe-Abgleich einschließlich Prüfhinweisen auf Erstattungen/Streitfälle.","Dokumentindex.csv: alle enthaltenen Dateien mit Buchungs-ID und SHA-256-Prüfsumme.","Dokumente werden aufgenommen, wenn ihr Zahlungs-/Buchungsdatum oder Erstellungs-/Nachtragsdatum im Zeitraum liegt. Über Jahresgrenzen können Dateien in mehreren Archiven erscheinen.","Stornierte Originale werden nicht gelöscht. Fehlende Dateibelege bleiben in der CSV erkennbar.","Erstattungen, Gebührenkorrekturen und Auszahlungstermine sind nicht vollständig steuerlich verbucht.","Diese ZIP ist ein manueller Beleg- und Datenexport, keine vollständige Systemwiederherstellung, kein GoBD-Nachweis und keine automatische Langzeitarchivierung.","Das Archiv kann personenbezogene Daten enthalten. Lokal geschützt aufbewahren. Zugangsdaten und Geburtsdatenfelder werden nicht exportiert; hochgeladene Dateien können weitere Angaben enthalten.","Bei abgebrochenem Download erneut laden und ZIP öffnen. Prüfsummen in Dokumentindex.csv können zur Integritätsprüfung verwendet werden."].join("\r\n"));
+  staticFile("Buchhaltung.csv",ledgerCSV(data));
+  staticFile("Stripe_Finanzen.csv",financeCSV(data.stripeRows));
+  for(const d of docs)items.push({path:d.path,read:async()=>{
+    const row=await env.BOOKINGS.prepare(d.query).bind(d.id).first();
+    if(!row?.content||row.content.length!==d.size)throw Error("Document unavailable");
+    const bytes=Uint8Array.from(atob(row.content),c=>c.charCodeAt(0));
+    const hash=adminHex(await crypto.subtle.digest("SHA-256",bytes));
+    if(d.hash&&d.hash!==hash)throw Error("Document integrity mismatch");
+    manifest.push([d.path,d.kind,d.ref,d.name,d.date,d.added,hash,bytes.length]);
+    return bytes;
+  }});
+  items.push({path:"Dokumentindex.csv",read:async()=>zipEncoder.encode(zipCSV(manifest))});
+  return new Response(zipStream(items),{headers:{...adminHeaders,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="ReSoul_TEST_Archiv_'+period+'.zip"'}});
 }
 
 async function adminRoute(req,env,url){
@@ -613,6 +695,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
