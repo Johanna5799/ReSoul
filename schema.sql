@@ -112,3 +112,12 @@ CREATE TABLE IF NOT EXISTS test_manual_invoices (
  mail_updated_at TEXT,
  mail_stage TEXT
 );
+
+
+CREATE TABLE IF NOT EXISTS test_launch_invoice_previews (
+ number INTEGER PRIMARY KEY CHECK(number>=7),
+ request_id TEXT NOT NULL UNIQUE,
+ source TEXT NOT NULL CHECK(source IN ('website','manual')),
+ created_at TEXT NOT NULL,
+ pdf_base64 TEXT NOT NULL
+);
