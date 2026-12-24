@@ -9,7 +9,7 @@ const b64bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function bytes64(b){let out="";for(let i=0;i<b.length;i+=8192)out+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(out);}
 function concat(parts){const out=new Uint8Array(parts.reduce((t,p)=>t+p.length,0));let n=0;for(const p of parts){out.set(p,n);n+=p.length}return out;}
 export function receiptPDF(row){
- const logo=b64bytes(renderBookingEmail({firstName:"",offer:row.manual?"monatsausblick":row.offer,receiptNo:row.manual?7:row.number}).inlineLogo.base64);
+ const logo=b64bytes(renderBookingEmail({firstName:"",offer:row.manual?"monatsausblick":row.offer,receiptNo:(row.manual||row.refund)?7:row.number}).inlineLogo.base64);
  const chunks=[];const text=(x,y,size,v,font="F1",color="0.08 0.13 0.19")=>chunks.push(color+" rg BT /"+font+" "+size+" Tf 1 0 0 1 "+x+" "+y+" Tm <"+hexText(v)+"> Tj ET");
  const rect=(x,y,w,h,c)=>chunks.push(c+" rg "+x+" "+y+" "+w+" "+h+" re f");
  const rule=y=>rect(46,y,503,0.8,"0.80 0.73 0.57");
@@ -19,7 +19,8 @@ export function receiptPDF(row){
  text(390,765,11,"TESTDOKUMENT","F2","0.65 0.18 0.13");
  text(390,744,10,"Keine echte Zahlung");
  rule(680);
- text(46,642,26,(row.launch_preview?"Muster-Zahlungsbeleg ":row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,"Zahlung bestätigt am "+date(row.paid_at));
+ text(46,642,26,(row.refund?"Test-Korrekturbeleg R-":row.launch_preview?"Muster-Zahlungsbeleg ":row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,(row.refund?"Stripe-Erstattungsbuchung am ":"Zahlung bestätigt am ")+date(row.paid_at));
+ if(row.refund)text(46,580,11,"Korrektur zu Test-Beleg "+row.original_number);
  text(46,559,12,"Kundenangaben","F2");
  const wrap=v=>Array.from(String(v||"").normalize("NFC").match(/.{1,55}/gu)||[]);
  let y=537;
@@ -28,8 +29,8 @@ export function receiptPDF(row){
  rect(46,382,503,30,"0.91 0.92 0.94");text(55,393,11,"Leistung","F2");text(340,393,11,"Anzahl","F2");text(460,393,11,"Gesamtpreis","F2");
  if(row.manual){const lines=String(row.offer_name).match(/.{1,23}/gu)||[];lines.forEach((v,i)=>text(55,356-i*12,10,v));}else text(55,356,12,row.offer_name);text(357,356,12,"1");text(460,356,12,euro(row.amount_cents));
  rule(338);
- text(322,303,12,"Gesamtsumme","F2");text(460,303,12,euro(row.amount_cents),"F2");
- text(322,278,12,"Bezahlte Summe","F2");text(460,278,12,euro(row.amount_cents),"F2");
+ text(322,303,12,row.refund?"Erstattungsbetrag":"Gesamtsumme","F2");text(460,303,12,euro(row.amount_cents),"F2");
+ if(!row.refund){text(322,278,12,"Bezahlte Summe","F2");text(460,278,12,euro(row.amount_cents),"F2");}else text(46,278,11,"Der ursprüngliche Test-Beleg bleibt erhalten.");
  text(46,230,11,"Zahlungsart: "+(row.manual?row.payment_method:"Stripe")+" (Testmodus)");
  if(row.manual||row.launch_preview)text(46,665,10,"Steuernummer: TEST (Platzhalter)");
  if(row.launch_preview){const lines=[];let line="";for(const word of String(row.tax_notice).split(" ")){if(line.length+word.length+1>68){lines.push(line);line=word;}else line+=(line?" ":"")+word;}if(line)lines.push(line);lines.forEach((v,i)=>text(46,207-i*15,10,v));}else{text(46,207,10,"Testhinweis: Bei Anwendung der Kleinunternehmerregelung gilt die");
@@ -59,5 +60,6 @@ export async function makeTestReceipt(env,intent,booking,session){
  }
  throw Error("Receipt allocation must be retried");
 }
+
 
 
