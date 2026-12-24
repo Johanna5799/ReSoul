@@ -48,3 +48,15 @@ CREATE TABLE IF NOT EXISTS test_receipt_mail (
 CREATE TABLE IF NOT EXISTS test_auto_mail_intents (
  booking_id TEXT PRIMARY KEY REFERENCES bookings(id)
 );
+
+CREATE TABLE IF NOT EXISTS test_finance_transactions (
+ booking_id TEXT PRIMARY KEY REFERENCES bookings(id),
+ charge_id TEXT NOT NULL UNIQUE,
+ transaction_id TEXT NOT NULL UNIQUE,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+ fee_cents INTEGER NOT NULL CHECK(fee_cents>=0),
+ net_cents INTEGER NOT NULL CHECK(net_cents=amount_cents-fee_cents),
+ refunded_cents INTEGER NOT NULL CHECK(refunded_cents>=0 AND refunded_cents<=amount_cents),
+ disputed INTEGER NOT NULL CHECK(disputed IN (0,1)),
+ synced_at TEXT NOT NULL
+);
