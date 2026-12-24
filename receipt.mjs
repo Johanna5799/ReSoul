@@ -42,7 +42,7 @@ export function receiptPDF(row){
  parts.push(enc.encode("xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+length+"\n%%EOF\n"));
  return concat(parts);
 }
-export function receiptsEnabled(env){return env.TEST_MODE==="true"&&env.RECEIPTS_ENABLED==="true";}
+export function receiptsEnabled(env){return env.TEST_MODE==="true"&&env.RECEIPTS_ENABLED!=="false";}
 export async function makeTestReceipt(env,intent,booking,session){
  if(!receiptsEnabled(env)||!intent||booking.status!=="paid"||session.currency!=="eur"||session.amount_total!==intent.amount_cents||!session.id.startsWith("cs_test_"))throw Error("Invalid receipt");
  const db=env.BOOKINGS;
