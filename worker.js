@@ -98,6 +98,7 @@ async function checkout(req,env){
   }
 }
 async function confirmation(req,env){
+ if(env.TEST_MODE!=="true")return json({status:"unavailable"},503);
  if(!env.BOOKINGS)return json({status:"unavailable"},503);
  if(req.headers.get("Origin")!==env.APP_ORIGIN||!req.headers.get("Content-Type")?.startsWith("application/json"))return json({status:"unavailable"},403);
  let data;try{const raw=await req.text();if(raw.length>1000)return json({status:"unavailable"},400);data=JSON.parse(raw);}catch{return json({status:"unavailable"},400);}
@@ -777,9 +778,30 @@ async function refundRoute(req,env,url){
   }catch{return page('<p class="error">Erstattungen konnten nicht vollständig geprüft werden. Bitte versuche den Abgleich erneut oder prüfe Stripe.</p>',503);}
 }
 
+async function isolatedLiveDB(env){
+ if(env.TEST_MODE!=="false"||!env.BOOKINGS)return false;
+ try{
+  const marker=await env.BOOKINGS.prepare("SELECT mode FROM resoul_environment WHERE id=1").first();
+  return marker?.mode==="live"&&!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'test_*' LIMIT 1").first();
+ }catch{return false;}
+}
+async function liveSetupView(env){
+ const db=env.BOOKINGS;
+ const names=new Set(((await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results||[]).map(r=>r.name));
+ const core=["bookings","booking_billing","booking_work_status","admin_sessions","admin_attempts","live_documents"].every(n=>names.has(n));
+ let counts=null;if(core)counts={bookings:(await db.prepare("SELECT COUNT(*) AS n FROM bookings").first()).n,docs:(await db.prepare("SELECT COUNT(*) AS n,COALESCE(MAX(number),6)+1 AS next FROM live_documents").first())};
+ const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
+ const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Konfiguration",/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY||"")&&!!env.STRIPE_WEBHOOK_SECRET&&Object.values(OFFERS).every(o=>/^price_/.test(env[o.price]||""))]];
+ const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
+ return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<p class="muted">Die Anzeige prüft die Einrichtung, nicht die tatsächliche Zahlungs- oder E-Mail-Funktion. Zugangsdaten werden nicht angezeigt.</p>'));
+}
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
   try{
+    if(env.TEST_MODE!=="true"){
+      if(!["/verwaltung","/verwaltung/login","/verwaltung/logout"].includes(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+      if(!await isolatedLiveDB(env))return adminResponse(adminLayout("Live-Einrichtung","Die getrennte Live-Datenbank ist noch nicht bestätigt."),503);
+    }
     if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||(!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")&&!(env.TEST_MODE==="true"&&[ledgerPath+"/erfassen",ledgerPath+"/beleg-nachreichen"].includes(url.pathname)&&req.headers.get("Content-Type")?.startsWith("multipart/form-data;")))))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
     if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
     const session=await adminSession(req,env);
@@ -792,6 +814,10 @@ async function adminRoute(req,env,url){
     if(url.pathname==="/verwaltung/logout"&&req.method==="POST"){
       await env.BOOKINGS.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(session).run();
       return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
+    }
+    if(env.TEST_MODE!=="true"){
+      if(req.method==="GET"&&url.pathname==="/verwaltung")return await liveSetupView(env);
+      return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
     }
     if(url.pathname==="/verwaltung/status"&&req.method==="POST"){
       const raw=await req.text();if(raw.length>2048)return adminResponse(adminLayout("Fehler","Ungültige Anfrage."),400);
@@ -875,6 +901,7 @@ export default {async fetch(req,env,ctx){
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env,ctx);
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
+ if(env.TEST_MODE!=="true")return new Response("ReSoul – in Vorbereitung.",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
  const response=await env.ASSETS.fetch(req);
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
