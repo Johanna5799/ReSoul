@@ -31,6 +31,7 @@
   fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     // Live checkout intentionally gated pending legal and deployment configuration.
     if(d?.testMode===true){const fixture=document.querySelector("#test-fixture");fixture.hidden=false;fixture.disabled=false;document.querySelector("#test-confirm").required=true;testVersion=d.legalVersion;pay.textContent="Weiter zur Testzahlung";}
+    if(d?.billingAddressEnabled===true){document.querySelector("#legacy-name").hidden=true;document.querySelector("#name").disabled=true;for(const id of ["billing-names","billing-address"]){const f=document.querySelector("#"+id);f.hidden=false;f.disabled=false;}}
     ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18";
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
