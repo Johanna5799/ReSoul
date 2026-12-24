@@ -19,8 +19,8 @@ export function receiptPDF(row){
  text(390,765,11,"TESTDOKUMENT","F2","0.65 0.18 0.13");
  text(390,744,10,"Keine echte Zahlung");
  rule(680);
- text(46,642,26,(row.refund?"Test-Korrekturbeleg R-":row.launch_preview?"Muster-Zahlungsbeleg ":row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,(row.refund?"Stripe-Erstattungsbuchung am ":"Zahlung bestätigt am ")+date(row.paid_at));
- if(row.refund)text(46,580,11,"Korrektur zu Test-Beleg "+row.original_number);
+ text(46,642,26,(row.manual_refund?"Test-Korrekturbeleg MR-":row.refund?"Test-Korrekturbeleg R-":row.launch_preview?"Muster-Zahlungsbeleg ":row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,(row.manual_refund?"Rückzahlung am ":row.refund?"Stripe-Erstattungsbuchung am ":"Zahlung bestätigt am ")+date(row.paid_at));
+ if(row.refund)text(46,580,11,(row.manual_refund?"Korrektur zu Test-Rechnung M-":"Korrektur zu Test-Beleg ")+row.original_number);
  text(46,559,12,"Kundenangaben","F2");
  const wrap=v=>Array.from(String(v||"").normalize("NFC").match(/.{1,55}/gu)||[]);
  let y=537;
