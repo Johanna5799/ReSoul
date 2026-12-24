@@ -79,3 +79,14 @@ CREATE TABLE IF NOT EXISTS test_ledger_entries (
  created_at TEXT NOT NULL,
  CHECK(reversal_of IS NULL OR attachment_base64 IS NULL)
 );
+
+CREATE TABLE IF NOT EXISTS test_ledger_attachments (
+ id TEXT PRIMARY KEY,
+ entry_id TEXT NOT NULL REFERENCES test_ledger_entries(id),
+ attachment_name TEXT NOT NULL,
+ attachment_type TEXT NOT NULL CHECK(attachment_type IN ('application/pdf','image/jpeg','image/png')),
+ attachment_base64 TEXT NOT NULL,
+ attachment_sha256 TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ UNIQUE(entry_id,attachment_sha256)
+);
