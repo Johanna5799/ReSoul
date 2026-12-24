@@ -1,3 +1,4 @@
+import {makeLaunchPreview,issuerAddress,launchTaxNotice} from "./invoice-series.mjs";
 import {connect} from "cloudflare:sockets";
 import {makeTestMessage,sendTestMessage} from "./smtp.mjs";
 import {receiptsEnabled,makeTestReceipt,receiptPDF} from "./receipt.mjs";
@@ -210,7 +211,7 @@ function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabl
   const detail=[["E-Mail",r.email],["Telefon",r.phone],["Rechnungsanschrift",r.billing_address],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
   return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
   }).join("");
-  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/finanzen">Test-Finanzen öffnen</a><p>Zahlungen, Stripe-Gebühren und Monatsübersicht.</p>':'Umsätze, Gebühren und Export werden anschließend eingerichtet.')+'</div></div></div></div>');
+  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/finanzen">Test-Finanzen öffnen</a><p>Zahlungen, Stripe-Gebühren und Monatsübersicht.</p><p><a style="color:#edcc86" href="/verwaltung/steuerprofil">Steuerliche Einrichtung öffnen</a></p>':'Umsätze, Gebühren und Export werden anschließend eingerichtet.')+'</div></div></div></div>');
 }
 /* Test-only finance snapshots. Booking and receipt processing never depend on finance. */
 const financePath="/verwaltung/finanzen";
@@ -595,6 +596,35 @@ async function ledgerArchive(env,data,month,year){
   return new Response(zipStream(items),{headers:{...adminHeaders,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="ReSoul_TEST_Archiv_'+period+'.zip"'}});
 }
 
+const taxProfilePath="/verwaltung/steuerprofil";
+async function taxProfileRoute(req,env,url){
+  const title='<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Steuerliche Einrichtung</h1><p class="notice">Launch-Vorschau. Keine echten Rechnungen, keine Zahlungen, kein Versand. Die bisherigen Test-Belege bleiben unverändert.</p>';
+  const page=(body,status=200)=>adminResponse(adminLayout("Steuerliche Einrichtung",title+body),status);
+  if(env.TEST_MODE!=="true")return page("Nur im Testbereich.",404);
+  try{
+    if(req.method==="POST"&&url.pathname===taxProfilePath+"/muster"){
+      const raw=await req.text();if(raw.length>1024)return page("Ungültige Anfrage.",400);
+      const f=new URLSearchParams(raw),id=f.get("id"),source=f.get("source");
+      if(!ledgerIdOK(id)||!["website","manual"].includes(source))return page("Ungültige Anfrage.",400);
+      if(!issuerAddress(env))return page('<p class="error">Geschäftsanschrift fehlt. Bitte Cloudflare-Konfiguration prüfen.</p>',503);
+      const number=await makeLaunchPreview(env,id,source);
+      return adminRedirect(taxProfilePath+"?neu="+number);
+    }
+    const ready=!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_launch_invoice_previews'").first();
+    const pdf=url.pathname.match(/^\/verwaltung\/steuerprofil\/muster\/(\d{1,15})\.pdf$/);
+    if(req.method==="GET"&&pdf&&ready){
+      const r=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_launch_invoice_previews WHERE number=?").bind(Number(pdf[1])).first();
+      if(r)return new Response(Uint8Array.from(atob(r.pdf_base64),c=>c.charCodeAt(0)),{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_MUSTER_Beleg_'+pdf[1]+'.pdf"'}});
+    }
+    if(req.method!=="GET"||url.pathname!==taxProfilePath)return page("Nicht gefunden.",404);
+    const rows=ready?(await env.BOOKINGS.prepare("SELECT number,source,created_at FROM test_launch_invoice_previews ORDER BY number DESC LIMIT 50").all()).results||[]:[];
+    const next=ready?(await env.BOOKINGS.prepare("SELECT COALESCE(MAX(number),6)+1 AS n FROM test_launch_invoice_previews").first()).n:7;
+    const issuer=issuerAddress(env);
+    const form=(source,label)=>'<form method="post" action="'+taxProfilePath+'/muster"><input type="hidden" name="id" value="'+crypto.randomUUID()+'"><input type="hidden" name="source" value="'+source+'"><button>'+label+'</button></form>';
+    return page('<div class="order"><h2>Dein Steuerprofil</h2><p>Kleinunternehmerregelung nach § 19 UStG</p><p>'+adminEsc(launchTaxNotice)+'</p><p>'+ (issuer?'<span class="paid">Geschäftsanschrift hinterlegt</span>':'<span class="error">Geschäftsanschrift fehlt</span>')+'</p><p class="muted">Steuernummer: TEST-Platzhalter. Deine echte steuerliche Identifikationsnummer wird erst im geschützten Live-Worker eingerichtet.</p></div><div class="order"><h2>Einheitliche Belegnummern testen</h2><p>Nächste Musternummer: <strong>'+next+'</strong></p><p class="muted">Beide Musterarten verwenden dieselbe Nummernfolge ab 7. Die Musterserie ist getrennt von bereits ausgestellten Testbelegen und dem späteren echten Archiv.</p>'+form("website","Website-Musterbeleg erstellen")+form("manual","Manuellen Musterbeleg erstellen")+'</div><h2>Erstellte Muster</h2>'+(rows.map(r=>'<div class="order"><strong>Muster-Beleg '+r.number+'</strong><p>'+ (r.source==="website"?"Website-Buchung":"Manuelle Buchung")+'</p><p><a style="color:#edcc86" href="'+taxProfilePath+'/muster/'+r.number+'.pdf">PDF herunterladen</a></p></div>').join("")||'<p class="muted">Noch keine Muster erstellt.</p>')+'<p class="notice">Vor der Freigabe: echte Steuerdaten, produktive Nummernfolge in einer getrennten Datenbank, Rückerstattungen, rechtliche Angaben und Buchhaltungsarchiv prüfen. Live-Ausstellung noch nicht angeschlossen.</p>');
+  }catch{return page("Die steuerliche Vorschau ist vorübergehend nicht verfügbar.",503);}
+}
+
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
   try{
@@ -602,6 +632,7 @@ async function adminRoute(req,env,url){
     if(url.pathname==="/verwaltung/login"&&req.method==="POST")return await adminAuthenticate(req,env);
     const session=await adminSession(req,env);
     if(!session)return adminResponse(adminLogin(),200);
+    if(env.TEST_MODE==="true"&&(url.pathname===taxProfilePath||url.pathname.startsWith(taxProfilePath+"/")))return await taxProfileRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===manualInvoicePath||url.pathname.startsWith(manualInvoicePath+"/")))return await manualInvoiceRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===ledgerPath||url.pathname.startsWith(ledgerPath+"/")))return await ledgerRoute(req,env,url);
     if(env.TEST_MODE==="true"&&(url.pathname===financePath||url.pathname.startsWith(financePath+"/")))return await financeRoute(req,env,url);
@@ -695,6 +726,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
