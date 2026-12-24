@@ -90,3 +90,25 @@ CREATE TABLE IF NOT EXISTS test_ledger_attachments (
  created_at TEXT NOT NULL,
  UNIQUE(entry_id,attachment_sha256)
 );
+
+CREATE TABLE IF NOT EXISTS test_manual_invoices (
+ number INTEGER PRIMARY KEY CHECK(number>=1),
+ entry_id TEXT NOT NULL UNIQUE REFERENCES test_ledger_entries(id),
+ customer_name TEXT NOT NULL,
+ customer_email TEXT NOT NULL,
+ first_name TEXT NOT NULL,
+ street TEXT NOT NULL,
+ postal_code TEXT NOT NULL,
+ city TEXT NOT NULL,
+ country TEXT NOT NULL,
+ service_name TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL,
+ payment_method TEXT NOT NULL,
+ paid_at TEXT NOT NULL,
+ issued_at TEXT NOT NULL,
+ pdf_base64 TEXT NOT NULL,
+ mail_state TEXT CHECK(mail_state IN ('sending','sent','failed','unknown')),
+ mail_id TEXT,
+ mail_updated_at TEXT,
+ mail_stage TEXT
+);
