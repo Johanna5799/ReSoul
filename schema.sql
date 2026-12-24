@@ -137,3 +137,18 @@ CREATE TABLE IF NOT EXISTS test_stripe_refunds (
  issued_at TEXT,
  pdf_base64 TEXT
 );
+
+CREATE TABLE IF NOT EXISTS test_manual_refunds (
+ number INTEGER PRIMARY KEY,
+ request_id TEXT NOT NULL UNIQUE,
+ entry_id TEXT NOT NULL REFERENCES test_ledger_entries(id),
+ refund_date TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+ payment_method TEXT NOT NULL,
+ reference TEXT NOT NULL,
+ reason TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ original_number INTEGER REFERENCES test_manual_invoices(number),
+ pdf_base64 TEXT,
+ UNIQUE(entry_id,reference)
+);
