@@ -44,3 +44,7 @@ CREATE TABLE IF NOT EXISTS test_receipt_mail (
  updated_at TEXT NOT NULL,
  stage TEXT
 );
+
+CREATE TABLE IF NOT EXISTS test_auto_mail_intents (
+ booking_id TEXT PRIMARY KEY REFERENCES bookings(id)
+);
