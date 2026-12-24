@@ -3,8 +3,8 @@ const encoder=new TextEncoder();
 const sender="resoul99@web.de";
 function utf8b64(s){const bytes=encoder.encode(s);let raw="";for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw);}
 const wrap64=s=>s.match(/.{1,76}/g)?.join("\r\n")||"";
-export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false}){
- const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual});
+export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false,offer_name=""}){
+ const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual,offerName:offer_name});
  const b=()=> "resoul_"+crypto.randomUUID().replaceAll("-","");
  const mixed=b(),related=b(),alt=b();
  const part=(type,body)=>"Content-Type: "+type+"; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+wrap64(utf8b64(body));
@@ -46,4 +46,5 @@ export async function sendTestMessage(connect,password,message){
  }catch{return {state:mayHaveSent?"unknown":"failed",stage};}
  finally{clearTimeout(timer);try{reader?.releaseLock()}catch{}try{writer?.releaseLock()}catch{}try{socket?.close().catch(()=>{})}catch{}}
 }
+
 
