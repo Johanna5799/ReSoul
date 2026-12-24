@@ -19,7 +19,7 @@ export function receiptPDF(row){
  text(390,765,11,"TESTDOKUMENT","F2","0.65 0.18 0.13");
  text(390,744,10,"Keine echte Zahlung");
  rule(680);
- text(46,642,26,(row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,"Zahlung bestätigt am "+date(row.paid_at));
+ text(46,642,26,(row.launch_preview?"Muster-Zahlungsbeleg ":row.manual?"Test-Rechnung M-":"Test-Beleg ")+row.number,"F2");text(46,617,11,"Ausgestellt am "+date(row.issued_at));text(46,600,11,"Zahlung bestätigt am "+date(row.paid_at));
  text(46,559,12,"Kundenangaben","F2");
  const wrap=v=>Array.from(String(v||"").normalize("NFC").match(/.{1,55}/gu)||[]);
  let y=537;
@@ -31,9 +31,9 @@ export function receiptPDF(row){
  text(322,303,12,"Gesamtsumme","F2");text(460,303,12,euro(row.amount_cents),"F2");
  text(322,278,12,"Bezahlte Summe","F2");text(460,278,12,euro(row.amount_cents),"F2");
  text(46,230,11,"Zahlungsart: "+(row.manual?row.payment_method:"Stripe")+" (Testmodus)");
- if(row.manual)text(46,665,10,"Steuernummer: TEST (Platzhalter)");
- text(46,207,10,"Testhinweis: Bei Anwendung der Kleinunternehmerregelung gilt die");
- text(46,192,10,"Steuerbefreiung nach § 19 UStG. Keine echte Rechnung.");
+ if(row.manual||row.launch_preview)text(46,665,10,"Steuernummer: TEST (Platzhalter)");
+ if(row.launch_preview){const lines=[];let line="";for(const word of String(row.tax_notice).split(" ")){if(line.length+word.length+1>68){lines.push(line);line=word;}else line+=(line?" ":"")+word;}if(line)lines.push(line);lines.forEach((v,i)=>text(46,207-i*15,10,v));}else{text(46,207,10,"Testhinweis: Bei Anwendung der Kleinunternehmerregelung gilt die");
+ text(46,192,10,"Steuerbefreiung nach § 19 UStG. Keine echte Rechnung.");}
  rect(46,87,503,48,"0.96 0.95 0.91");
  text(58,116,11,"Nur für Testzwecke. Nicht zur Buchhaltung verwenden.","F2");text(58,99,10,"Keine echte Zahlung und keine steuerliche Gültigkeit.");
  const content=enc.encode(chunks.join("\n"));
@@ -59,4 +59,5 @@ export async function makeTestReceipt(env,intent,booking,session){
  }
  throw Error("Receipt allocation must be retried");
 }
+
 
