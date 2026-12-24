@@ -446,9 +446,9 @@ const manualInvoiceSchema="CREATE TABLE IF NOT EXISTS test_manual_invoices (\n n
 const manualInvoicesReady=async env=>!!await env.BOOKINGS.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='test_manual_invoices'").first();
 async function sendManualInvoice(env,number){
   if(!testMailReady(env))return "not_configured";
-  const invoice=await env.BOOKINGS.prepare("SELECT i.number,i.first_name,i.pdf_base64,i.entry_id FROM test_manual_invoices i WHERE i.number=? AND NOT EXISTS(SELECT 1 FROM test_ledger_entries e WHERE e.reversal_of=i.entry_id)").bind(number).first();
+  const invoice=await env.BOOKINGS.prepare("SELECT i.number,i.first_name,i.pdf_base64,i.entry_id,i.service_name FROM test_manual_invoices i WHERE i.number=? AND NOT EXISTS(SELECT 1 FROM test_ledger_entries e WHERE e.reversal_of=i.entry_id)").bind(number).first();
   if(!invoice)return "not_found";
-  const mail=makeTestMessage({number:"M-"+invoice.number,first_name:invoice.first_name,pdf_base64:invoice.pdf_base64,manual:true});
+  const mail=makeTestMessage({number:"M-"+invoice.number,first_name:invoice.first_name,pdf_base64:invoice.pdf_base64,manual:true,offer_name:invoice.service_name});
   const result=await env.BOOKINGS.prepare("UPDATE test_manual_invoices SET mail_state='sending',mail_id=?,mail_updated_at=datetime('now'),mail_stage=NULL WHERE number=? AND (mail_state IS NULL OR mail_state='failed')").bind(mail.id,number).run();
   if(!(result.meta?.changes===1||result.changes===1))return "already_claimed";
   const send=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
@@ -613,6 +613,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE!=="true")return response;
  const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
+
 
 
 
