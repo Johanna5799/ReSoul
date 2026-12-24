@@ -201,6 +201,27 @@ async function adminRoute(req,env,url){
       await env.BOOKINGS.prepare("INSERT INTO booking_work_status(booking_id,work_status,updated_at) SELECT id,?,datetime('now') FROM bookings WHERE id=? AND status='paid' ON CONFLICT(booking_id) DO UPDATE SET work_status=excluded.work_status,updated_at=excluded.updated_at").bind(state,id).run();
       return adminRedirect("/verwaltung");
     }
+    if(env.TEST_MODE==="true"&&req.method==="POST"&&url.pathname==="/verwaltung/belege/nachholen"){
+      const fail=(message,status=400)=>adminResponse(adminLayout("Test-Beleg",'<p><a style="color:#edcc86" href="/verwaltung/belege">Zurück zum Belegarchiv</a></p><h1>Test-Beleg nicht erstellt</h1><p>'+adminEsc(message)+'</p>'),status);
+      if(!receiptsEnabled(env)||!(/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||"")))return fail("Test-Belegerstellung oder Stripe-Testzugang ist nicht eingerichtet.",503);
+      const raw=await req.text();if(raw.length>1024)return fail("Ungültige Anfrage.");
+      const id=new URLSearchParams(raw).get("bookingId");
+      if(!id||!/^[-a-f0-9]{36}$/.test(id))return fail("Ungültige Buchung.");
+      const b=await env.BOOKINGS.prepare("SELECT b.id,b.name,b.offer,b.status,b.paid_at,b.stripe_session_id,a.first_name,a.last_name,a.street,a.postal_code,a.city,a.country FROM bookings b JOIN booking_billing a ON a.booking_id=b.id WHERE b.id=? AND b.status='paid'").bind(id).first();
+      if(!b||!b.stripe_session_id?.startsWith("cs_test_")||![b.first_name,b.last_name,b.street,b.postal_code,b.city,b.country].every(v=>typeof v==="string"&&v.trim()))return fail("Keine bestätigte Testbuchung mit vollständiger Rechnungsanschrift gefunden.");
+      if(await env.BOOKINGS.prepare("SELECT number FROM test_receipts WHERE booking_id=?").bind(id).first())return adminRedirect("/verwaltung/belege");
+      const offer=OFFERS[b.offer];if(!offer)return fail("Unbekanntes Angebot.");
+      let session;
+      try{session=await stripe(env,"checkout/sessions/"+encodeURIComponent(b.stripe_session_id));}catch{return fail("Stripe konnte die Testzahlung gerade nicht prüfen. Bitte erneut versuchen.",503);}
+      if(session.id!==b.stripe_session_id||session.livemode!==false||session.mode!=="payment"||session.payment_status!=="paid"||session.client_reference_id!==id||session.metadata?.resoul_booking_id!==id||session.currency!=="eur"||session.amount_total!==offer.amount)return fail("Die Testzahlung konnte nicht eindeutig bestätigt werden.");
+      const issuer=String(env.RECEIPT_ISSUER_ADDRESS||"").split("|").map(v=>v.trim());if(issuer.length!==2||issuer.some(v=>!v||v.length>42||/[\x00-\x1f\x7f]/.test(v)))return fail("Die Geschäftsanschrift fehlt in Cloudflare (RECEIPT_ISSUER_ADDRESS).",503);
+      await env.BOOKINGS.prepare("INSERT INTO test_receipt_intents(booking_id,offer_name,amount_cents) VALUES(?,?,?) ON CONFLICT(booking_id) DO NOTHING").bind(id,offer.name,offer.amount).run();
+      const intent=await env.BOOKINGS.prepare("SELECT offer_name,amount_cents FROM test_receipt_intents WHERE booking_id=?").bind(id).first();
+      if(!intent||intent.amount_cents!==session.amount_total)return fail("Die Belegangaben stimmen nicht mit der Testzahlung überein.");
+      b.billing={street:b.street,postal_code:b.postal_code,city:b.city,country:b.country};
+      await makeTestReceipt(env,intent,b,session);
+      return adminRedirect("/verwaltung/belege");
+    }
     if(env.TEST_MODE==="true"&&req.method==="GET"&&url.pathname.startsWith("/verwaltung/belege")){
       const path=url.pathname;
       if(path==="/verwaltung/belege"){
@@ -208,8 +229,10 @@ async function adminRoute(req,env,url){
         const cursor=before&&/^\d{1,15}$/.test(before)?Number(before):Number.MAX_SAFE_INTEGER;
         const result=await env.BOOKINGS.prepare("SELECT number,customer_name,offer_name,amount_cents,issued_at FROM test_receipts WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all();
         const rows=result.results||[],shown=rows.slice(0,100);
+        const missing=await env.BOOKINGS.prepare("SELECT b.id,b.name,b.offer,b.paid_at FROM bookings b JOIN booking_billing a ON a.booking_id=b.id LEFT JOIN test_receipts r ON r.booking_id=b.id WHERE b.status='paid' AND b.stripe_session_id LIKE 'cs_test_%' AND r.number IS NULL ORDER BY b.paid_at DESC LIMIT 50").all();
+        const recover=(missing.results||[]).map(b=>'<div class="order"><strong>'+adminEsc(b.name)+'</strong><div>'+adminEsc(OFFERS[b.offer]?.name||b.offer)+' · <span class="paid">Bezahlt</span></div><p class="muted">Test-Beleg fehlt.</p><form method="post" action="/verwaltung/belege/nachholen"><input type="hidden" name="bookingId" value="'+adminEsc(b.id)+'"><button type="submit">Test-Beleg nachträglich erstellen</button></form></div>').join("");
         const html=shown.map(r=>'<div class="order"><strong>Test-Beleg '+r.number+'</strong><div>'+adminEsc(r.customer_name)+' · '+adminEsc(r.offer_name)+'</div><div class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(r.amount_cents/100))+'</div><p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></p></div>').join("");
-        return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p>'+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
+        return adminResponse(adminLayout("Test-Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Belegarchiv</h1><p class="notice">Nur Testzahlungen. Keine echten Rechnungen.</p>'+(recover?'<h2>Fehlende Test-Belege</h2>'+recover:'')+(html||'<p class="muted">Noch keine Test-Belege vorhanden. Der nächste neue bezahlte Testauftrag erhält Test-Beleg 7.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':'')));
       }
       const m=path.match(/^\/verwaltung\/belege\/(\d{1,15})\.pdf$/);
       if(m){const row=await env.BOOKINGS.prepare("SELECT pdf_base64 FROM test_receipts WHERE number=?").bind(Number(m[1])).first();
