@@ -1,4 +1,5 @@
 {
+  // Live setup only: the payment, receipt and email features remain disabled.
   "name": "resoul-live",
   "main": "../worker.js",
   "compatibility_date": "2026-12-24",
