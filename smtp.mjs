@@ -8,7 +8,7 @@ export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false
  const contract=!manual&&typeof snapshot?.contract?.legalHtml==="string"?snapshot.contract:null;
  const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual,offerName:offer_name,contract});
  const esc=s=>String(s??"").replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]));
- let proof="";if(consent){const s=snapshot;proof=["Nachweis der Buchungsbestätigungen (TEST)",s.terms,s.choice,s.ack, "Fassung: "+consent.consent_version,"Erfasst: "+consent.recorded_at].filter(Boolean).join("\n");}
+ let proof="";if(consent&&!contract){const s=snapshot;proof=["Nachweis der Buchungsbestätigungen (TEST)",s.terms,s.choice,s.ack, "Fassung: "+consent.consent_version,"Erfasst: "+consent.recorded_at].filter(Boolean).join("\n");}
  const proofHtml=proof?'<div style="padding:16px;background:#f6f1e8;color:#142338;white-space:pre-wrap">'+esc(proof)+'</div>':"";
  const b=()=> "resoul_"+crypto.randomUUID().replaceAll("-","");
  const mixed=b(),related=b(),alt=b();
