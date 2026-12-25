@@ -796,7 +796,10 @@ async function liveSetupView(env){
  return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<p class="muted">Die Anzeige prüft die Einrichtung, nicht die tatsächliche Zahlungs- oder E-Mail-Funktion. Zugangsdaten werden nicht angezeigt.</p>'));
 }
 async function adminRoute(req,env,url){
-  if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20)return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p></div>'),503);
+  if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20){
+    const setupCode=!env.BOOKINGS?"RS-01":"RS-02";
+    return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Der geschützte Zugang ist noch nicht eingerichtet.</p><p class="label">Einrichtungscode: '+setupCode+'</p></div>'),503);
+  }
   try{
     if(env.TEST_MODE!=="true"){
       if(!["/verwaltung","/verwaltung/login","/verwaltung/logout"].includes(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
