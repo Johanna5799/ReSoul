@@ -60,7 +60,7 @@ function enabled(env){
 }
 async function stripe(env,path,params=null){
   const res=await fetch("https://api.stripe.com/v1/"+path,{method:params?"POST":"GET",headers:{Authorization:"Bearer "+env.STRIPE_SECRET_KEY,...(params?{"Content-Type":"application/x-www-form-urlencoded"}:{})},...(params?{body:new URLSearchParams(params)}:{})});
-  if(!res.ok)throw Error("Stripe request failed");
+  if(!res.ok){const error=Error("Stripe request failed");error.stripeStatus=res.status;throw error;}
   return res.json();
 }
 async function checkout(req,env){
@@ -788,16 +788,19 @@ async function isolatedLiveDB(env){
 // Owner-requested read-only verification against the live Stripe API.
 async function checkLiveStripePrices(env){
  if(env.TEST_MODE!=="false"||!await isolatedLiveDB(env))throw Error("Live isolation required");
- const configured=/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY||"");
+ const rawKey=typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY:"";
+ const key=rawKey.trim();
+ const configured=/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(key);
+ const keyError=!key?"Schlüssel fehlt zur Laufzeit (RS-S1)":"Schlüsselformat nicht erkannt (RS-S2)";
  return Promise.all(Object.values(OFFERS).map(async offer=>{
-  if(!configured)return {name:offer.name,ok:false,status:"Live-API-Schlüssel fehlt"};
+  if(!configured)return {name:offer.name,ok:false,status:keyError};
   const id=env[offer.price];
   if(typeof id!=="string"||!/^price_[A-Za-z0-9_]+$/.test(id))return {name:offer.name,ok:false,status:"Preis-ID fehlt oder ist ungültig"};
   try{
-   const price=await stripe(env,"prices/"+encodeURIComponent(id));
+   const price=await stripe({...env,STRIPE_SECRET_KEY:key},"prices/"+encodeURIComponent(id));
    const ok=price.id===id&&price.livemode===true&&price.active===true&&price.type==="one_time"&&price.currency==="eur"&&price.unit_amount===offer.amount;
    return {name:offer.name,ok,status:ok?"Live-Preis bestätigt":"Preis, Währung, Zahlungsart oder Live-Modus stimmt nicht"};
-  }catch{return {name:offer.name,ok:false,status:"Stripe-Abfrage fehlgeschlagen (Schlüssel, Leserechte oder Preis-ID prüfen)"};}
+  }catch(e){const status=e?.stripeStatus;return {name:offer.name,ok:false,status:status===401?"Stripe lehnt den Schlüssel ab (RS-S3)":status===403?"Stripe-Leserecht fehlt (RS-S4)":status===404?"Live-Preis-ID nicht gefunden (RS-S5)":"Stripe-Abfrage fehlgeschlagen (RS-S6)"};}
  }));
 }
 async function liveSetupView(env,priceChecks=null){
@@ -806,7 +809,7 @@ async function liveSetupView(env,priceChecks=null){
  const core=["bookings","booking_billing","booking_work_status","admin_sessions","admin_attempts","live_documents"].every(n=>names.has(n));
  let counts=null;if(core)counts={bookings:(await db.prepare("SELECT COUNT(*) AS n FROM bookings").first()).n,docs:(await db.prepare("SELECT COUNT(*) AS n,COALESCE(MAX(number),6)+1 AS next FROM live_documents").first())};
  const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
- const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY||"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",typeof env.STRIPE_WEBHOOK_SECRET==="string"&&env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_")]];
+ const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY.trim():"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",typeof env.STRIPE_WEBHOOK_SECRET==="string"&&env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_")]];
  const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
  return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
 }
