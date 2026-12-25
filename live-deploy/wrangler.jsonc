@@ -11,6 +11,7 @@
     "TEST_MODE": "false",
     "BOOKING_ENABLED": "false",
     "LIVE_RECEIPTS_ENABLED": "false",
+    "LIVE_LEDGER_ENABLED": "false",
     "KLEINUNTERNEHMER_19": "true"
   },
   "d1_databases": [
