@@ -4,9 +4,11 @@ const sender="resoul99@web.de";
 function utf8b64(s){const bytes=encoder.encode(s);let raw="";for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw);}
 const wrap64=s=>s.match(/.{1,76}/g)?.join("\r\n")||"";
 export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false,offer_name="",consent=null}){
- const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual,offerName:offer_name});
+ const snapshot=consent?JSON.parse(consent.snapshot_json):null;
+ const contract=!manual&&typeof snapshot?.contract?.legalHtml==="string"?snapshot.contract:null;
+ const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual,offerName:offer_name,contract});
  const esc=s=>String(s??"").replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]));
- let proof="";if(consent){const s=JSON.parse(consent.snapshot_json);proof=["Nachweis der Buchungsbestätigungen (TEST)",s.terms,s.choice,s.ack, "Fassung: "+consent.consent_version,"Erfasst: "+consent.recorded_at].filter(Boolean).join("\n");}
+ let proof="";if(consent){const s=snapshot;proof=["Nachweis der Buchungsbestätigungen (TEST)",s.terms,s.choice,s.ack, "Fassung: "+consent.consent_version,"Erfasst: "+consent.recorded_at].filter(Boolean).join("\n");}
  const proofHtml=proof?'<div style="padding:16px;background:#f6f1e8;color:#142338;white-space:pre-wrap">'+esc(proof)+'</div>':"";
  const b=()=> "resoul_"+crypto.randomUUID().replaceAll("-","");
  const mixed=b(),related=b(),alt=b();
@@ -22,6 +24,7 @@ export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false
  "--"+related,'Content-Type: image/jpeg; name="resoul-email-logo.jpg"',"Content-Transfer-Encoding: base64","Content-ID: <resoul-logo>",'Content-Disposition: inline; filename="resoul-email-logo.jpg"',"",wrap64(mail.inlineLogo.base64),
  "--"+related+"--",
  "--"+mixed,'Content-Type: application/pdf; name="ReSoul_TEST_Beleg_'+number+'.pdf"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="ReSoul_TEST_Beleg_'+number+'.pdf"',"",wrap64(pdf_base64),
+ ...(contract?["--"+mixed,'Content-Type: text/html; charset=UTF-8; name="ReSoul_TEST_Vertragsunterlagen.html"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="ReSoul_TEST_Vertragsunterlagen.html"',"",wrap64(utf8b64(contract.legalHtml))]:[]),
  "--"+mixed+"--",""];
  return {message:lines.join("\r\n"),id};
 }
