@@ -947,12 +947,21 @@ async function adminRoute(req,env,url){
   }catch{return adminResponse(adminLayout("Verwaltung",'<div class="panel"><h1>Verwaltung</h1><p>Die Verwaltung ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.</p></div>'),503);}
 }
 
+// Imprint preview uses the already configured business address; do not hardcode it in the public Git repository.
+function imprintPreview(env,head=false){
+ const address=issuerAddress(env);
+ const headers={"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"};
+ const body='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Impressum | ReSoul</title><style>:root{color-scheme:dark;--gold:#edcc86;--cream:#f5ecdc;--muted:#bbc5d2;--line:#b99a5c55}*{box-sizing:border-box}body{margin:0;background:#091522;color:var(--cream);font:16px/1.65 Arial,sans-serif}main{max-width:760px;margin:auto;padding:36px 22px 60px}a{color:var(--gold);text-underline-offset:4px}a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.brand{font:30px Georgia,serif;color:var(--gold);margin-bottom:26px}h1,h2{font-family:Georgia,serif;font-weight:400;color:var(--gold);line-height:1.2}h1{font-size:clamp(34px,7vw,52px);margin:18px 0 30px}h2{font-size:24px;margin:0 0 10px}.panel{padding:24px;background:#142338;border:1px solid var(--line);border-radius:16px;margin:16px 0}address{font-style:normal}p{margin:0 0 14px}p:last-child{margin-bottom:0}footer{margin-top:30px;color:var(--muted);font-size:14px}</style></head><body><main><div class="brand">ReSoul</div><a href="/">Zurück zur Website</a><h1>Impressum</h1>'+(address?'<section class="panel"><h2>Anbieterin</h2><address>Johanna Hamann · ReSoul<br>'+adminEsc(address[0])+'<br>'+adminEsc(address[1])+'<br>Deutschland</address></section><section class="panel"><h2>Kontakt</h2><p>E-Mail: <a href="mailto:resoul99@web.de">resoul99@web.de</a><br>Telefon: <a href="tel:+4917676490249">+49 176 76490249</a></p></section><section class="panel"><h2>Wirtschafts-Identifikationsnummer</h2><p>W-IdNr. gemäß § 139c AO: DE456669634</p></section>':'<p>Die Geschäftsanschrift ist noch nicht eingerichtet.</p>')+'<footer>© 2027 ReSoul · Johanna Hamann</footer></main></body></html>';
+ return new Response(head?null:body,{status:address?200:503,headers});
+}
+
 export default {async fetch(req,env,ctx){
  const url=new URL(req.url);
  if(env.TEST_MODE==="true"&&!(url.pathname==="/api/stripe-webhook"&&req.method==="POST")){
   if(typeof env.TEST_ACCESS_PASSWORD!=="string"||env.TEST_ACCESS_PASSWORD.length<16)return new Response("Testzugang ist noch nicht konfiguriert. Bitte das Secret TEST_ACCESS_PASSWORD im Test-Worker prüfen.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Type":"text/plain; charset=utf-8"}});
   if(!testAccess(req,env))return testAuthResponse();
  }
+ if(env.TEST_MODE==="true"&&["/impressum","/impressum.html"].includes(url.pathname)&&["GET","HEAD"].includes(req.method))return imprintPreview(env,req.method==="HEAD");
  if(url.pathname==="/verwaltung"||url.pathname.startsWith("/verwaltung/"))return adminRoute(req,env,url);
  if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env),...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
