@@ -206,7 +206,7 @@ async function adminAuthenticate(req,env){
   return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"="+token+"; Path=/; Max-Age=28800; HttpOnly; Secure; SameSite=Strict"});
 }
 const adminDisplayDate=v=>{if(!v)return "—";const d=new Date(String(v).replace(" ","T")+(String(v).includes("Z")?"":"Z"));return Number.isNaN(d.getTime())?adminEsc(v):new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"Europe/Berlin"}).format(d);};
-function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabled=false){
+function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabled=false,live=false){
   const counts=Object.fromEntries(Object.keys(adminStates).map(k=>[k,rows.filter(r=>(r.work_status||"offen")===k).length]));
   const visible=rows.filter(r=>filter==="alle"||(r.work_status||"offen")===filter);
   const rowHtml=visible.map(r=>{const state=r.work_status||"offen",offer=OFFERS[r.offer]?.name||r.offer;
@@ -214,7 +214,7 @@ function adminDashboard(rows,filter="alle",preview=false,more=false,receiptEnabl
   const detail=[["E-Mail",r.email],["Telefon",r.phone],["Rechnungsanschrift",r.billing_address],["Geburtsdatum",r.birth_date?adminDisplayDate(r.birth_date):""],["Geburtszeit",r.birth_time],["Geburtsort",r.birth_place]].map(([l,v])=>'<div><div class="label">'+l+'</div>'+adminEsc(v||"Nicht angegeben")+'</div>').join("");
   return '<details class="order"><summary><strong>'+adminEsc(r.name)+'</strong><div>'+adminEsc(offer)+' · <span class="paid">Bezahlt</span></div><div class="label">'+adminEsc(adminDisplayDate(r.paid_at))+' · '+adminEsc(adminStates[state])+'</div></summary><div class="details">'+detail+'</div>'+(preview?'':'<form method="post" action="/verwaltung/status" class="row"><input type="hidden" name="bookingId" value="'+adminEsc(r.id)+'"><label for="st-'+adminEsc(r.id)+'">Bearbeitungsstatus</label><select id="st-'+adminEsc(r.id)+'" name="status">'+opts+'</select><button type="submit">Speichern</button></form>')+'</details>';
   }).join("");
-  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">'+(receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/finanzen">Test-Finanzen öffnen</a><p>Zahlungen, Stripe-Gebühren und Monatsübersicht.</p><p><a style="color:#edcc86" href="/verwaltung/steuerprofil">Steuerliche Einrichtung öffnen</a></p>':'Umsätze, Gebühren und Export werden anschließend eingerichtet.')+'</div></div></div></div>');
+  return adminLayout("Verwaltung",'<div class="head"><div class="brand">ReSoul</div>'+(preview?'<span class="label">Private Designvorschau</span>':'<form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form>')+'</div><h1>Deine Buchungsübersicht</h1>'+(live?'<p class="notice">Live-Verwaltung in Vorbereitung. Online-Buchungen und Versand sind noch gesperrt.</p><p><a style="color:#edcc86" href="/verwaltung/einrichtung">Live-Einrichtung prüfen</a></p>':'')+(preview?'<p class="notice">Nur Beispieldaten. Keine echten Kundendaten und keine Anmeldung erforderlich.</p>':'<p class="muted">Bestätigte Zahlungen und deine Aufträge.</p>')+'<div class="stats">'+Object.entries(adminStates).map(([k,v])=>'<div class="stat"><b>'+counts[k]+'</b><span>'+v+'</span></div>').join("")+'</div><h2>Aufträge</h2>'+(preview?'':'<div class="filters">'+[["alle","Alle"],...Object.entries(adminStates)].map(([k,v])=>'<a class="'+(filter===k?'active':'')+'" href="/verwaltung?status='+k+'">'+v+'</a>').join("")+'</div>')+(rowHtml||'<p class="muted">Noch keine bezahlten Buchungen in dieser Ansicht.</p>')+(more?'<p class="notice">Nur die jüngsten 250 Aufträge werden angezeigt. Eine vollständige Exportfunktion folgt.</p>':'')+'<div class="bottom"><h2>Deine Buchhaltung</h2><div class="next"><div class="panel"><h3>Belegarchiv</h3><div class="muted">'+(live?'<a style="color:#edcc86" href="/verwaltung/belege">Belegarchiv öffnen</a><p>Gespeicherte Live-Belege.</p>':receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/belege">Test-Belegarchiv öffnen</a><p>PDF-Zahlungsbelege aus neuen Testzahlungen.</p>':'PDF-Belege werden nach Einrichtung des Testarchivs angezeigt.')+'</div></div><div class="panel"><h3>Finanzen</h3><div class="muted">'+(live?'<p>Die echte Buchhaltung wird noch eingerichtet.</p>':receiptEnabled?'<a style="color:#edcc86" href="/verwaltung/finanzen">Test-Finanzen öffnen</a><p>Zahlungen, Stripe-Gebühren und Monatsübersicht.</p><p><a style="color:#edcc86" href="/verwaltung/steuerprofil">Steuerliche Einrichtung öffnen</a></p>':'Umsätze, Gebühren und Export werden anschließend eingerichtet.')+'</div></div></div></div>');
 }
 /* Test-only finance snapshots. Booking and receipt processing never depend on finance. */
 const financePath="/verwaltung/finanzen";
@@ -808,7 +808,45 @@ async function liveSetupView(env,priceChecks=null){
  const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
  const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY||"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",typeof env.STRIPE_WEBHOOK_SECRET==="string"&&env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_")]];
  const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
- return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
+ return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
+}
+// Live dashboard shares the established admin UI but reads only the separate live schema.
+async function liveAdminRoute(req,env,url){
+ const db=env.BOOKINGS,path=url.pathname;
+ const notFound=()=>adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+ if(path==="/verwaltung/einrichtung"&&req.method==="GET")return await liveSetupView(env);
+ if(path==="/verwaltung/stripe-pruefen"&&req.method==="POST")return await liveSetupView(env,await checkLiveStripePrices(env));
+ if(path==="/verwaltung/status"&&req.method==="POST"){
+  const raw=await req.text();if(raw.length>2048)return adminResponse(adminLayout("Fehler","Ungültige Anfrage."),400);
+  const data=new URLSearchParams(raw),id=data.get("bookingId"),state=data.get("status");
+  if(!id||!/^[-a-f0-9]{36}$/.test(id)||!Object.hasOwn(adminStates,state))return adminResponse(adminLayout("Fehler","Ungültiger Auftrag."),400);
+  await db.prepare("INSERT INTO booking_work_status(booking_id,work_status,updated_at) SELECT id,?,datetime('now') FROM bookings WHERE id=? AND status='paid' AND stripe_session_id GLOB 'cs_live_*' ON CONFLICT(booking_id) DO UPDATE SET work_status=excluded.work_status,updated_at=excluded.updated_at").bind(state,id).run();
+  return adminRedirect("/verwaltung");
+ }
+ if(path==="/verwaltung/belege"&&req.method==="GET"){
+  const raw=url.searchParams.get("vor"),cursor=raw&&/^\d{1,15}$/.test(raw)?Number(raw):Number.MAX_SAFE_INTEGER;
+  const rows=(await db.prepare("SELECT number,source,amount_cents,issued_at,snapshot_json FROM live_documents WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all()).results||[];
+  const shown=rows.slice(0,100);
+  const html=shown.map(r=>{let snapshot;try{snapshot=JSON.parse(r.snapshot_json)}catch{snapshot={}}
+   const title=r.source==="correction"?"Korrekturbeleg":"Zahlungsbeleg";
+   return '<div class="order"><strong>'+title+' '+r.number+'</strong><p>'+adminEsc(snapshot.customer?.name||"")+' · '+adminEsc(snapshot.service||"")+'</p><p class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(financeEuro(r.amount_cents))+'</p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></div>';
+  }).join("");
+  return adminResponse(adminLayout("Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Belegarchiv</h1>'+(html||'<p class="muted">Noch keine echten Belege vorhanden.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':"")));
+ }
+ const pdf=path.match(/^\/verwaltung\/belege\/(\d{1,15})\.pdf$/);
+ if(pdf&&req.method==="GET"){
+  const row=await db.prepare("SELECT pdf_base64,pdf_sha256 FROM live_documents WHERE number=?").bind(Number(pdf[1])).first();
+  if(!row)return notFound();
+  const bytes=Uint8Array.from(atob(row.pdf_base64),c=>c.charCodeAt(0));
+  const hash=adminHex(await crypto.subtle.digest("SHA-256",bytes));
+  if(hash!==row.pdf_sha256)return adminResponse(adminLayout("Beleg","Der gespeicherte Beleg konnte nicht verifiziert werden."),503);
+  return new Response(bytes,{headers:{...adminHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="ReSoul_Beleg_'+pdf[1]+'.pdf"'}});
+ }
+ if(path!=="/verwaltung"||req.method!=="GET")return notFound();
+ const status=url.searchParams.get("status")||"alle",filter=Object.hasOwn(adminStates,status)?status:"alle";
+ const rows=(await db.prepare("SELECT b.id,b.offer,b.name,b.email,b.phone,b.birth_date,b.birth_time,b.birth_place,b.paid_at,COALESCE(w.work_status,'offen') AS work_status,a.street,a.postal_code,a.city,a.country FROM bookings b LEFT JOIN booking_work_status w ON w.booking_id=b.id LEFT JOIN booking_billing a ON a.booking_id=b.id WHERE b.status='paid' AND b.stripe_session_id GLOB 'cs_live_*' ORDER BY b.paid_at DESC LIMIT 251").all()).results||[];
+ for(const r of rows)if(r.street)r.billing_address=r.street+", "+r.postal_code+" "+r.city+", "+r.country;
+ return adminResponse(adminDashboard(rows.slice(0,250),filter,false,rows.length>250,false,true));
 }
 async function adminRoute(req,env,url){
   if(!env.BOOKINGS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20){
@@ -817,7 +855,7 @@ async function adminRoute(req,env,url){
   }
   try{
     if(env.TEST_MODE!=="true"){
-      if(!["/verwaltung","/verwaltung/login","/verwaltung/logout","/verwaltung/stripe-pruefen"].includes(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+      if(!["/verwaltung","/verwaltung/login","/verwaltung/logout","/verwaltung/stripe-pruefen","/verwaltung/einrichtung","/verwaltung/status","/verwaltung/belege"].includes(url.pathname)&&!/^\/verwaltung\/belege\/\d{1,15}\.pdf$/.test(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
       if(!await isolatedLiveDB(env))return adminResponse(adminLayout("Live-Einrichtung","Die getrennte Live-Datenbank ist noch nicht bestätigt."),503);
     }
     if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||(!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")&&!(env.TEST_MODE==="true"&&[ledgerPath+"/erfassen",ledgerPath+"/beleg-nachreichen"].includes(url.pathname)&&req.headers.get("Content-Type")?.startsWith("multipart/form-data;")))))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
@@ -834,9 +872,7 @@ async function adminRoute(req,env,url){
       return adminRedirect("/verwaltung",{"Set-Cookie":adminCookie+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"});
     }
     if(env.TEST_MODE!=="true"){
-      if(req.method==="GET"&&url.pathname==="/verwaltung")return await liveSetupView(env);
-      if(req.method==="POST"&&url.pathname==="/verwaltung/stripe-pruefen")return await liveSetupView(env,await checkLiveStripePrices(env));
-      return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+      return await liveAdminRoute(req,env,url);
     }
     if(url.pathname==="/verwaltung/status"&&req.method==="POST"){
       const raw=await req.text();if(raw.length>2048)return adminResponse(adminLayout("Fehler","Ungültige Anfrage."),400);
