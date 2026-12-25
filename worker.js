@@ -63,8 +63,8 @@ async function stripe(env,path,params=null){
   if(!res.ok){const error=Error("Stripe request failed");error.stripeStatus=res.status;throw error;}
   return res.json();
 }
-const serviceConsentVersion="service-start-2026-12-26-v3";
-const serviceConsentText=Object.freeze({"terms":"Ich akzeptiere die AGB und habe die Widerrufsbelehrung zur Kenntnis genommen.","early":"Ich bin mit dem sofortigen Leistungsbeginn vor Ablauf der Widerrufsfrist einverstanden.","wait":"Für eine abweichend vereinbarte Leistung ohne ausdrückliche Zustimmung beginnt die Bearbeitung erst nach Ablauf der Widerrufsfrist.","ack":"Mir ist bekannt, dass mein Widerrufsrecht bei vollständiger Erbringung der Dienstleistung erlischt."});
+const serviceConsentVersion="service-start-2026-12-26-v4";
+const serviceConsentText=Object.freeze({"terms":"Ich akzeptiere die AGB und habe die Widerrufsbelehrung zur Kenntnis genommen.","early":"Ich bin damit einverstanden, dass ReSoul direkt nach meiner Buchung mit der Erstellung meiner individuellen Analyse beginnt.","wait":"Für eine abweichend vereinbarte Leistung ohne ausdrückliche Zustimmung beginnt die Bearbeitung erst nach Ablauf der Widerrufsfrist.","ack":"Mir ist bekannt, dass mein Widerrufsrecht bei vollständiger Erbringung der Dienstleistung erlischt."});
 const consentSchema="CREATE TABLE IF NOT EXISTS test_booking_consents (booking_id TEXT PRIMARY KEY REFERENCES bookings(id), consent_version TEXT NOT NULL, terms_version TEXT NOT NULL, choice TEXT NOT NULL CHECK(choice IN ('early','wait')), acknowledged INTEGER NOT NULL CHECK(acknowledged IN (0,1)), snapshot_json TEXT NOT NULL, recorded_at TEXT NOT NULL)";
 async function checkout(req,env){
   if(!enabled(env))return json({error:"Die Online-Buchung wird für den Launch vorbereitet."},503);
@@ -83,7 +83,7 @@ async function checkout(req,env){
     const price=await stripe(env,"prices/"+encodeURIComponent(env[offer.price]));
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();
-    const consentSnapshot={terms:serviceConsentText.terms,choice:serviceConsentText[input.startChoice],ack:input.startAck?serviceConsentText.ack:null};
+    const consentSnapshot={terms:serviceConsentText.terms,choice:booking.offer==="session"?"Ich bin damit einverstanden, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText[input.startChoice],ack:input.startAck?serviceConsentText.ack:null};
     await env.BOOKINGS.prepare("INSERT INTO test_booking_consents (booking_id,consent_version,terms_version,choice,acknowledged,snapshot_json,recorded_at) VALUES (?,?,?,?,?,?,?)").bind(id,serviceConsentVersion,env.LEGAL_VERSION,input.startChoice,input.startAck?1:0,JSON.stringify(consentSnapshot),new Date().toISOString()).run();
     if(billing)await env.BOOKINGS.prepare("INSERT INTO booking_billing(booking_id,first_name,last_name,street,postal_code,city,country) VALUES(?,?,?,?,?,?,?)").bind(id,billing.firstName,billing.lastName,billing.street,billing.postalCode,billing.city,billing.country).run();
     if(receiptsEnabled(env)){

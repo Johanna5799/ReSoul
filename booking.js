@@ -27,13 +27,14 @@
   }
   let ready=false,busy=false,testVersion=null,consentVersion=null;
   const startNow=document.querySelector("#start-now");
+  if(key==="session")document.querySelector("#start-now-text").textContent="Ich bin damit einverstanden, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt. Mir ist bekannt, dass mein Widerrufsrecht bei vollständiger Erbringung der Dienstleistung erlischt.";
   const update=()=>{pay.disabled=!(ready&&form.checkValidity()&&!busy);};
   form.addEventListener("input",update);form.addEventListener("change",update);
   fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     // Live checkout intentionally gated pending legal and deployment configuration.
     if(d?.testMode===true){const fixture=document.querySelector("#test-fixture");fixture.hidden=false;fixture.disabled=false;document.querySelector("#test-confirm").required=true;testVersion=d.legalVersion;consentVersion=d.consentVersion;pay.textContent="Weiter zur Testzahlung";}
     if(d?.billingAddressEnabled===true){document.querySelector("#legacy-name").hidden=true;document.querySelector("#name").disabled=true;for(const id of ["billing-names","billing-address"]){const f=document.querySelector("#"+id);f.hidden=false;f.disabled=false;}}
-    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18"&&consentVersion==="service-start-2026-12-26-v3";
+    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18"&&consentVersion==="service-start-2026-12-26-v4";
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
   }).catch(()=>update());
