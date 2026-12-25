@@ -26,23 +26,21 @@
     document.querySelector("#known").closest("label").hidden=true;
   }
   let ready=false,busy=false,testVersion=null,consentVersion=null;
-  const early=document.querySelector("#start-early"),ack=document.querySelector("#start-ack"),ackLabel=document.querySelector("#start-ack-label");
-  const syncStart=()=>{ackLabel.hidden=!early.checked;ack.disabled=!early.checked;ack.required=early.checked;if(!early.checked)ack.checked=false;};
-  syncStart();
+  const startNow=document.querySelector("#start-now");
   const update=()=>{pay.disabled=!(ready&&form.checkValidity()&&!busy);};
-  form.addEventListener("input",update);form.addEventListener("change",()=>{syncStart();update();});
+  form.addEventListener("input",update);form.addEventListener("change",update);
   fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     // Live checkout intentionally gated pending legal and deployment configuration.
     if(d?.testMode===true){const fixture=document.querySelector("#test-fixture");fixture.hidden=false;fixture.disabled=false;document.querySelector("#test-confirm").required=true;testVersion=d.legalVersion;consentVersion=d.consentVersion;pay.textContent="Weiter zur Testzahlung";}
     if(d?.billingAddressEnabled===true){document.querySelector("#legacy-name").hidden=true;document.querySelector("#name").disabled=true;for(const id of ["billing-names","billing-address"]){const f=document.querySelector("#"+id);f.hidden=false;f.disabled=false;}}
-    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18"&&consentVersion==="service-start-2026-12-25-v1";
+    ready=d?.testMode===true&&d?.enabled===true&&testVersion==="test-only-2026-12-18"&&consentVersion==="service-start-2026-12-25-v2";
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
   }).catch(()=>update());
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(!ready||busy||!form.reportValidity())return;
     busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
-    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.termsAccepted=document.querySelector("#terms-accept").checked;data.testConfirmed=document.querySelector("#test-confirm").checked;data.earlyStart=early.checked;data.startAck=ack.checked;data.consentVersion=consentVersion;data.legalVersion=testVersion;
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.termsAccepted=document.querySelector("#terms-accept").checked;data.testConfirmed=document.querySelector("#test-confirm").checked;data.earlyStart=startNow.checked;data.startAck=startNow.checked;data.startChoice=startNow.checked?"early":"wait";delete data.startNow;data.consentVersion=consentVersion;data.legalVersion=testVersion;
     try{
       const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
