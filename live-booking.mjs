@@ -11,7 +11,7 @@ async function ensureSchema(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS live_document_mail(number INTEGER PRIMARY KEY REFERENCES live_documents(number),state TEXT NOT NULL CHECK(state IN ('sending','sent','failed','unknown')),updated_at TEXT NOT NULL)").run();
 }
 export async function liveCheckout(req,env,h){
- const {json,validate,validateBilling,OFFERS,stripe,isolatedLiveDB,serviceConsentVersion,serviceConsentText,makeContractSnapshot}=h;
+ const {json,validate,validateBilling,OFFERS,stripe,isolatedLiveDB,serviceConsentVersion,serviceConsentText,makeContractSnapshot,stripeTermsNotice}=h;
  if(!liveBookingEnabled(env)||!await isolatedLiveDB(env))return json({error:"Die Online-Buchung wird für den Launch vorbereitet."},503);
  if(req.headers.get("Origin")!==env.APP_ORIGIN)return json({error:"Anfrage nicht erlaubt."},403);
  if(!req.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Ungültige Anfrage."},415);
@@ -21,7 +21,7 @@ export async function liveCheckout(req,env,h){
   const raw=await req.text();if(raw.length>10000)return json({error:"Anfrage zu groß."},413);
   input=JSON.parse(raw);billing=validateBilling(input);input.name=billing.firstName+" "+billing.lastName;booking=validate(input);
   if(!validMailAddress(booking.email))throw Error("Bitte prüfe deine E-Mail-Adresse.");
-  if(input.termsAccepted!==true||input.termsAcceptance!=="checkout-button"||input.legalVersion!==env.LEGAL_VERSION||input.consentVersion!==serviceConsentVersion||input.startChoice!=="early"||input.earlyStart!==true||input.startAck!==true)throw Error("Bitte bestätige die Buchungsbedingungen und den sofortigen Leistungsbeginn.");
+  if(input.legalVersion!==env.LEGAL_VERSION||input.consentVersion!==serviceConsentVersion||input.startChoice!=="early"||input.earlyStart!==true||input.startAck!==true)throw Error("Bitte bestätige die Buchungsbedingungen und den sofortigen Leistungsbeginn.");
   offer=OFFERS[booking.offer];
   snapshot=prepareLiveReceiptSnapshot(env,{name:booking.name,street:billing.street,postalCode:billing.postalCode,city:billing.city,country:billing.country,kind:"advance",service:offer.name,paymentMethod:"Stripe",paymentDate:berlinDay(new Date())});
  }catch{return json({error:"Bitte prüfe deine Angaben, Rechnungsanschrift (Deutschland) und Buchungsbestätigungen. Bei Fragen kontaktiere ReSoul."},400);}
@@ -30,7 +30,7 @@ export async function liveCheckout(req,env,h){
   const priceId=env[offer.price];if(!/^price_[A-Za-z0-9_]+$/.test(priceId||""))throw Error("Price missing");
   const price=await stripe(env,"prices/"+encodeURIComponent(priceId));
   if(price.id!==priceId||price.livemode!==true||price.active!==true||price.type!=="one_time"||price.currency!=="eur"||price.unit_amount!==offer.amount)throw Error("Price mismatch");
-  const consent={terms:serviceConsentText.terms,termsAcceptance:input.termsAcceptance,choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText.early,ack:serviceConsentText.ack};
+  const consent={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText.early,ack:serviceConsentText.ack};
   consent.contract=makeContractSnapshot(env,offer,id,consent,recordedAt);
   await ensureSchema(db);
   await db.batch([
@@ -39,12 +39,12 @@ export async function liveCheckout(req,env,h){
    db.prepare("INSERT INTO live_booking_contracts(booking_id,offer_name,amount_cents,price_id,consent_version,snapshot_json,receipt_json,recorded_at) VALUES(?,?,?,?,?,?,?,?)").bind(id,offer.name,offer.amount,priceId,serviceConsentVersion,JSON.stringify(consent),JSON.stringify(snapshot),recordedAt)
   ]);
   const session=await stripe(env,"checkout/sessions",{
-   mode:"payment","line_items[0][price]":priceId,"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
+   mode:"payment","locale":"de","custom_text[submit][message]":consent.stripeNotice,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
    success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
    expires_at:String(Math.floor(Date.now()/1000)+3600)
   });
   const url=new URL(session.url);
-  if(session.livemode!==true||!/^cs_live_[A-Za-z0-9_]+$/.test(session.id||"")||url.protocol!=="https:"||url.hostname!=="checkout.stripe.com")throw Error("Invalid checkout");
+  if(session.livemode!==true||!/^cs_live_[A-Za-z0-9_]+$/.test(session.id||"")||url.protocol!=="https:"||url.hostname!=="checkout.stripe.com"||session.custom_text?.submit?.message!==consent.stripeNotice)throw Error("Invalid checkout or missing terms notice");
   await db.prepare("UPDATE bookings SET stripe_session_id=? WHERE id=? AND status='pending'").bind(session.id,id).run();
   return json({url:session.url});
  }catch{return json({error:"Die Zahlung konnte nicht vorbereitet werden. Bitte versuche es später erneut."},503);}

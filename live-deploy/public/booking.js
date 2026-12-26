@@ -34,14 +34,14 @@
     legalVersion=d?.legalVersion;consentVersion=d?.consentVersion;
     if(d?.testMode===false&&d?.enabled!==true)document.querySelector("#readiness").textContent="Geschützte Vorschau – noch keine Buchung oder Zahlung möglich.";
     if(d?.billingAddressEnabled===true){document.querySelector("#legacy-name").hidden=true;document.querySelector("#name").disabled=true;for(const id of ["billing-names","billing-address"]){const f=document.querySelector("#"+id);f.hidden=false;f.disabled=false;}}
-    ready=d?.testMode===false&&d?.enabled===true&&legalVersion==="live-2027-01-01-v1"&&consentVersion==="service-start-2026-12-26-v6";
+    ready=d?.testMode===false&&d?.enabled===true&&legalVersion==="live-2027-01-01-v1"&&consentVersion==="service-start-2026-12-26-v7";
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
   }).catch(()=>update());
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(!ready||busy||!form.reportValidity())return;
     busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
-    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.termsAccepted=true;data.termsAcceptance="checkout-button";data.earlyStart=startNow.checked;data.startAck=startNow.checked;data.startChoice=startNow.checked?"early":"wait";delete data.startNow;data.consentVersion=consentVersion;data.legalVersion=legalVersion;
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.earlyStart=startNow.checked;data.startAck=startNow.checked;data.startChoice=startNow.checked?"early":"wait";delete data.startNow;data.consentVersion=consentVersion;data.legalVersion=legalVersion;
     try{
       const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
