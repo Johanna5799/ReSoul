@@ -291,6 +291,35 @@
       .rs-symbol-intro .lead {font-size:clamp(19px,5vw,23px);}
     }
 
+  
+    /* ReSoul: detail hero – the symbol is the visual focus, typography stays restrained. */
+    .hero.rs-symbol-hero .hero-inner {max-width:860px;}
+    .rs-symbol-intro {gap:clamp(22px,5vw,46px);margin-bottom:26px;}
+    .rs-symbol-intro .rs-orbit {width:clamp(185px,24vw,242px);flex:none;}
+    .rs-symbol-intro .rs-orbit::before {inset:0;background:radial-gradient(circle,rgba(232,180,83,.13),rgba(8,43,80,.11) 47%,transparent 72%);}
+    .rs-symbol-intro .rs-orbit-outer {position:absolute;inset:0;border:1px dotted rgba(231,188,109,.42);border-radius:50%;box-sizing:border-box;}
+    .rs-symbol-intro .rs-orbit-outer::before,.rs-symbol-intro .rs-orbit-outer::after {content:"";position:absolute;top:50%;width:4px;height:4px;background:#d9b879;box-shadow:0 0 5px rgba(240,206,130,.5);transform:translateY(-50%) rotate(45deg);}
+    .rs-symbol-intro .rs-orbit-outer::before {left:-2px;}
+    .rs-symbol-intro .rs-orbit-outer::after {right:-2px;}
+    .rs-symbol-intro .rs-orbit-ring {inset:5%;border-color:rgba(232,193,118,.72);box-shadow:0 0 14px rgba(217,168,78,.10),inset 0 0 14px rgba(217,168,78,.06);animation-duration:32s;}
+    .rs-symbol-intro .rs-orbit-ring::before {width:5px;height:5px;background:#fff0c8;box-shadow:0 0 9px 3px rgba(240,206,130,.65);}
+    .rs-symbol-intro .rs-orbit-ring::after {content:"";position:absolute;bottom:-2px;left:50%;width:3px;height:3px;border-radius:50%;background:#dfbd82;box-shadow:0 0 6px rgba(240,206,130,.5);}
+    .rs-symbol-intro .rs-orbit-track {inset:15% 2%;border-color:rgba(232,193,118,.43);animation-duration:43s;}
+    .rs-symbol-intro .rs-orbit-inner {inset:23%;border-color:rgba(232,193,118,.28);}
+    .rs-symbol-intro .rs-premium-mark {position:relative;display:block;width:52%;aspect-ratio:1;filter:drop-shadow(0 0 7px rgba(231,188,109,.35));animation:rsOrbitBreath 7s ease-in-out infinite;}
+    .rs-symbol-intro .rs-premium-mark svg {display:block;width:100%;height:100%;overflow:visible;}
+    .rs-symbol-intro .rs-orbit-depth .rs-premium-mark {animation:rsOrbitSpin 36s linear infinite;}
+    .rs-symbol-intro h1 {font-size:clamp(29px,4.2vw,42px);line-height:1.16;color:#e6cc98;margin-bottom:10px;}
+    .rs-symbol-intro .lead {font-size:clamp(18px,2.4vw,23px);line-height:1.43;color:#d9dce1!important;font-weight:400;}
+    .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.68;}
+    @media(max-width:650px) {
+      .rs-symbol-intro {gap:12px;margin-bottom:23px;}
+      .rs-symbol-intro .rs-orbit {width:clamp(165px,48vw,198px);}
+      .rs-symbol-intro h1 {font-size:clamp(26px,7vw,34px);margin-bottom:8px;}
+      .rs-symbol-intro .lead {font-size:clamp(17px,4.9vw,20px);}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-symbol-intro .rs-premium-mark {animation:none!important;}}
+
   </style>
 </head>
 <body>
@@ -304,7 +333,7 @@
     <header class="hero rs-symbol-hero">
       <div class="hero-inner">
         <div class="copy">
-          <div class="rs-symbol-intro"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span><div class="rs-intro-text"><h1>Essenz-Reading</h1><p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p></div></div>
+          <div class="rs-symbol-intro"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-mark-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-mark-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M50 6C52 35 65 48 94 50C65 52 52 65 50 94C48 65 35 52 6 50C35 48 48 35 50 6Z" fill="url(#rs-mark-fill)" fill-opacity=".12" stroke="url(#rs-mark-gold)" stroke-width="1.25"/><path d="M50 29L54 46L71 50L54 54L50 71L46 54L29 50L46 46Z" fill="url(#rs-mark-fill)" stroke="url(#rs-mark-gold)" stroke-width=".75"/><circle cx="50" cy="50" r="2.5" fill="#fff0ca"/></svg></span></span><div class="rs-intro-text"><h1>Essenz-Reading</h1><p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p></div></div>
           <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
           <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
           <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
