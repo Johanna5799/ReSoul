@@ -360,6 +360,27 @@
       .product-scope .booking-inline .panel .price {font-size:31px;}
     }
 
+  
+    /* Preisblock dichter anordnen; der FAQ-Bereich erhält einen klaren eigenen Abschnitt. */
+    .product-scope {padding-bottom:64px;}
+    .product-scope .booking-inline .panel {max-width:570px;padding:14px 14px 13px;}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(18px,2.4vw,23px);line-height:1.2;margin:0 0 5px;}
+    .product-scope .booking-inline .panel .rs-payment-line {display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0;}
+    .product-scope .booking-inline .panel .price {font-size:29px;line-height:1.12;margin:0;}
+    .product-scope .booking-inline .panel .rs-payment-line .caption {font-size:13px;line-height:1.3;margin:0;}
+    .product-scope .booking-inline .panel > .caption {font-size:13px;line-height:1.32;margin:3px 0;}
+    .product-scope .booking-inline .panel > .caption[style] {margin:0 0 8px!important;}
+    .product-scope .booking-inline .panel .included {margin:8px auto;padding:7px 0 0;gap:4px;font-size:15px;line-height:1.3;}
+    .product-scope .booking-inline .panel .included li {gap:7px;}
+    .product-scope .booking-inline .panel .button {min-height:44px;padding:8px 12px;font-size:14px;line-height:1.25;}
+    .product-scope .booking-inline .panel .signoff {font-size:14px;line-height:1.25;margin-top:6px;}
+    @media(max-width:650px) {
+      .product-scope {padding-bottom:58px;}
+      .product-scope .booking-inline .panel {padding:12px 12px 11px;}
+      .product-scope .booking-inline .panel h2 {font-size:18px;}
+      .product-scope .booking-inline .panel .price {font-size:28px;}
+    }
+
   </style>
 </head>
 <body>
@@ -417,8 +438,7 @@
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
           <div class="panel">
             <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
-            <p class="price">177 €</p>
-        <p class="caption">Einmalige Zahlung</p>
+            <div class="rs-payment-line"><p class="price">177 €</p><p class="caption">Einmalige Zahlung</p></div>
             <ul class="included">
               <li>Individuell erstelltes Essenz-Reading als PDF</li>
               <li>Bearbeitungszeit: 3–5 Tage ab Leistungsbeginn</li>
