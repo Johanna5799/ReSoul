@@ -63,8 +63,8 @@ async function stripe(env,path,params=null){
   if(!res.ok){const error=Error("Stripe request failed");error.stripeStatus=res.status;throw error;}
   return res.json();
 }
-const serviceConsentVersion="service-start-2026-12-26-v7";
-const serviceConsentText=Object.freeze({"terms":"Mit Abschluss deiner Zahlung akzeptierst du die AGB. Es gilt die Widerrufsbelehrung.","early":"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der Erstellung meiner individuellen Analyse beginnt.","wait":"Für eine abweichend vereinbarte Leistung ohne ausdrückliche Zustimmung beginnt die Bearbeitung erst nach Ablauf der Widerrufsfrist.","ack":"Mir ist bekannt, dass mein Widerrufsrecht bei vollständiger Erbringung der Dienstleistung erlischt."});
+const serviceConsentVersion="service-start-2026-12-26-v8";
+const serviceConsentText=Object.freeze({"terms":"Mit Abschluss deiner Zahlung akzeptierst du die AGB. Es gilt die Widerrufsbelehrung.","early":"Ich stimme dem sofortigen Leistungsbeginn zu.","wait":"Für eine abweichend vereinbarte Leistung ohne ausdrückliche Zustimmung beginnt die Bearbeitung erst nach Ablauf der Widerrufsfrist.","ack":"Mir ist bekannt, dass mein Widerrufsrecht bei vollständiger Leistungserbringung erlischt."});
 
 // The terms notice is shown at the binding payment action, not accepted in advance.
 function stripeTermsNotice(env){const origin=new URL(env.APP_ORIGIN).origin;return "Mit Abschluss deiner Zahlung akzeptierst du die [AGB]("+origin+"/agb.html). Es gilt die [Widerrufsbelehrung]("+origin+"/widerruf.html).";}
@@ -98,7 +98,7 @@ async function checkout(req,env){
     await env.BOOKINGS.prepare(consentSchema).run();
     const price=await stripe(env,"prices/"+encodeURIComponent(env[offer.price]));
     if((env.TEST_MODE==="true"&&price.livemode!==false)||price.unit_amount!==offer.amount||price.currency!=="eur"||price.type!=="one_time"||!price.active)return json({error:"Das Angebot ist momentan nicht verfügbar."},503);
-    const consentSnapshot={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText[input.startChoice],ack:input.startAck?serviceConsentText.ack:null};
+    const consentSnapshot={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:serviceConsentText[input.startChoice],ack:input.startAck?serviceConsentText.ack:null};
     const consentRecordedAt=new Date().toISOString();
     consentSnapshot.contract=makeContractSnapshot(env,offer,id,consentSnapshot,consentRecordedAt);
     await env.BOOKINGS.prepare("INSERT INTO bookings(id,offer,name,email,phone,birth_date,birth_time,birth_place,status,legal_version,early_start,created_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,datetime('now'))").bind(id,booking.offer,booking.name,booking.email,booking.phone,booking.birthDate,booking.birthTime,booking.birthPlace,env.LEGAL_VERSION,input.earlyStart===true?1:0).run();

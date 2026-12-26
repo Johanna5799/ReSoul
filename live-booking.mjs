@@ -30,7 +30,7 @@ export async function liveCheckout(req,env,h){
   const priceId=env[offer.price];if(!/^price_[A-Za-z0-9_]+$/.test(priceId||""))throw Error("Price missing");
   const price=await stripe(env,"prices/"+encodeURIComponent(priceId));
   if(price.id!==priceId||price.livemode!==true||price.active!==true||price.type!=="one_time"||price.currency!=="eur"||price.unit_amount!==offer.amount)throw Error("Price mismatch");
-  const consent={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText.early,ack:serviceConsentText.ack};
+  const consent={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:serviceConsentText.early,ack:serviceConsentText.ack};
   consent.contract=makeContractSnapshot(env,offer,id,consent,recordedAt);
   await ensureSchema(db);
   await db.batch([
