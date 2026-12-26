@@ -1,5 +1,6 @@
 import {makeLaunchPreview,issuerAddress,launchTaxNotice} from "./invoice-series.mjs";
 import {connect} from "cloudflare:sockets";
+import {liveCheckout,liveFulfill,liveBookingEnabled} from "./live-booking.mjs";
 import {makeTestMessage,sendTestMessage} from "./smtp.mjs";
 import {receiptsEnabled,makeTestReceipt,receiptPDF} from "./receipt.mjs";
 // ReSoul booking backend draft. Never place secrets or customer data in Git.
@@ -74,12 +75,13 @@ function makeContractSnapshot(env,offer,id,consent,recordedAt){
  const origin=new URL(env.APP_ORIGIN).origin;
  const legal=html=>html.replaceAll("ADDRESS_PLACEHOLDER",address.map(adminEsc).join(", ")).replaceAll('href="/','href="'+adminEsc(origin)+'/');
  const price=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(offer.amount/100);
- const legalHtml=`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>ReSoul – Vertragsunterlagen (TEST)</title><style>body{font:16px/1.6 Arial,sans-serif;color:#142332;max-width:760px;margin:32px auto;padding:0 20px}h1,h2{color:#142332}section{margin:24px 0}a{color:#235482}header{border-bottom:2px solid #d2b56e} @media print{body{margin:0}}</style></head><body><header><p>TEST – keine echte Buchung</p><h1>ReSoul – Vertragsunterlagen</h1></header><h2>Deine Buchung</h2><p>Leistung: ${adminEsc(offer.name)}<br>Gesamtpreis: ${adminEsc(price)}<br>Buchungsreferenz: ${adminEsc(id)}<br>Erfasst: ${adminEsc(recordedAt)}<br>Fassung: ${adminEsc(env.LEGAL_VERSION)} / ${adminEsc(serviceConsentVersion)}</p><h2>Deine Bestätigungen</h2>${[consent.terms,consent.choice,consent.ack].filter(Boolean).map(t=>"<p>"+adminEsc(t)+"</p>").join("")}<h1>Allgemeine Geschäftsbedingungen</h1>${legal(contractTermsHtml)}<h1>Widerrufsbelehrung</h1>${legal(contractWithdrawalHtml)}</body></html>`;
+ const legalHtml=`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>ReSoul – Vertragsunterlagen${env.TEST_MODE==='true'?' (TEST)':''}</title><style>body{font:16px/1.6 Arial,sans-serif;color:#142332;max-width:760px;margin:32px auto;padding:0 20px}h1,h2{color:#142332}section{margin:24px 0}a{color:#235482}header{border-bottom:2px solid #d2b56e} @media print{body{margin:0}}</style></head><body><header>${env.TEST_MODE==='true'?'<p>TEST – keine echte Buchung</p>':''}<h1>ReSoul – Vertragsunterlagen</h1></header><h2>Deine Buchung</h2><p>Leistung: ${adminEsc(offer.name)}<br>Gesamtpreis: ${adminEsc(price)}<br>Buchungsreferenz: ${adminEsc(id)}<br>Erfasst: ${adminEsc(recordedAt)}<br>Fassung: ${adminEsc(env.LEGAL_VERSION)} / ${adminEsc(serviceConsentVersion)}</p><h2>Deine Bestätigungen</h2>${[consent.terms,consent.choice,consent.ack].filter(Boolean).map(t=>"<p>"+adminEsc(t)+"</p>").join("")}<h1>Allgemeine Geschäftsbedingungen</h1>${legal(contractTermsHtml)}<h1>Widerrufsbelehrung</h1>${legal(contractWithdrawalHtml)}</body></html>`;
  return {product:offer.name,amountCents:offer.amount,legalHtml};
 }
 
 const consentSchema="CREATE TABLE IF NOT EXISTS test_booking_consents (booking_id TEXT PRIMARY KEY REFERENCES bookings(id), consent_version TEXT NOT NULL, terms_version TEXT NOT NULL, choice TEXT NOT NULL CHECK(choice IN ('early','wait')), acknowledged INTEGER NOT NULL CHECK(acknowledged IN (0,1)), snapshot_json TEXT NOT NULL, recorded_at TEXT NOT NULL)";
 async function checkout(req,env){
+  if(env.TEST_MODE==="false")return liveCheckout(req,env,{json,validate,validateBilling,OFFERS,stripe,isolatedLiveDB,serviceConsentVersion,serviceConsentText,makeContractSnapshot});
   if(!enabled(env))return json({error:"Die Online-Buchung wird für den Launch vorbereitet."},503);
   if(req.headers.get("Origin")!==env.APP_ORIGIN)return json({error:"Anfrage nicht erlaubt."},403);
   if(!req.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Ungültige Anfrage."},415);
@@ -120,7 +122,7 @@ async function checkout(req,env){
   }
 }
 async function confirmation(req,env){
- if(env.TEST_MODE!=="true")return json({status:"unavailable"},503);
+ if(env.TEST_MODE!=="true"&&!(env.TEST_MODE==="false"&&await isolatedLiveDB(env)))return json({status:"unavailable"},503);
  if(!env.BOOKINGS)return json({status:"unavailable"},503);
  if(req.headers.get("Origin")!==env.APP_ORIGIN||!req.headers.get("Content-Type")?.startsWith("application/json"))return json({status:"unavailable"},403);
  let data;try{const raw=await req.text();if(raw.length>1000)return json({status:"unavailable"},400);data=JSON.parse(raw);}catch{return json({status:"unavailable"},400);}
@@ -164,7 +166,7 @@ async function deliverTestReceipt(env,number,manual=false){
 const liveWebhookEventTypes=new Set(["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","checkout.session.expired"]);
 const liveWebhookSecretOK=env=>/^whsec_[A-Za-z0-9_]+$/.test(String(env.STRIPE_WEBHOOK_SECRET||"").trim());
 const liveWebhookStatusSchema="CREATE TABLE IF NOT EXISTS live_webhook_verification (id INTEGER PRIMARY KEY CHECK(id=1), secret_hash TEXT NOT NULL, verified_at TEXT NOT NULL, event_type TEXT NOT NULL)";
-async function liveWebhookPreparation(req,env){
+async function liveWebhookPreparation(req,env,ctx){
  if(!liveWebhookSecretOK(env)||!await isolatedLiveDB(env))return json({error:"Live webhook not configured"},503);
  const header=req.headers.get("Stripe-Signature");
  if(!header||header.length>4096)return json({error:"Invalid signature"},400);
@@ -189,7 +191,7 @@ async function liveWebhookPreparation(req,env){
  }catch{return json({error:"Verification temporarily unavailable"},503);}
  // Do not acknowledge ReSoul checkout events as processed while production fulfillment is disabled.
  // Other Stripe account activity is intentionally ignored; no event payload/customer data is stored.
- if(session.metadata?.resoul_booking_id)return json({error:"Live booking fulfillment not enabled"},503);
+ if(session.metadata?.resoul_booking_id)return liveFulfill(env,evt,ctx,{json,stripe,connect,isolatedLiveDB});
  return json({received:true,verified:true,preparation:true});
 }
 async function liveWebhookVerification(env,names){
@@ -200,7 +202,7 @@ async function liveWebhookVerification(env,names){
 
 async function webhook(req,env,ctx){
  // This draft must never process live events until production bookkeeping and receipts exist.
- if(env.TEST_MODE!=="true")return await liveWebhookPreparation(req,env);
+ if(env.TEST_MODE!=="true")return await liveWebhookPreparation(req,env,ctx);
  if(!env.STRIPE_WEBHOOK_SECRET||!env.BOOKINGS)return json({error:"Webhook unavailable"},503);
  const raw=await req.text();if(raw.length>1000000||!await signatureOK(raw,req.headers.get("Stripe-Signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid signature"},400);
  let evt;try{evt=JSON.parse(raw);}catch{return json({error:"Invalid payload"},400);}
@@ -1013,11 +1015,13 @@ async function liveAdminRoute(req,env,url){
  }
  if(path==="/verwaltung/belege"&&req.method==="GET"){
   const raw=url.searchParams.get("vor"),cursor=raw&&/^\d{1,15}$/.test(raw)?Number(raw):Number.MAX_SAFE_INTEGER;
-  const rows=(await db.prepare("SELECT number,source,amount_cents,issued_at,snapshot_json FROM live_documents WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all()).results||[];
+  const hasMail=!!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='live_document_mail'").first();
+  const rows=(await db.prepare(hasMail?"SELECT d.number,d.source,d.amount_cents,d.issued_at,d.snapshot_json,m.state AS mail_state FROM live_documents d LEFT JOIN live_document_mail m ON m.number=d.number WHERE d.number<? ORDER BY d.number DESC LIMIT 101":"SELECT number,source,amount_cents,issued_at,snapshot_json FROM live_documents WHERE number<? ORDER BY number DESC LIMIT 101").bind(cursor).all()).results||[];
   const shown=rows.slice(0,100);
   const html=shown.map(r=>{let snapshot;try{snapshot=JSON.parse(r.snapshot_json)}catch{snapshot={}}
    const title=r.source==="correction"?"Korrekturbeleg":"Zahlungsbeleg";
-   return '<div class="order"><strong>'+title+' '+r.number+'</strong><p>'+adminEsc(snapshot.customer?.name||"")+' · '+adminEsc(snapshot.service||"")+'</p><p class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(financeEuro(r.amount_cents))+'</p><a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></div>';
+   const mailStatus=r.source==='website'?'<p class="label">E-Mail: '+adminEsc(({sent:'Versendet',sending:'Versandstatus prüfen',failed:'Fehlgeschlagen – bitte prüfen',unknown:'Versand unklar – bitte prüfen'})[r.mail_state]||'Noch nicht versendet')+'</p>':'';
+   return '<div class="order"><strong>'+title+' '+r.number+'</strong><p>'+adminEsc(snapshot.customer?.name||"")+' · '+adminEsc(snapshot.service||"")+'</p><p class="label">'+adminEsc(adminDisplayDate(r.issued_at))+' · '+adminEsc(financeEuro(r.amount_cents))+'</p>'+mailStatus+'<a style="color:#edcc86" href="/verwaltung/belege/'+r.number+'.pdf">PDF herunterladen</a></div>';
   }).join("");
   return adminResponse(adminLayout("Belegarchiv",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Belegarchiv</h1>'+(html||'<p class="muted">Noch keine echten Belege vorhanden.</p>')+(rows.length>100?'<p><a style="color:#edcc86" href="/verwaltung/belege?vor='+shown.at(-1).number+'">Ältere Belege</a></p>':"")));
  }
@@ -1192,7 +1196,7 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE==="true"&&["/widerruf","/widerruf.html"].includes(url.pathname)&&["GET","HEAD"].includes(req.method))return withdrawalNotice(env,req.method==="HEAD");
  if(env.TEST_MODE==="true"&&url.pathname==="/vertrag-widerrufen"){if(["GET","HEAD"].includes(req.method))return withdrawalForm("",200,req.method==="HEAD");if(req.method==="POST")return withdrawalSubmit(req,env,url);}
  if(url.pathname==="/verwaltung"||url.pathname.startsWith("/verwaltung/"))return adminRoute(req,env,url);
- if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env),...(env.TEST_MODE==="true"?{legalVersion:env.LEGAL_VERSION||null,consentVersion:serviceConsentVersion}:{})});
+ if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env)||(liveBookingEnabled(env)&&await isolatedLiveDB(env)),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env)||env.TEST_MODE==="false",...(["true","false"].includes(env.TEST_MODE)?{legalVersion:env.LEGAL_VERSION||null,consentVersion:serviceConsentVersion}:{})});
  if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env,ctx);
