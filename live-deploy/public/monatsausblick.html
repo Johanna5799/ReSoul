@@ -228,6 +228,26 @@
       #faq .faq-answer {padding-right:7px;}
     }
 
+  
+    /* Beibehaltung der vorhandenen Gestaltung: kompaktere, längliche Angebotsboxen. */
+    .product-scope .inner {max-width:780px;}
+    .product-scope .benefit-disclosure,.product-scope .scope-disclosure {width:100%;margin-bottom:10px;}
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:clamp(17px,2.2vw,21px);line-height:1.35;gap:10px;padding:12px 15px;min-height:44px;box-sizing:border-box;}
+    .product-scope .benefit-disclosure summary::after,.product-scope .scope-disclosure summary::after {width:9px;height:9px;margin-right:4px;}
+    .product-scope .booking-inline .panel {padding:clamp(20px,4vw,27px);}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(21px,3vw,27px);line-height:1.25;margin:0 0 7px;}
+    .product-scope .booking-inline .panel .price {font-size:37px;line-height:1.18;}
+    .product-scope .booking-inline .panel .included {margin:12px auto;padding:10px 0 0;gap:6px;line-height:1.45;font-size:16px;}
+    .product-scope .booking-inline .panel .included li {gap:9px;}
+    .product-scope .booking-inline .panel .signoff {font-size:16px;margin-top:9px;}
+    @media(max-width:650px) {
+      .product-scope {padding-left:4%;padding-right:4%;}
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:17px;padding:11px 12px;}
+      .product-scope .booking-inline .panel {padding:18px 15px;}
+      .product-scope .booking-inline .panel h2 {font-size:21px;}
+      .product-scope .booking-inline .panel .price {font-size:35px;}
+    }
+
   </style>
 </head>
 <body>
