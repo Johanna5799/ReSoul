@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ReSoul | Astrologische Readings &amp; Bewusstseinsarbeit</title>
-  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde Vier Wochen · Orientierung. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
+  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde persönliche Orientierung. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
 
   <style>
     :root {
@@ -1104,8 +1104,8 @@
         <h3>Monatsausblick</h3>
         <p class="offer-tagline">Die Energien, die dich begleiten, und die Möglichkeiten, die sich dir eröffnen.</p>
         <ul class="offer-detail offer-inclusions">
-          <li>Individueller Monatsausblick als PDF</li>
-          <li>Vier Wochen Orientierung</li>
+          <li>Individueller Monatsausblick als PDF</li><li id="monthly-offer-label" hidden></li>
+          <li>Orientierung für einen Kalendermonat</li>
         </ul>
         <div class="offer-bottom">
           <span class="offer-price">55 €</span>
@@ -1411,6 +1411,7 @@
       update();
     })();
   </script>
+<script>fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{const el=document.getElementById("monthly-offer-label");if(d?.monthlyPeriod?.label&&el){el.textContent="Buchbar für "+d.monthlyPeriod.label;el.hidden=false;}}).catch(()=>{});</script>
 </body>
 </html>
 

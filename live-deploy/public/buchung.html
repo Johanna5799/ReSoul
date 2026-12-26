@@ -9,6 +9,7 @@
 <h1 id="heading">Deine persönliche Reise</h1><p class="lead">Ein Schritt näher zu dir selbst.</p>
 <div class="offer"><span id="offer-name"></span><b id="offer-price"></b></div>
 <form id="booking" method="post" action="/api/checkout" autocomplete="on">
+<div id="reading-month-box" hidden><label for="reading-month-value">Dein Monatsausblick gilt für</label><div class="offer" style="border:1px solid #d9a84e55;margin-bottom:24px"><strong id="reading-month-value" aria-live="polite">Monat wird geladen …</strong><span style="font-size:12px;color:var(--muted)">Fixiert</span></div></div>
 <h2>Deine Kontaktdaten</h2>
 <div id="legacy-name"><label for="name">Vor- und Nachname *</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
 <fieldset id="billing-names" hidden disabled><div class="split"><div><label for="firstName">Vorname *</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="60" required></div><div><label for="lastName">Nachname *</label><input id="lastName" name="lastName" autocomplete="family-name" maxlength="60" required></div></div></fieldset>

@@ -16,7 +16,7 @@
     "LIVE_MAIL_ENABLED": "false",
     "LIVE_WITHDRAWAL_ENABLED": "false",
     "APP_ORIGIN": "https://re-soul.de",
-    "LEGAL_VERSION": "live-2027-01-01-v1",
+    "LEGAL_VERSION": "live-2027-01-01-v2",
     "LIVE_RECEIPTS_ENABLED": "false",
     "LIVE_LEDGER_ENABLED": "false",
     "KLEINUNTERNEHMER_19": "true"

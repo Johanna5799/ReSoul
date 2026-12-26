@@ -2,10 +2,11 @@
 import {issueLiveDocument} from "./live-document-series.mjs";
 import {prepareLiveReceiptSnapshot,renderLiveReceipt} from "./live-receipt.mjs";
 import {makeLiveMessage,sendLiveMessage,validMailAddress} from "./smtp.mjs";
+import {monthlyPeriod} from "./monthly-period.mjs";
 const berlinDay=v=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v));
 const liveKey=env=>/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(env.STRIPE_SECRET_KEY||"");
 const fulfillmentEnabled=env=>env.TEST_MODE==="false"&&env.LIVE_FULFILLMENT_ENABLED==="true"&&env.LIVE_RECEIPTS_ENABLED==="true"&&liveKey(env);
-export const liveBookingEnabled=env=>fulfillmentEnabled(env)&&env.BOOKING_ENABLED==="true"&&env.LIVE_SITE_ENABLED==="true"&&env.LIVE_WITHDRAWAL_ENABLED==="true"&&env.LIVE_MAIL_ENABLED==="true"&&!!env.WEBDE_APP_PASSWORD&&/^whsec_[A-Za-z0-9_]+$/.test(env.STRIPE_WEBHOOK_SECRET||"")&&env.APP_ORIGIN==="https://re-soul.de"&&env.LEGAL_VERSION==="live-2027-01-01-v1";
+export const liveBookingEnabled=env=>fulfillmentEnabled(env)&&env.BOOKING_ENABLED==="true"&&env.LIVE_SITE_ENABLED==="true"&&env.LIVE_WITHDRAWAL_ENABLED==="true"&&env.LIVE_MAIL_ENABLED==="true"&&!!env.WEBDE_APP_PASSWORD&&/^whsec_[A-Za-z0-9_]+$/.test(env.STRIPE_WEBHOOK_SECRET||"")&&env.APP_ORIGIN==="https://re-soul.de"&&env.LEGAL_VERSION==="live-2027-01-01-v2";
 async function ensureSchema(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS live_booking_contracts(booking_id TEXT PRIMARY KEY REFERENCES bookings(id),offer_name TEXT NOT NULL,amount_cents INTEGER NOT NULL,price_id TEXT NOT NULL,consent_version TEXT NOT NULL,snapshot_json TEXT NOT NULL,receipt_json TEXT NOT NULL,recorded_at TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS live_document_mail(number INTEGER PRIMARY KEY REFERENCES live_documents(number),state TEXT NOT NULL CHECK(state IN ('sending','sent','failed','unknown')),updated_at TEXT NOT NULL)").run();
@@ -23,6 +24,11 @@ export async function liveCheckout(req,env,h){
   if(!validMailAddress(booking.email))throw Error("Bitte prüfe deine E-Mail-Adresse.");
   if(input.legalVersion!==env.LEGAL_VERSION||input.consentVersion!==serviceConsentVersion||input.startChoice!=="early"||input.earlyStart!==true||input.startAck!==true)throw Error("Bitte bestätige die Buchungsbedingungen und den sofortigen Leistungsbeginn.");
   offer=OFFERS[booking.offer];
+  if(booking.offer==="monatsausblick"){
+   const period=monthlyPeriod();
+   if(input.readingMonth!==period.key)return json({error:"Der buchbare Monat hat sich geändert. Bitte lade die Seite neu und prüfe den Monat vor der Zahlung."},409);
+   offer={...offer,name:"Monatsausblick – "+period.label,period:period.key,periodLabel:period.label};
+  }
   snapshot=prepareLiveReceiptSnapshot(env,{name:booking.name,street:billing.street,postalCode:billing.postalCode,city:billing.city,country:billing.country,kind:"advance",service:offer.name,paymentMethod:"Stripe",paymentDate:berlinDay(new Date())});
  }catch{return json({error:"Bitte prüfe deine Angaben, Rechnungsanschrift (Deutschland) und Buchungsbestätigungen. Bei Fragen kontaktiere ReSoul."},400);}
  const db=env.BOOKINGS,id=crypto.randomUUID(),recordedAt=new Date().toISOString();
@@ -30,7 +36,7 @@ export async function liveCheckout(req,env,h){
   const priceId=env[offer.price];if(!/^price_[A-Za-z0-9_]+$/.test(priceId||""))throw Error("Price missing");
   const price=await stripe(env,"prices/"+encodeURIComponent(priceId));
   if(price.id!==priceId||price.livemode!==true||price.active!==true||price.type!=="one_time"||price.currency!=="eur"||price.unit_amount!==offer.amount)throw Error("Price mismatch");
-  const consent={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env),choice:serviceConsentText.early,ack:serviceConsentText.ack};
+  const consent={terms:serviceConsentText.terms,termsAcceptance:"stripe-payment-button",stripeNotice:stripeTermsNotice(env)+(offer.periodLabel?" Dein Monatsausblick gilt für "+offer.periodLabel+".":""),choice:serviceConsentText.early,ack:serviceConsentText.ack};
   consent.contract=makeContractSnapshot(env,offer,id,consent,recordedAt);
   await ensureSchema(db);
   await db.batch([
@@ -39,7 +45,7 @@ export async function liveCheckout(req,env,h){
    db.prepare("INSERT INTO live_booking_contracts(booking_id,offer_name,amount_cents,price_id,consent_version,snapshot_json,receipt_json,recorded_at) VALUES(?,?,?,?,?,?,?,?)").bind(id,offer.name,offer.amount,priceId,serviceConsentVersion,JSON.stringify(consent),JSON.stringify(snapshot),recordedAt)
   ]);
   const session=await stripe(env,"checkout/sessions",{
-   mode:"payment","locale":"de","custom_text[submit][message]":consent.stripeNotice,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,
+   mode:"payment","locale":"de","custom_text[submit][message]":consent.stripeNotice,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",customer_email:booking.email,client_reference_id:id,"metadata[resoul_booking_id]":id,...(offer.period?{"metadata[reading_month]":offer.period}:{}),
    success_url:env.APP_ORIGIN+"/buchungsbestaetigung.html?session_id={CHECKOUT_SESSION_ID}",cancel_url:env.APP_ORIGIN+"/buchung.html?angebot="+encodeURIComponent(booking.offer),
    expires_at:String(Math.floor(Date.now()/1000)+3600)
   });
