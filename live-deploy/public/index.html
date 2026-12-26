@@ -1093,18 +1093,20 @@
     .rs-celestial-orbit .rs-celestial-runner {transform-box:view-box;transform-origin:768px 425px;animation:rsOrbitSpin 42s linear infinite;}
     .rs-celestial-orbit .rs-celestial-trail {fill:none;stroke:#e9bd73;stroke-width:1.75;stroke-linecap:round;opacity:.72;}
     .rs-celestial-orbit .rs-celestial-head {fill:#fff0c8;filter:drop-shadow(0 0 4px #f4cd85) drop-shadow(0 0 9px #edba58);}
-    /* Kleine Vorschau im Angebotskasten; große Symbolik auf der Buchungsseite. */
-    .offer-card .rs-price-pair {display:flex;align-items:center;gap:10px;flex:none;}
-    .offer-card .rs-price-pair .rs-orbit {width:clamp(53px,6.7vw,65px);}
-    .offer-card .rs-price-pair .rs-orbit-mark {font-size:32px;}
-    .offer-card .rs-price-pair .rs-orbit-moon .rs-orbit-mark {font-size:36px;}
-    .offer-card .rs-price-pair .offer-price {white-space:nowrap;}
-    .offer-card .offer-bottom {flex-wrap:wrap;}
-    @media(max-width:650px) {
-      .offer-card .rs-price-pair {gap:7px;}
-      .offer-card .rs-price-pair .rs-orbit {width:52px;}
-    }
     @media(prefers-reduced-motion:reduce) {.rs-celestial-orbit .rs-celestial-runner {animation:none!important;}}
+
+  
+    /* Die Sternschnuppe läuft ausschließlich über die obere Himmelshalbkugel. */
+    .rs-celestial-orbit .rs-celestial-runner {animation:rsCelestialHalf 21s linear infinite;transform:rotate(-90deg);}
+    @keyframes rsCelestialHalf {
+      0% {transform:rotate(-180deg);opacity:0;}
+      10% {opacity:1;}
+      85% {opacity:1;}
+      100% {transform:rotate(0deg);opacity:0;}
+    }
+    /* Auch der kleinere Logo-Orbit bleibt oberhalb der ReSoul-Wortmarke. */
+    .hero-minimal .rs-orbit-logo {width:78%;top:1.5%;}
+    @media(prefers-reduced-motion:reduce) {.rs-celestial-orbit .rs-celestial-runner {animation:none!important;opacity:.85;}}
 
   </style>
 </head>
@@ -1146,7 +1148,7 @@
   <header class="hero hero-minimal">
     <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
-    <svg class="rs-celestial-orbit" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><g class="rs-celestial-runner"><path class="rs-celestial-trail" d="M1115 270 A380 380 0 0 1 1148 425"/><circle class="rs-celestial-head" cx="1148" cy="425" r="4.3"/><circle cx="1148" cy="425" r="1.75" fill="#fffdf3"/></g></svg>
+    <svg class="rs-celestial-orbit" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="resoul-orbit-upper"><rect x="0" y="0" width="1536" height="425"/></clipPath></defs><g clip-path="url(#resoul-orbit-upper)"><g class="rs-celestial-runner"><path class="rs-celestial-trail" d="M1115 270 A380 380 0 0 1 1148 425"/><circle class="rs-celestial-head" cx="1148" cy="425" r="4.3"/><circle cx="1148" cy="425" r="1.75" fill="#fffdf3"/></g></g></svg>
     <div class="hero-intro">
       <div class="logo-wrap">
         <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
@@ -1178,7 +1180,7 @@
           <li>Orientierung für einen Kalendermonat</li>
         </ul>
         <div class="offer-bottom">
-          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span><span class="offer-price">55 €</span></span>
+          <span class="offer-price">55 €</span>
           <a href="monatsausblick.html" class="button" aria-label="Mehr über den Monatsausblick erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1195,7 +1197,7 @@
           <li>30 Min. persönliches 1:1</li>
         </ul>
         <div class="offer-bottom">
-          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span><span class="offer-price">177 €</span></span>
+          <span class="offer-price">177 €</span>
           <a href="essenz-reading.html" class="button" aria-label="Mehr über das Essenz-Reading erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1212,7 +1214,7 @@
           <li>30 Min. persönliches 1:1</li>
         </ul>
         <div class="offer-bottom">
-          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><span class="offer-price">204 €</span></span>
+          <span class="offer-price">204 €</span>
           <a href="vertiefungsreading.html" class="button" aria-label="Mehr über das Vertiefungsreading erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1229,7 +1231,7 @@
           <li>Individuelle Begleitung</li>
         </ul>
         <div class="offer-bottom">
-          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><span class="offer-price">188 €</span></span>
+          <span class="offer-price">188 €</span>
           <a href="session.html" class="button" aria-label="Mehr über die 1:1-Session erfahren">Mehr erfahren</a>
         </div>
         </div>

@@ -156,19 +156,30 @@
     @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
 
   
-    /* Symbol als sichtbarer Teil des Preisbereichs, ohne zusätzliche Bildsektion. */
-    .rs-price-display {display:flex;align-items:center;justify-content:center;gap:clamp(17px,4vw,36px);margin:14px auto 8px;max-width:100%;}
-    .rs-price-display .rs-orbit {width:clamp(88px,18vw,112px);flex:none;}
-    .rs-price-display .rs-orbit-mark {font-size:clamp(46px,8vw,60px);}
-    .rs-price-display .rs-orbit-moon .rs-orbit-mark {font-size:clamp(51px,9vw,66px);}
-    .rs-price-display .rs-price-info {min-width:0;text-align:center;}
-    .rs-price-display .price {white-space:nowrap;margin:0;}
-    .rs-price-display .caption {margin:3px 0 0;}
-    .rs-price-display .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 9px 2px rgba(240,206,130,.7);}
-    @media(max-width:360px) {
-      .rs-price-display {gap:12px;}
-      .rs-price-display .rs-orbit {width:82px;}
-      .rs-price-display .price {font-size:36px;}
+  
+    /* Ruhiger Einstieg: hochwertige Symbolik statt des großen Titelbilds. */
+    .hero.rs-symbol-hero {background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.72),transparent 65%),var(--night);}
+    .hero.rs-symbol-hero .hero-inner {display:block;max-width:820px;padding:42px 7% 45px;margin:auto;}
+    .hero.rs-symbol-hero .copy {max-width:none;min-width:0;}
+    .rs-symbol-intro {display:flex;align-items:center;gap:clamp(20px,4vw,36px);margin:0 0 25px;}
+    .rs-symbol-intro .rs-orbit {width:clamp(142px,18vw,190px);margin:0;flex:none;}
+    .rs-symbol-intro .rs-orbit-mark {font-size:clamp(64px,9vw,88px);}
+    .rs-symbol-intro .rs-orbit-moon .rs-orbit-mark {font-size:clamp(76px,10vw,100px);}
+    .rs-symbol-intro .rs-orbit-ring {border-color:rgba(217,168,78,.65);}
+    .rs-symbol-intro .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 10px 2px rgba(240,206,130,.75);}
+    .rs-symbol-intro .rs-orbit-inner {border-color:rgba(217,168,78,.34);}
+    .rs-symbol-intro .rs-orbit::before {content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(217,168,78,.08),transparent 70%);pointer-events:none;}
+    .rs-symbol-intro .rs-intro-text {min-width:0;flex:1;}
+    .rs-symbol-intro h1 {font-size:clamp(34px,5vw,52px);line-height:1.12;margin:0 0 12px;hyphens:auto;overflow-wrap:anywhere;}
+    .rs-symbol-intro .lead {margin:0;font-size:clamp(20px,3vw,27px);line-height:1.38;}
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding:24px 7% 34px;}
+      .rs-symbol-intro {flex-direction:column;align-items:center;text-align:center;gap:12px;margin-bottom:22px;}
+      .rs-symbol-intro .rs-orbit {width:clamp(112px,34vw,145px);}
+      .rs-symbol-intro .rs-orbit-mark {font-size:clamp(52px,15vw,66px);}
+      .rs-symbol-intro .rs-orbit-moon .rs-orbit-mark {font-size:clamp(61px,17vw,77px);}
+      .rs-symbol-intro h1 {font-size:clamp(30px,8vw,39px);margin-bottom:10px;}
+      .rs-symbol-intro .lead {font-size:clamp(19px,5vw,23px);}
     }
 
   </style>
@@ -181,12 +192,10 @@
     </div>
   </nav>
   <main>
-    <header class="hero">
+    <header class="hero rs-symbol-hero">
       <div class="hero-inner">
-        <img class="visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" decoding="async">
         <div class="copy">
-          <h1>Vertiefungsreading</h1>
-          <p class="lead" style="color:var(--cream)">Die verborgene Struktur deiner Seele.</p>
+          <div class="rs-symbol-intro"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><div class="rs-intro-text"><h1>Vertiefungsreading</h1><p class="lead" style="color:var(--cream)">Die verborgene Struktur deiner Seele.</p></div></div>
           <p>Hinter deinem bewussten Erleben liegt eine tiefere Entwicklungsebene deiner Seele, auf der Erfahrungen, karmische Prägungen und verborgene Kräfte ineinandergreifen.</p>
           <p>Vielleicht hast du schon immer gespürt, dass in dir Kräfte wirken, die du nicht vollständig erklären kannst. Eine besondere Wahrnehmung, eine unerklärliche Vertrautheit oder eine innere Sehnsucht, deren Ursprung du nicht kennst.</p>
           <p>Wie würde es sich anfühlen, auch diese Seiten an dir zu verstehen?</p>
@@ -227,7 +236,8 @@
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Deine Begegnung mit der Tiefe deiner Seele</h2>
-        <div class="rs-price-display"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><div class="rs-price-info"><p class="price">204 €</p><p class="caption">Einmalige Zahlung</p></div></div>
+        <p class="price">204 €</p>
+        <p class="caption">Einmalige Zahlung</p>
         <ul class="included">
           <li>Individuell erstellte Tiefenanalyse als PDF</li>
           <li>Bearbeitungszeit: 3–5 Tage ab Leistungsbeginn</li>
