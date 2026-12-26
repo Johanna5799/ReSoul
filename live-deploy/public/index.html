@@ -1087,6 +1087,25 @@
       .offer-card .rs-orbit {width:39px;}
     }
 
+  
+    /* Bewegtes Sternenlicht entlang der großen, bereits vorhandenen Hintergrundbahn. */
+    .hero-minimal .rs-celestial-orbit {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden;}
+    .rs-celestial-orbit .rs-celestial-runner {transform-box:view-box;transform-origin:768px 425px;animation:rsOrbitSpin 42s linear infinite;}
+    .rs-celestial-orbit .rs-celestial-trail {fill:none;stroke:#e9bd73;stroke-width:1.75;stroke-linecap:round;opacity:.72;}
+    .rs-celestial-orbit .rs-celestial-head {fill:#fff0c8;filter:drop-shadow(0 0 4px #f4cd85) drop-shadow(0 0 9px #edba58);}
+    /* Kleine Vorschau im Angebotskasten; große Symbolik auf der Buchungsseite. */
+    .offer-card .rs-price-pair {display:flex;align-items:center;gap:10px;flex:none;}
+    .offer-card .rs-price-pair .rs-orbit {width:clamp(53px,6.7vw,65px);}
+    .offer-card .rs-price-pair .rs-orbit-mark {font-size:32px;}
+    .offer-card .rs-price-pair .rs-orbit-moon .rs-orbit-mark {font-size:36px;}
+    .offer-card .rs-price-pair .offer-price {white-space:nowrap;}
+    .offer-card .offer-bottom {flex-wrap:wrap;}
+    @media(max-width:650px) {
+      .offer-card .rs-price-pair {gap:7px;}
+      .offer-card .rs-price-pair .rs-orbit {width:52px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-celestial-orbit .rs-celestial-runner {animation:none!important;}}
+
   </style>
 </head>
 
@@ -1127,6 +1146,7 @@
   <header class="hero hero-minimal">
     <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
+    <svg class="rs-celestial-orbit" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><g class="rs-celestial-runner"><path class="rs-celestial-trail" d="M1115 270 A380 380 0 0 1 1148 425"/><circle class="rs-celestial-head" cx="1148" cy="425" r="4.3"/><circle cx="1148" cy="425" r="1.75" fill="#fffdf3"/></g></svg>
     <div class="hero-intro">
       <div class="logo-wrap">
         <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
@@ -1151,14 +1171,14 @@
         <div class="offer-art"><img class="offer-visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Orientierung · Klarheit · Entwicklung</div>
-        <div class="rs-orbit-heading"><h3>Monatsausblick</h3><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span></div>
+        <h3>Monatsausblick</h3>
         <p class="offer-tagline">Die Energien, die dich begleiten, und die Möglichkeiten, die sich dir eröffnen.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Individueller Monatsausblick als PDF</li><li id="monthly-offer-label" hidden></li>
           <li>Orientierung für einen Kalendermonat</li>
         </ul>
         <div class="offer-bottom">
-          <span class="offer-price">55 €</span>
+          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span><span class="offer-price">55 €</span></span>
           <a href="monatsausblick.html" class="button" aria-label="Mehr über den Monatsausblick erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1168,14 +1188,14 @@
         <div class="offer-art"><img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Dein innerer Kern · Selbsterkenntnis · Verkörperung</div>
-        <div class="rs-orbit-heading"><h3>Essenz-Reading</h3><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span></div>
+        <h3>Essenz-Reading</h3>
         <p class="offer-tagline">Dein innerer Kern, deine einzigartige Energie und dein individuelles Potenzial.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Individuelles Reading als PDF</li>
           <li>30 Min. persönliches 1:1</li>
         </ul>
         <div class="offer-bottom">
-          <span class="offer-price">177 €</span>
+          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span><span class="offer-price">177 €</span></span>
           <a href="essenz-reading.html" class="button" aria-label="Mehr über das Essenz-Reading erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1185,14 +1205,14 @@
         <div class="offer-art"><img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
-        <div class="rs-orbit-heading"><h3>Vertiefungsreading</h3><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span></div>
+        <h3>Vertiefungsreading</h3>
         <p class="offer-tagline">Die verborgene Struktur deiner Seele und deine tieferliegenden Kräfte.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Weiterführende Tiefenanalyse als PDF</li>
           <li>30 Min. persönliches 1:1</li>
         </ul>
         <div class="offer-bottom">
-          <span class="offer-price">204 €</span>
+          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><span class="offer-price">204 €</span></span>
           <a href="vertiefungsreading.html" class="button" aria-label="Mehr über das Vertiefungsreading erfahren">Mehr erfahren</a>
         </div>
         </div>
@@ -1202,14 +1222,14 @@
         <div class="offer-art"><img class="offer-visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Bewusstsein · Verbindung · Transformation</div>
-        <div class="rs-orbit-heading"><h3>1:1-Session</h3><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span></div>
+        <h3>1:1-Session</h3>
         <p class="offer-tagline">Eine Begegnung auf Augenhöhe. Ein Raum für tiefgreifende Veränderung.</p>
         <ul class="offer-detail offer-inclusions">
           <li>60 Min. persönlicher 1:1-Austausch</li>
           <li>Individuelle Begleitung</li>
         </ul>
         <div class="offer-bottom">
-          <span class="offer-price">188 €</span>
+          <span class="rs-price-pair"><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span><span class="offer-price">188 €</span></span>
           <a href="session.html" class="button" aria-label="Mehr über die 1:1-Session erfahren">Mehr erfahren</a>
         </div>
         </div>

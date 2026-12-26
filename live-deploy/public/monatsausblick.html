@@ -155,6 +155,22 @@
     }
     @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
 
+  
+    /* Symbol als sichtbarer Teil des Preisbereichs, ohne zusätzliche Bildsektion. */
+    .rs-price-display {display:flex;align-items:center;justify-content:center;gap:clamp(17px,4vw,36px);margin:14px auto 8px;max-width:100%;}
+    .rs-price-display .rs-orbit {width:clamp(88px,18vw,112px);flex:none;}
+    .rs-price-display .rs-orbit-mark {font-size:clamp(46px,8vw,60px);}
+    .rs-price-display .rs-orbit-moon .rs-orbit-mark {font-size:clamp(51px,9vw,66px);}
+    .rs-price-display .rs-price-info {min-width:0;text-align:center;}
+    .rs-price-display .price {white-space:nowrap;margin:0;}
+    .rs-price-display .caption {margin:3px 0 0;}
+    .rs-price-display .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 9px 2px rgba(240,206,130,.7);}
+    @media(max-width:360px) {
+      .rs-price-display {gap:12px;}
+      .rs-price-display .rs-orbit {width:82px;}
+      .rs-price-display .price {font-size:36px;}
+    }
+
   </style>
 </head>
 <body>
@@ -169,7 +185,7 @@
       <div class="hero-inner">
         <img class="visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" decoding="async">
         <div class="copy">
-          <div class="rs-orbit-heading"><h1>Monatsausblick</h1><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span></div>
+          <h1>Monatsausblick</h1>
           <p class="lead" style="color:var(--cream)">Begegne den kommenden Wochen mit Klarheit und Vertrauen.</p>
           <p>Es gibt Zeiten, in denen wir spüren, dass sich etwas in unserem Leben verändert, ohne bereits zu verstehen, was sich daraus entwickeln möchte.</p>
           <p>Zeiten, in denen wir nach Orientierung suchen, Entscheidungen treffen oder einfach besser verstehen möchten, was uns gerade innerlich bewegt.</p>
@@ -197,8 +213,7 @@
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Dein persönlicher Monatsausblick</h2>
-        <p class="price">55 €</p>
-        <p class="caption">Einmalige Zahlung</p><p id="monthly-offer-label" class="caption" aria-live="polite">Buchbar für den festgelegten Kalendermonat</p>
+        <div class="rs-price-display"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span><div class="rs-price-info"><p class="price">55 €</p><p class="caption">Einmalige Zahlung</p></div></div><p id="monthly-offer-label" class="caption" aria-live="polite">Buchbar für den festgelegten Kalendermonat</p>
         <ul class="included">
           <li>Individueller astrologischer Monatsausblick als PDF</li>
           <li>Ausblick auf den festgelegten Kalendermonat</li>

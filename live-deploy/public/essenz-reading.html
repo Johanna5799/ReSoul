@@ -264,6 +264,22 @@
     }
     @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
 
+  
+    /* Symbol als sichtbarer Teil des Preisbereichs, ohne zusätzliche Bildsektion. */
+    .rs-price-display {display:flex;align-items:center;justify-content:center;gap:clamp(17px,4vw,36px);margin:14px auto 8px;max-width:100%;}
+    .rs-price-display .rs-orbit {width:clamp(88px,18vw,112px);flex:none;}
+    .rs-price-display .rs-orbit-mark {font-size:clamp(46px,8vw,60px);}
+    .rs-price-display .rs-orbit-moon .rs-orbit-mark {font-size:clamp(51px,9vw,66px);}
+    .rs-price-display .rs-price-info {min-width:0;text-align:center;}
+    .rs-price-display .price {white-space:nowrap;margin:0;}
+    .rs-price-display .caption {margin:3px 0 0;}
+    .rs-price-display .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 9px 2px rgba(240,206,130,.7);}
+    @media(max-width:360px) {
+      .rs-price-display {gap:12px;}
+      .rs-price-display .rs-orbit {width:82px;}
+      .rs-price-display .price {font-size:36px;}
+    }
+
   </style>
 </head>
 <body>
@@ -278,7 +294,7 @@
       <div class="hero-inner">
         <img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async">
         <div class="copy">
-          <div class="rs-orbit-heading"><h1>Essenz-Reading</h1><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span></div>
+          <h1>Essenz-Reading</h1>
           <p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
           <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
           <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
@@ -323,8 +339,7 @@
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
           <div class="panel">
             <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
-            <p class="price">177 €</p>
-            <p class="caption">Einmalige Zahlung</p>
+            <div class="rs-price-display"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span><div class="rs-price-info"><p class="price">177 €</p><p class="caption">Einmalige Zahlung</p></div></div>
             <ul class="included">
               <li>Individuell erstelltes Essenz-Reading als PDF</li>
               <li>Bearbeitungszeit: 3–5 Tage ab Leistungsbeginn</li>
