@@ -1,0 +1,24 @@
+{
+  // Live setup only: the payment, receipt and email features remain disabled.
+  "name": "resoul-live",
+  // The protected preparation worker intentionally serves no website assets yet.
+  "main": "../worker.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": {
+    "TEST_MODE": "false",
+    "BOOKING_ENABLED": "false",
+    "LIVE_RECEIPTS_ENABLED": "false",
+    "LIVE_LEDGER_ENABLED": "false",
+    "KLEINUNTERNEHMER_19": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "BOOKINGS",
+      "database_name": "resoul-bookings-live",
+      "database_id": "508ccf04-5a9a-4bfb-a70f-49bf843551ca"
+    }
+  ]
+}
