@@ -870,6 +870,27 @@ async function checkLiveStripePrices(env){
   }catch(e){const status=e?.stripeStatus;return {name:offer.name,ok:false,status:status===401?"Stripe lehnt den Schlüssel ab (RS-S3)":status===403?"Stripe-Leserecht fehlt (RS-S4)":status===404?"Live-Preis-ID nicht gefunden (RS-S5)":"Stripe-Abfrage fehlgeschlagen (RS-S6)"};}
  }));
 }
+// Owner-only SMTP diagnostics: no Stripe call, booking, real receipt or customer address.
+async function sendOwnerLiveMailProbe(env){
+ if(env.TEST_MODE!=="false"||!await isolatedLiveDB(env)||!issuerAddress(env)||typeof env.WEBDE_APP_PASSWORD!=="string"||!env.WEBDE_APP_PASSWORD.trim())return false;
+ const db=env.BOOKINGS,now=Date.now();
+ await db.prepare("CREATE TABLE IF NOT EXISTS live_mail_probe(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,stage TEXT,attempted_at INTEGER NOT NULL)").run();
+ const claim=await db.prepare("INSERT INTO live_mail_probe(id,state,stage,attempted_at) VALUES(1,'sending',NULL,?) ON CONFLICT(id) DO UPDATE SET state='sending',stage=NULL,attempted_at=excluded.attempted_at WHERE live_mail_probe.attempted_at<=?").bind(now,now-120000).run();
+ if(Number(claim.meta?.changes??claim.changes??0)!==1)return false;
+ let state="failed",stage="message";
+ try{
+  const time=new Date(now).toISOString(),offer=OFFERS.monatsausblick;
+  const snapshot={terms:serviceConsentText.terms,choice:serviceConsentText.early,ack:serviceConsentText.ack};
+  snapshot.contract=makeContractSnapshot({...env,TEST_MODE:"true"},offer,crypto.randomUUID(),snapshot,time);
+  const bytes=receiptPDF({launch_preview:true,number:7,offer:"monatsausblick",offer_name:offer.name,amount_cents:offer.amount,customer_name:"Mara Muster",billing:{street:"Musterstraße 1",postal_code:"12345",city:"Musterstadt",country:"Deutschland"},issuer_address:issuerAddress(env),paid_at:time,issued_at:time,tax_notice:launchTaxNotice});
+  let raw="";for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const mail=makeTestMessage({number:7,offer:"monatsausblick",first_name:"Mara",pdf_base64:btoa(raw),consent:{snapshot_json:JSON.stringify(snapshot),consent_version:serviceConsentVersion,recorded_at:time}});
+  const sent=await sendTestMessage(connect,env.WEBDE_APP_PASSWORD,mail.message);
+  state=["sent","failed","unknown"].includes(sent?.state)?sent.state:"unknown";stage=sent?.stage||null;
+ }catch{}
+ await db.prepare("UPDATE live_mail_probe SET state=?,stage=? WHERE id=1 AND attempted_at=?").bind(state,stage,now).run();
+ return state==="sent";
+}
 async function liveSetupView(env,priceChecks=null){
  const db=env.BOOKINGS;
  const names=new Set(((await db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results||[]).map(r=>r.name));
@@ -877,10 +898,14 @@ async function liveSetupView(env,priceChecks=null){
  let counts=null;if(core)counts={bookings:(await db.prepare("SELECT COUNT(*) AS n FROM bookings").first()).n,docs:(await db.prepare("SELECT COUNT(*) AS n,COALESCE(MAX(number),6)+1 AS next FROM live_documents").first())};
  const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
  const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY.trim():"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",liveWebhookSecretOK(env)]];
+ const probe=names.has("live_mail_probe")?await db.prepare("SELECT state,stage,attempted_at FROM live_mail_probe WHERE id=1").first():null;
+ const probeLabels={sent:"Vom WEB.DE-Mailserver angenommen. Bitte Posteingang/Spam kontrollieren.",failed:"Versand fehlgeschlagen – bitte Einrichtung prüfen.",unknown:"Versand unklar. Bitte Posteingang/Spam prüfen, bevor du erneut sendest.",sending:"Versand läuft oder wurde unterbrochen."};
+ const probeStages={connect:"Verbindung",greeting:"Serverantwort",ehlo:"SMTP-Anmeldung",auth:"Authentifizierung",envelope:"Absender/Empfänger",data:"Nachrichtenübermittlung",message:"Erstellung der Testnachricht"};
+ const probeStatus=probe?'<p class="'+(probe.state==="sent"?"paid":"muted")+'">'+adminEsc(probeLabels[probe.state]||"Unbekannter Status")+'</p><p class="muted">Letzter Versuch: '+adminEsc(new Intl.DateTimeFormat("de-DE",{dateStyle:"short",timeStyle:"medium",timeZone:"Europe/Berlin"}).format(new Date(probe.attempted_at)))+(probe.stage&&probeStages[probe.stage]?" · "+adminEsc(probeStages[probe.stage]):"")+'</p>':'<p class="muted">Noch kein Testversand.</p>';
  const verified=await liveWebhookVerification(env,names);
  const webhookStatus=verified?'<p class="paid">Stripe-Signatur erfolgreich empfangen · '+adminEsc(verified.verified_at)+' UTC</p>':'<p class="muted">Noch kein signiertes Live-Checkout-Ereignis bestätigt.</p>';
  const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
- return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p><a style="color:#edcc86" href="/">Website-Vorschau öffnen</a></p><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+webhookStatus+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
+ return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p><a style="color:#edcc86" href="/">Website-Vorschau öffnen</a></p><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Kundenversand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+webhookStatus+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><div class="order"><h2>Live-E-Mail testen</h2><p class="muted">Sendet ausschließlich an resoul99@web.de eine deutlich gekennzeichnete Test-Buchungsbestätigung mit Muster-PDF und Vertragsunterlagen. Keine Zahlung, kein Kundendatensatz und keine echte Belegnummer.</p><form method="post" action="/verwaltung/mail-test"><button>Test-E-Mail senden</button></form>'+probeStatus+'<p class="muted">Ein erneuter Versand ist frühestens nach zwei Minuten möglich.</p></div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
 }
 async function syncLiveFinance(env,b){
   if(!liveFinanceKeyOK(env)||b.status!=="paid"||!/^cs_live_[A-Za-z0-9_]+$/.test(b.stripe_session_id||""))return false;
@@ -1009,6 +1034,7 @@ async function liveAdminRoute(req,env,url){
  if(path===financePath||path.startsWith(financePath+"/"))return await liveFinanceRoute(req,env,url);
  if(path==="/verwaltung/einrichtung"&&req.method==="GET")return await liveSetupView(env);
  if(path==="/verwaltung/stripe-pruefen"&&req.method==="POST")return await liveSetupView(env,await checkLiveStripePrices(env));
+ if(path==="/verwaltung/mail-test"&&req.method==="POST"){if(!issuerAddress(env)||!env.WEBDE_APP_PASSWORD)return adminResponse(adminLayout("Live-E-Mail testen",'<p>Geschäftsanschrift oder WEB.DE-Zugang fehlt.</p><p><a href="/verwaltung/einrichtung">Zurück zur Einrichtung</a></p>'),503);await sendOwnerLiveMailProbe(env);return adminRedirect("/verwaltung/einrichtung");}
  if(path==="/verwaltung/status"&&req.method==="POST"){
   const raw=await req.text();if(raw.length>2048)return adminResponse(adminLayout("Fehler","Ungültige Anfrage."),400);
   const data=new URLSearchParams(raw),id=data.get("bookingId"),state=data.get("status");
@@ -1050,7 +1076,7 @@ async function adminRoute(req,env,url){
   }
   try{
     if(env.TEST_MODE!=="true"){
-      if(!["/verwaltung","/verwaltung/login","/verwaltung/logout","/verwaltung/stripe-pruefen","/verwaltung/einrichtung","/verwaltung/status","/verwaltung/belege","/verwaltung/widerrufe","/verwaltung/widerrufe/erneut-senden","/verwaltung/widerrufe/erledigt",financePath,financePath+"/abgleich",financePath+"/export.csv",ledgerPath,ledgerPath+"/export.csv",ledgerPath+"/erfassen",ledgerPath+"/storno",refundPath,taxProfilePath].includes(url.pathname)&&!/^\/verwaltung\/finanzen\/buchhaltung\/beleg\/[a-f0-9-]{36}$/.test(url.pathname)&&!/^\/verwaltung\/belege\/\d{1,15}\.pdf$/.test(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
+      if(!["/verwaltung","/verwaltung/login","/verwaltung/logout","/verwaltung/stripe-pruefen","/verwaltung/mail-test","/verwaltung/einrichtung","/verwaltung/status","/verwaltung/belege","/verwaltung/widerrufe","/verwaltung/widerrufe/erneut-senden","/verwaltung/widerrufe/erledigt",financePath,financePath+"/abgleich",financePath+"/export.csv",ledgerPath,ledgerPath+"/export.csv",ledgerPath+"/erfassen",ledgerPath+"/storno",refundPath,taxProfilePath].includes(url.pathname)&&!/^\/verwaltung\/finanzen\/buchhaltung\/beleg\/[a-f0-9-]{36}$/.test(url.pathname)&&!/^\/verwaltung\/belege\/\d{1,15}\.pdf$/.test(url.pathname))return adminResponse(adminLayout("Nicht gefunden","Seite nicht gefunden."),404);
       if(!await isolatedLiveDB(env))return adminResponse(adminLayout("Live-Einrichtung","Die getrennte Live-Datenbank ist noch nicht bestätigt."),503);
     }
     if(req.method==="POST"&&(req.headers.get("Origin")!==url.origin||(!req.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")&&!(((env.TEST_MODE==="true"&&[ledgerPath+"/erfassen",ledgerPath+"/beleg-nachreichen"].includes(url.pathname))||(liveLedgerEnabled(env)&&url.pathname===ledgerPath+"/erfassen"))&&req.headers.get("Content-Type")?.startsWith("multipart/form-data;")))))return adminResponse(adminLogin("Anfrage nicht erlaubt."),403);
