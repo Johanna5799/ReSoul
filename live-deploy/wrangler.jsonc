@@ -1,10 +1,11 @@
 {
   // Live setup only: the payment, receipt and email features remain disabled.
   "name": "resoul-live",
-  // The protected preparation worker intentionally serves no website assets yet.
+  // Static release snapshot; all requests pass through the Worker access guard.
   "main": "../worker.js",
   "compatibility_date": "2026-12-24",
   "workers_dev": true,
+  "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none"},
   "preview_urls": false,
   "keep_vars": true,
   "vars": {

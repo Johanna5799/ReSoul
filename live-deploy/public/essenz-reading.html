@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Essenz-Reading | ReSoul</title>
+  <meta name="description" content="Begegne deinem inneren Kern: individuelles Essenz-Reading mit Astrologie, Numerologie und psychologischen Perspektiven. Mit persönlichem Integrationsgespräch.">
+  <style>
+    :root{color-scheme:dark;--night:#020812;--night-2:#041426;--gold:#d9a84e;--gold-light:#f0ce82;--cream:#f5ecdc;--muted:#b8c0ca;--line:rgba(217,168,78,.28)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--night);color:var(--cream);font:16px/1.75 Arial,Helvetica,sans-serif}
+    h1,h2,h3,.brand,.price{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.16}
+    h1,h2,h3,p{margin:0}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:2px solid var(--gold-light);outline-offset:5px}
+    .nav{border-bottom:1px solid var(--line);background:var(--night)}
+    .nav-inner{max-width:1180px;min-height:76px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:29px;color:var(--gold-light)}
+    .back{font-size:14px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px}
+    .hero{background:radial-gradient(ellipse at 15% 35%,rgba(8,43,80,.72),transparent 65%),var(--night)}
+    .hero-inner{max-width:1180px;margin:auto;padding:76px 28px 72px;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(36px,6vw,88px);align-items:center}
+    .visual{display:block;width:100%;max-width:380px;height:auto;margin:auto;border:1px solid var(--line);box-shadow:0 16px 70px #0005}
+    h1{font-size:clamp(38px,5vw,62px);color:var(--gold-light);margin-bottom:20px}
+    .lead{font:normal clamp(23px,3vw,32px)/1.32 Georgia,serif;margin:0 0 25px;max-width:620px}
+    .copy{max-width:650px}
+    .copy p+p{margin-top:16px}
+    .copy p{color:var(--muted)}
+    .copy .emphasis{color:var(--cream);font-weight:600}
+    .section{padding:65px 28px}
+    .inner{max-width:940px;margin:auto}
+    h2{font-size:clamp(29px,4vw,43px);margin-bottom:22px}
+    .benefits{background:var(--night-2);border-block:1px solid var(--line)}
+    .section-intro{max-width:750px;color:var(--muted);margin-bottom:23px}
+    .benefit-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+    .benefit-list li{border-top:1px solid var(--line);padding:19px 0;color:var(--muted)}
+    .benefit-list strong{display:block;color:var(--gold-light);font:normal 21px/1.35 Georgia,serif;margin-bottom:6px}
+    .scope{background:linear-gradient(145deg,#07192c,#020812);border-bottom:1px solid var(--line)}
+    .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .scope-item{display:flex;align-items:flex-start;gap:15px;padding:22px;border:1px solid var(--line);background:rgba(8,27,48,.65)}
+    .scope-symbol{color:var(--gold-light);font:28px/1.2 Georgia,serif;width:30px;text-align:center;flex:none}
+    .scope-item h3{color:var(--gold-light);font-size:21px;margin-bottom:8px}
+    .scope-item p{color:var(--muted);font-size:16px;line-height:1.55}
+    @media(max-width:650px){.scope-grid{grid-template-columns:1fr}.scope-item{padding:18px}}
+    .method{background:radial-gradient(ellipse at 80% 60%,rgba(8,43,80,.35),transparent 60%),var(--night)}
+    .method .inner{max-width:780px}
+    .method p{color:var(--muted);margin-bottom:12px}
+    .method .emphasis{color:var(--gold-light);font-weight:600;margin-bottom:0}
+    .booking{padding-top:8px;padding-bottom:78px;background:var(--night)}
+    .panel{max-width:640px;margin:auto;padding:clamp(28px,6vw,48px);background:linear-gradient(145deg,#0b2238,#04101d);border:1px solid var(--line);text-align:center;box-shadow:0 20px 70px #0005}
+    .panel h2{font-size:clamp(27px,4vw,37px);color:var(--gold-light);margin-bottom:18px}
+    .price{font-size:50px;color:var(--gold-light)}
+    .caption{font-size:14px;color:var(--muted)}
+    .included{list-style:none;padding:22px 0;margin:20px 0 5px;border-top:1px solid var(--line);text-align:left;display:grid;gap:14px}
+    .included li{display:flex;gap:12px;align-items:baseline}
+    .included li::before{content:"✓";color:var(--gold-light);flex:none}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,#f0d18a,#c6943f);color:#07101b;font-weight:700;font-size:15px;transition:transform .2s ease}
+    .button:hover{transform:translateY(-2px)}
+    .signoff{font:italic 18px/1.4 Georgia,serif;color:var(--gold-light);margin-top:18px}
+    footer{border-top:1px solid var(--line);padding:25px 28px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:800px){.hero-inner{grid-template-columns:1fr;padding:38px 7% 48px;gap:28px}.visual{max-width:250px}.section{padding:47px 7%}.booking{padding-top:0}.benefit-list{grid-template-columns:1fr}.nav-inner{padding:12px 7%}.copy{max-width:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Ruhige Angebotsunterseite: kompakte Übersicht und vertiefende Inhalte auf Wunsch. */
+    .compact-hero {background:radial-gradient(ellipse at 18% 40%,rgba(8,43,80,.48),transparent 72%),var(--night);}
+    .compact-hero .hero-inner {max-width:860px;padding:42px 28px 30px;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px 34px;align-items:center;}
+    .compact-hero .visual {width:100%;height:auto;max-width:none;box-shadow:none;border:0;border-radius:6px;grid-row:span 2;}
+    .compact-hero h1 {font-size:clamp(29px,4.7vw,47px);margin-bottom:13px;overflow-wrap:normal;}
+    .compact-hero .lead {font-size:clamp(19px,2.7vw,27px);line-height:1.35;color:var(--cream);margin:0;}
+    .compact-intro {color:var(--muted);max-width:560px;font-size:16px;line-height:1.6;align-self:start;}
+    .compact-overview {padding:32px 7% 36px;background:var(--night);}
+    .compact-overview .inner {max-width:760px;}
+    .compact-overview h2 {font-size:clamp(26px,4vw,36px);margin-bottom:14px;}
+    .compact-benefits {margin:0 0 25px;padding-left:19px;color:var(--cream);font-size:16px;line-height:1.6;}
+    .compact-benefits li {padding-left:3px;margin:6px 0;}
+    .compact-benefits li::marker {color:var(--gold-light);}
+    .reading-details {border-top:1px solid var(--line);}
+    .reading-details summary {font-size:clamp(18px,2.4vw,21px);padding:17px 0;}
+    .reading-answer {padding-right:0;}
+    .reading-answer h3 {font-size:22px;color:var(--gold-light);margin:21px 0 10px;}
+    .reading-answer .scope-grid {display:block;}
+    .reading-answer .scope-item {display:block;padding:12px 0;border:0;background:none;}
+    .reading-answer .scope-item + .scope-item {border-top:1px solid var(--line);}
+    .reading-answer .scope-item h3 {font-size:19px;margin:0 0 5px;}
+    .reading-answer .benefit-list {display:block;}
+    .reading-answer .benefit-list li {border:0;padding:9px 0;}
+    .reading-answer .benefit-list strong {font-size:19px;}
+    .reading-answer .section-intro {margin:0 0 13px;}
+    .reading-answer .emphasis {color:var(--cream);}
+    .booking {padding:14px 7% 45px;}
+    .panel {box-shadow:none;border:1px solid var(--line);border-radius:8px;padding:26px 24px;max-width:600px;}
+    .panel h2 {font-size:clamp(24px,4.3vw,31px);margin-bottom:8px;}
+    .panel .price {font-size:42px;line-height:1.2;}
+    .panel .included {margin:14px 0 5px;padding:14px 0;gap:8px;font-size:16px;line-height:1.5;}
+    .panel .signoff {margin-top:12px;}
+    .faq {padding:40px 7% 46px;}
+    .faq .section-title {font-size:clamp(27px,4vw,36px);margin-bottom:20px;}
+    @media(max-width:650px) {
+      .nav-inner {min-height:60px;}
+      .compact-hero .hero-inner {grid-template-columns:minmax(0,34%) minmax(0,1fr);padding:25px 6% 14px;gap:16px 17px;}
+      .compact-hero .visual {grid-row:auto;}
+      .compact-hero h1 {font-size:clamp(25px,6.6vw,34px);line-height:1.14;margin-bottom:10px;}
+      .compact-hero .lead {font-size:clamp(17px,4.7vw,21px);}
+      .compact-intro {grid-column:1/-1;}
+      .compact-overview {padding:22px 6% 32px;}
+      .booking {padding:0 6% 36px;}
+    }
+    /* Produktbeschreibung in voller Länge, ruhige Inhaltsübersicht ohne Kartenkästen. */
+    .product-introduction {max-width:900px;margin:0 auto;}
+    .product-visual {position:relative;overflow:hidden;height:clamp(235px,36vw,385px);background:var(--night);}
+    .product-visual .visual {position:absolute;width:100%;height:100%;max-width:none;inset:0;object-fit:cover;object-position:center 42%;border:0;box-shadow:none;border-radius:0;}
+    .product-visual::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(2,8,18,.3) 63%,var(--night) 100%);pointer-events:none;}
+    .product-visual h1 {position:absolute;z-index:1;bottom:15px;left:6%;right:6%;margin:0;color:var(--cream);font-size:clamp(34px,6vw,57px);text-align:center;line-height:1.15;}
+    .product-copy {max-width:740px;margin:0 auto;padding:18px 6% 34px;}
+    .product-copy .lead {color:var(--gold-light);font-size:clamp(23px,3vw,31px);margin:0 0 22px;text-align:center;max-width:none;}
+    .product-copy p:not(.lead) {color:var(--muted);font-size:16px;line-height:1.72;}
+    .product-copy p+p {margin-top:15px;}
+    .product-copy .emphasis {color:var(--cream)!important;font-weight:400;}
+    .product-scope {background:var(--night);padding:16px 7% 36px;}
+    .product-scope .inner {max-width:740px;}
+    .product-scope h2 {font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 17px;}
+    .product-scope .scope-grid {display:block;border-top:1px solid var(--line);}
+    .product-scope .scope-item {display:flex;align-items:flex-start;gap:14px;padding:15px 0;border:0;border-bottom:1px solid var(--line);background:transparent;}
+    .product-scope .scope-symbol {width:27px;font-size:23px;margin-top:1px;}
+    .product-scope .scope-item h3 {font-size:20px;margin-bottom:4px;}
+    .product-scope .scope-item p {font-size:16px;line-height:1.55;}
+    @media(max-width:650px) {
+      .product-visual {height:clamp(225px,65vw,310px);}
+      .product-copy {padding:11px 6% 27px;}
+      .product-scope {padding:12px 6% 30px;}
+    }
+    /* Vollständiges Motiv und durchgehende Inhalts- und Buchungsfläche */
+    .product-visual {height:auto;overflow:visible;padding:23px 6% 0;background:radial-gradient(ellipse at 50% 35%,rgba(8,43,80,.48),transparent 72%);}
+    .product-visual .visual {position:static;inset:auto;display:block;width:min(100%,365px);height:auto;max-height:none;object-fit:contain;object-position:center;margin:0 auto;border:0;box-shadow:none;}
+    .product-visual::after {display:none;}
+    .product-visual h1 {position:static;margin:23px 0 0;color:var(--cream);text-align:center;line-height:1.15;}
+    .product-scope .inner {background:transparent;}
+    .product-scope .booking-inline {padding:26px 0 0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:0;}
+    .booking-inline .button {max-width:460px;margin:0 auto;}
+    @media(max-width:650px) {
+      .product-visual {padding-top:16px;}
+      .product-visual .visual {width:min(100%,320px);}
+      .product-visual h1 {margin-top:19px;}
+      .product-scope .booking-inline {padding-top:24px;}
+    }
+    /* Bild im Lesefluss, Buchung optisch direkt an den Leistungsumfang angeschlossen */
+    .product-introduction {background:radial-gradient(ellipse at 75% 30%,rgba(8,43,80,.34),transparent 65%);}
+    .product-copy {display:flow-root;padding-top:36px;}
+    .product-copy h1 {text-align:center;color:var(--cream);font-size:clamp(34px,6vw,57px);margin:0 0 14px;line-height:1.15;}
+    .inline-art {float:right;width:min(42%,290px);margin:15px 0 18px 26px;}
+    .inline-art .visual {display:block;width:100%;height:auto;max-width:none;object-fit:contain;object-position:center;border:0;border-radius:4px;box-shadow:none;}
+    .inline-art + p {margin-top:15px;}
+    .product-scope .scope-item:last-child {border-bottom:0;padding-bottom:19px;}
+    .product-scope .booking-inline {padding:0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;width:100%;padding:clamp(25px,5vw,36px);border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#0b2238,#04101d);box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:1px solid var(--line);}
+    @media(max-width:650px) {
+      .product-copy {padding-top:27px;}
+      .inline-art {float:none;width:min(100%,290px);margin:18px auto;}
+      .product-scope .booking-inline {padding:0;}
+      .product-scope .booking-inline .panel {padding:24px 18px;}
+    }
+    /* Zusammenhängende Bild-Text-Fläche ohne sichtbaren Bildrahmen. */
+    .product-introduction.product-story {position:relative;isolation:isolate;overflow:hidden;max-width:980px;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:start;gap:0;background:#08121f;border-bottom:1px solid rgba(217,168,78,.14);}
+    .product-story::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(2,8,18,.63),rgba(2,8,18,.83) 50%,var(--night) 100%),url("images/essenz-reading.webp") center top/cover no-repeat;opacity:.72;}
+    .story-art {position:relative;align-self:start;margin:35px 0 0;overflow:hidden;}
+    .story-art .visual {display:block;width:100%;height:auto;max-width:none;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;}
+    .story-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 95%,rgba(8,18,31,.32));}
+    .product-story .product-copy {position:relative;max-width:none;padding:36px 8% 32px 7%;}
+    .product-story .product-copy h1 {text-align:left;}
+    .product-story .product-copy .lead {text-align:left;}
+    @media(max-width:800px) {
+      .product-introduction.product-story {display:block;margin:0;}
+      .product-story::before {background:linear-gradient(180deg,rgba(2,8,18,.24),rgba(2,8,18,.76) 44%,var(--night) 100%),url("images/essenz-reading.webp") center top/100% auto no-repeat;opacity:.85;}
+      .story-art {margin:0 auto;width:min(100%,360px);}
+      .story-art::after {background:linear-gradient(180deg,transparent 97%,rgba(8,18,31,.30));}
+      .product-story .product-copy {margin:0 auto;padding:20px 6% 34px;max-width:740px;}
+      .product-story .product-copy h1,.product-story .product-copy .lead {text-align:center;}
+    }
+    .benefit-disclosure {border-top:1px solid var(--line);margin:0 0 30px;}
+    .benefit-disclosure summary {font-size:clamp(20px,3vw,26px);color:var(--gold-light);padding:17px 0;}
+    .benefit-disclosure .benefit-list {margin:9px 0 13px;}
+    .benefit-disclosure .section-intro:last-child {margin:12px 0 0;}
+    /* Einheitliche, kompakte Kästchen für Nutzen und enthaltene Themen. */
+    .benefit-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(8,27,48,.56);margin:0 0 26px;}
+    .benefit-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list {display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:1px solid var(--line);border-radius:6px;background:rgba(8,27,48,.56);padding:13px 15px;line-height:1.55;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:400;color:var(--gold-light);margin-bottom:4px;}
+    .product-scope .scope-grid {display:grid;grid-template-columns:1fr;gap:7px;border-top:0;}
+    .product-scope .booking-inline {padding-top:7px;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary {padding:15px 14px;}
+      .benefit-disclosure .reading-answer {padding:13px 12px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:12px 13px;}
+      .product-scope .booking-inline {padding-top:7px;}
+    }
+    /* Zwei geschlossene Inhaltsbereiche, geöffnet mit klaren Trennlinien statt Einzelrahmen. */
+    .benefit-disclosure,.scope-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--night-2);margin:0 0 12px;}
+    .benefit-disclosure summary,.scope-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary,.scope-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list,.product-scope .scope-grid {display:block;border:0;margin:0;}
+    .benefit-disclosure .benefit-list {margin:10px 0 14px;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:17px 0;line-height:1.65;}
+    .benefit-disclosure .benefit-list li:last-child,.product-scope .scope-item:last-child {border-bottom:0;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-size:21px;line-height:1.35;margin-bottom:7px;}
+    .product-scope .scope-item p {line-height:1.65;}
+    .product-scope .booking-inline {padding-top:0;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary,.scope-disclosure summary {padding:15px 14px;font-size:20px;}
+      .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:14px 14px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:16px 0;}
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="ReSoul Startseite">ReSoul</a>
+      <a class="back" href="./#angebote">Zurück zu den Angeboten</a>
+    </div>
+  </nav>
+  <main>
+    <header class="hero">
+      <div class="hero-inner">
+        <img class="visual" src="images/essenz-reading.webp" alt="Tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" decoding="async">
+        <div class="copy">
+          <h1>Essenz-Reading</h1>
+          <p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p>
+          <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
+          <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
+          <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
+          <p>Du beginnst, dich nicht mehr durch die Augen anderer zu betrachten, sondern entwickelst einen eigenen, bewussten Zugang zu deinem inneren Kern.</p>
+          <p>Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst. In dem du erkennst, was deiner Natur entspricht, was dich unbewusst geprägt hat und welche Möglichkeiten sich dir durch dieses Bewusstsein eröffnen.</p>
+          <p>Denn wahre Selbsterkenntnis endet nicht im Verstehen. Sie beginnt dort, lebendig zu werden, wo du das Erkannte integrierst und verkörperst.</p>
+          <p class="emphasis">Es geht nicht darum, in dieser Welt jemand anderes zu werden. Es geht darum, dir selbst so tief zu begegnen, dass du dir erlaubst, in deiner ganzen Einzigartigkeit zu sein.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section product-scope" aria-labelledby="scope-title">
+      <div class="inner">
+        <details class="faq-item benefit-disclosure">
+          <summary>Was dir das Essenz-Reading eröffnet</summary>
+          <div class="faq-answer reading-answer">
+            <p class="section-intro">Jeder Mensch trägt eine einzigartige innere Architektur in sich. Seine Art zu fühlen, zu denken, zu lieben, Entscheidungen zu treffen und mit der Welt in Resonanz zu treten. In deinem Essenz-Reading betrachten wir diese Zusammenhänge in ihrer Ganzheit.</p>
+            <ul class="benefit-list">
+              <li><strong>Deine Identität</strong>Erkenne, was dich in deinem Kern ausmacht, unabhängig von äußeren Erwartungen und erlernten Rollen.</li>
+              <li><strong>Deine emotionale Welt</strong>Verstehe deine Bedürfnisse, deine Empfindsamkeit und die Dynamiken deines inneren Erlebens.</li>
+              <li><strong>Deine Beziehungen</strong>Erkenne, wie du Verbindung erlebst, Nähe gestaltest und welche unbewussten Muster darin wirken können.</li>
+              <li><strong>Deine innere Kraft</strong>Entdecke deine natürlichen Potenziale und die Qualitäten, die durch dich zum Ausdruck kommen möchten.</li>
+              <li><strong>Deine bewusste Entfaltung</strong>Erkenne, wo du dich bisher unbewusst begrenzt hast und wie du beginnen kannst, deine Individualität bewusst zu verkörpern.</li>
+            </ul>
+            <p class="section-intro">Es geht nicht darum, dich in ein System einzuordnen. Es geht darum, durch das Verstehen deiner individuellen Zusammenhänge einen freieren Zugang zu dir selbst zu entwickeln.</p>
+          </div>
+        </details>
+        <details class="faq-item scope-disclosure">
+          <summary id="scope-title">Was ist im Essenz-Reading enthalten?</summary>
+          <div class="faq-answer reading-answer">
+            <div class="scope-grid">
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Astrologie</h3><p>Sonne, Mond, Aszendent, Merkur, Venus, Mars, Jupiter und Saturn sowie ihre Häuser, Aspekte und Wechselwirkungen.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine Lebenszahl, Geburtstagszahl und die damit verbundenen individuellen Energien.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Chinesische Astrologie</h3><p>Dein chinesisches Tierkreiszeichen, dein Element und die darin symbolisierten Qualitäten und Potenziale.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">◇</span><div><h3>Dein Name</h3><p>Die tiefere Bedeutung und Symbolik deines Namens.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Deine inneren Zusammenhänge</h3><p>Deine zehn Kernwerte, inneren Bedürfnisse, Potenziale, Muster und Dynamiken.</p></div></div>
+          <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration &amp; Verkörperung</h3><p>Individuelle Impulse, um deine Erkenntnisse bewusst in dein Leben zu integrieren und deine eigene Energie zu verkörpern.</p></div></div>
+            </div>
+          </div>
+        </details>
+        <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
+          <div class="panel">
+            <h2 id="booking-title">Deine Begegnung mit dir selbst</h2>
+            <p class="price">177 €</p>
+            <p class="caption">Einmalige Zahlung</p>
+            <ul class="included">
+              <li>Individuell erstelltes Essenz-Reading als PDF</li>
+              <li>Bearbeitungszeit: 3–5 Tage ab Leistungsbeginn</li>
+              <li>30 Minuten persönliches 1:1-Gespräch</li>
+            </ul>
+            <a class="button" href="buchung.html?angebot=essenz">Jetzt Essenz-Reading buchen</a>
+            <p class="signoff">Dein Weg beginnt hier.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Wie arbeitest du bei ReSoul?</summary>
+          <div class="faq-answer"><p>Ich verbinde Astrologie, Numerologie, chinesische Astrologie, Psychologie und Bewusstseinsarbeit – je nach Angebot auf unterschiedliche Weise.</p><p>Ich mache tiefere Zusammenhänge, Muster und Dynamiken sichtbar, um dir einen bewussteren Zugang zu dir selbst zu eröffnen. In persönlichen Gesprächen arbeite ich intuitiv und orientiere mich an deinem individuellen Anliegen.</p><p>Denn je tiefer du dir selbst begegnest, desto bewusster begegnest du dem Leben.</p></div>
+          </details>
+        <details class="faq-item">
+          <summary>Wie läuft das Essenz-Reading ab?</summary>
+          <div class="faq-answer"><p>Ab dem vereinbarten Leistungsbeginn erstelle ich dein individuelles Reading innerhalb von 3–5 Tagen. Du erhältst es als PDF per E-Mail oder WhatsApp.</p><p>Anschließend hast du bewusst Raum, die Inhalte auf dich wirken zu lassen. Danach vereinbaren wir individuell einen Termin für dein persönliches 30-minütiges 1:1-Gespräch.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Welche Daten benötigst du von mir?</summary>
+          <div class="faq-answer"><p>Für dein individuelles Reading benötige ich deinen vollständigen Geburtsnamen, dein Geburtsdatum, deine genaue Geburtszeit und deinen Geburtsort. Eine ungefähre Geburtszeit ist nach Rücksprache ebenfalls möglich.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Was ist, wenn ich meine genaue Geburtszeit nicht kenne?</summary>
+          <div class="faq-answer"><p>Beim Essenz-Reading kann ich auch mit einer ungefähren Geburtszeit arbeiten. Ist dir deine Geburtszeit gar nicht bekannt, ist eine Ausarbeitung nach vorheriger Rücksprache unter Umständen mit Einschränkungen möglich, da sich der Aszendent und die Häuser dann nicht zuverlässig bestimmen lassen.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Brauche ich Vorkenntnisse?</summary>
+          <div class="faq-answer"><p>Nein. 😊 Alle Inhalte werden verständlich und zugänglich vermittelt. Du wirst dort abgeholt, wo du gerade stehst.</p></div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>© 2027 ReSoul · Johanna Hamann · <a href="/impressum.html" style="color:inherit;text-decoration:underline">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/agb.html">AGB</a> · <a href="/widerruf.html">Widerruf</a> · <a href="/vertrag-widerrufen" style="font-weight:bold;text-decoration:underline">Vertrag widerrufen</a></footer>
+</body>
+</html>
