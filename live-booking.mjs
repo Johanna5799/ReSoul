@@ -5,7 +5,7 @@ import {makeLiveMessage,sendLiveMessage,validMailAddress} from "./smtp.mjs";
 const berlinDay=v=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v));
 const liveKey=env=>/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(env.STRIPE_SECRET_KEY||"");
 const fulfillmentEnabled=env=>env.TEST_MODE==="false"&&env.LIVE_FULFILLMENT_ENABLED==="true"&&env.LIVE_RECEIPTS_ENABLED==="true"&&liveKey(env);
-export const liveBookingEnabled=env=>fulfillmentEnabled(env)&&env.BOOKING_ENABLED==="true"&&env.LIVE_SITE_ENABLED==="true"&&env.LIVE_MAIL_ENABLED==="true"&&!!env.WEBDE_APP_PASSWORD&&/^whsec_[A-Za-z0-9_]+$/.test(env.STRIPE_WEBHOOK_SECRET||"")&&env.APP_ORIGIN==="https://re-soul.de"&&env.LEGAL_VERSION==="live-2027-01-01-v1";
+export const liveBookingEnabled=env=>fulfillmentEnabled(env)&&env.BOOKING_ENABLED==="true"&&env.LIVE_SITE_ENABLED==="true"&&env.LIVE_WITHDRAWAL_ENABLED==="true"&&env.LIVE_MAIL_ENABLED==="true"&&!!env.WEBDE_APP_PASSWORD&&/^whsec_[A-Za-z0-9_]+$/.test(env.STRIPE_WEBHOOK_SECRET||"")&&env.APP_ORIGIN==="https://re-soul.de"&&env.LEGAL_VERSION==="live-2027-01-01-v1";
 async function ensureSchema(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS live_booking_contracts(booking_id TEXT PRIMARY KEY REFERENCES bookings(id),offer_name TEXT NOT NULL,amount_cents INTEGER NOT NULL,price_id TEXT NOT NULL,consent_version TEXT NOT NULL,snapshot_json TEXT NOT NULL,receipt_json TEXT NOT NULL,recorded_at TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS live_document_mail(number INTEGER PRIMARY KEY REFERENCES live_documents(number),state TEXT NOT NULL CHECK(state IN ('sending','sent','failed','unknown')),updated_at TEXT NOT NULL)").run();
