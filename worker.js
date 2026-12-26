@@ -159,9 +159,48 @@ async function deliverTestReceipt(env,number,manual=false){
  return result.state;
 }
 
+
+/* Receive and verify the production event destination without fulfilling bookings before launch. */
+const liveWebhookEventTypes=new Set(["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","checkout.session.expired"]);
+const liveWebhookSecretOK=env=>/^whsec_[A-Za-z0-9_]+$/.test(String(env.STRIPE_WEBHOOK_SECRET||"").trim());
+const liveWebhookStatusSchema="CREATE TABLE IF NOT EXISTS live_webhook_verification (id INTEGER PRIMARY KEY CHECK(id=1), secret_hash TEXT NOT NULL, verified_at TEXT NOT NULL, event_type TEXT NOT NULL)";
+async function liveWebhookPreparation(req,env){
+ if(!liveWebhookSecretOK(env)||!await isolatedLiveDB(env))return json({error:"Live webhook not configured"},503);
+ const header=req.headers.get("Stripe-Signature");
+ if(!header||header.length>4096)return json({error:"Invalid signature"},400);
+ if(Number(req.headers.get("Content-Length")||0)>1000000)return json({error:"Payload too large"},413);
+ let raw;
+ try{
+  const reader=req.body?.getReader();if(!reader)return json({error:"Invalid payload"},400);
+  const dec=new TextDecoder();let size=0;raw="";
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000){await reader.cancel();return json({error:"Payload too large"},413);}raw+=dec.decode(value,{stream:true});}raw+=dec.decode();}
+  finally{reader.releaseLock();}
+ }catch{return json({error:"Invalid payload"},400);}
+ const secret=env.STRIPE_WEBHOOK_SECRET.trim();
+ if(!await signatureOK(raw,header,secret))return json({error:"Invalid signature"},400);
+ let evt;try{evt=JSON.parse(raw);}catch{return json({error:"Invalid payload"},400);}
+ if(evt?.livemode!==true)return json({error:"Only live Stripe events are accepted"},400);
+ const session=evt.data?.object;
+ if(!liveWebhookEventTypes.has(evt.type)||session?.object!=="checkout.session")return json({received:true,ignored:true});
+ if(session.livemode!==true||typeof session.id!=="string"||!/^cs_live_[A-Za-z0-9_]+$/.test(session.id))return json({error:"Invalid live session"},400);
+ try{
+  await env.BOOKINGS.prepare(liveWebhookStatusSchema).run();
+  await env.BOOKINGS.prepare("INSERT INTO live_webhook_verification(id,secret_hash,verified_at,event_type) VALUES(1,?,datetime('now'),?) ON CONFLICT(id) DO UPDATE SET secret_hash=excluded.secret_hash,verified_at=excluded.verified_at,event_type=excluded.event_type").bind(await adminHash(secret),evt.type).run();
+ }catch{return json({error:"Verification temporarily unavailable"},503);}
+ // Do not acknowledge ReSoul checkout events as processed while production fulfillment is disabled.
+ // Other Stripe account activity is intentionally ignored; no event payload/customer data is stored.
+ if(session.metadata?.resoul_booking_id)return json({error:"Live booking fulfillment not enabled"},503);
+ return json({received:true,verified:true,preparation:true});
+}
+async function liveWebhookVerification(env,names){
+ if(!liveWebhookSecretOK(env)||!names.has("live_webhook_verification"))return null;
+ const row=await env.BOOKINGS.prepare("SELECT verified_at,event_type FROM live_webhook_verification WHERE id=1 AND secret_hash=?").bind(await adminHash(env.STRIPE_WEBHOOK_SECRET.trim())).first();
+ return row||null;
+}
+
 async function webhook(req,env,ctx){
  // This draft must never process live events until production bookkeeping and receipts exist.
- if(env.TEST_MODE!=="true")return json({error:"Live payment processing is not enabled"},503);
+ if(env.TEST_MODE!=="true")return await liveWebhookPreparation(req,env);
  if(!env.STRIPE_WEBHOOK_SECRET||!env.BOOKINGS)return json({error:"Webhook unavailable"},503);
  const raw=await req.text();if(raw.length>1000000||!await signatureOK(raw,req.headers.get("Stripe-Signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid signature"},400);
  let evt;try{evt=JSON.parse(raw);}catch{return json({error:"Invalid payload"},400);}
@@ -833,9 +872,11 @@ async function liveSetupView(env,priceChecks=null){
  const core=["bookings","booking_billing","booking_work_status","admin_sessions","admin_attempts","live_documents"].every(n=>names.has(n));
  let counts=null;if(core)counts={bookings:(await db.prepare("SELECT COUNT(*) AS n FROM bookings").first()).n,docs:(await db.prepare("SELECT COUNT(*) AS n,COALESCE(MAX(number),6)+1 AS next FROM live_documents").first())};
  const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
- const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY.trim():"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",typeof env.STRIPE_WEBHOOK_SECRET==="string"&&env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_")]];
+ const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY.trim():"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",liveWebhookSecretOK(env)]];
+ const verified=await liveWebhookVerification(env,names);
+ const webhookStatus=verified?'<p class="paid">Stripe-Signatur erfolgreich empfangen · '+adminEsc(verified.verified_at)+' UTC</p>':'<p class="muted">Noch kein signiertes Live-Checkout-Ereignis bestätigt.</p>';
  const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
- return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
+ return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Versand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+webhookStatus+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
 }
 async function syncLiveFinance(env,b){
   if(!liveFinanceKeyOK(env)||b.status!=="paid"||!/^cs_live_[A-Za-z0-9_]+$/.test(b.stripe_session_id||""))return false;
