@@ -320,6 +320,23 @@
     }
     @media(prefers-reduced-motion:reduce) {.rs-symbol-intro .rs-premium-mark {animation:none!important;}}
 
+  
+    /* Einheitliche, kompakte FAQ – als Informationsliste, nicht als große Inhaltsbühne. */
+    #faq.faq {padding:clamp(28px,4vw,48px) 7%;}
+    #faq .section-title {font-size:clamp(22px,3vw,30px);line-height:1.2;font-weight:400;margin:0 auto 17px;}
+    #faq .faq-list {max-width:740px;}
+    #faq .faq-item summary {font-size:17px;line-height:1.35;gap:12px;padding:12px 0;min-height:44px;box-sizing:border-box;}
+    #faq .faq-item summary::after {width:8px;height:8px;margin-right:5px;border-width:1.25px;}
+    #faq .faq-answer {font-size:16px;line-height:1.55;padding:0 16px 14px 0;}
+    #faq .faq-answer p + p {margin-top:10px;}
+    #faq .faq-answer li + li {margin-top:7px;}
+    @media(max-width:600px) {
+      #faq.faq {padding:26px 7% 29px;}
+      #faq .section-title {font-size:22px;margin-bottom:15px;}
+      #faq .faq-item summary {font-size:16px;line-height:1.35;gap:10px;padding:11px 0;}
+      #faq .faq-answer {padding-right:7px;}
+    }
+
   </style>
 </head>
 <body>
