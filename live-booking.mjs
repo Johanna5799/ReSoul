@@ -21,7 +21,7 @@ export async function liveCheckout(req,env,h){
   const raw=await req.text();if(raw.length>10000)return json({error:"Anfrage zu groß."},413);
   input=JSON.parse(raw);billing=validateBilling(input);input.name=billing.firstName+" "+billing.lastName;booking=validate(input);
   if(!validMailAddress(booking.email))throw Error("Bitte prüfe deine E-Mail-Adresse.");
-  if(input.termsAccepted!==true||input.legalVersion!==env.LEGAL_VERSION||input.consentVersion!==serviceConsentVersion||input.startChoice!=="early"||input.earlyStart!==true||input.startAck!==true)throw Error("Bitte bestätige die Buchungsbedingungen und den sofortigen Leistungsbeginn.");
+  if(input.termsAccepted!==true||input.termsAcceptance!=="checkout-button"||input.legalVersion!==env.LEGAL_VERSION||input.consentVersion!==serviceConsentVersion||input.startChoice!=="early"||input.earlyStart!==true||input.startAck!==true)throw Error("Bitte bestätige die Buchungsbedingungen und den sofortigen Leistungsbeginn.");
   offer=OFFERS[booking.offer];
   snapshot=prepareLiveReceiptSnapshot(env,{name:booking.name,street:billing.street,postalCode:billing.postalCode,city:billing.city,country:billing.country,kind:"advance",service:offer.name,paymentMethod:"Stripe",paymentDate:berlinDay(new Date())});
  }catch{return json({error:"Bitte prüfe deine Angaben, Rechnungsanschrift (Deutschland) und Buchungsbestätigungen. Bei Fragen kontaktiere ReSoul."},400);}
@@ -30,7 +30,7 @@ export async function liveCheckout(req,env,h){
   const priceId=env[offer.price];if(!/^price_[A-Za-z0-9_]+$/.test(priceId||""))throw Error("Price missing");
   const price=await stripe(env,"prices/"+encodeURIComponent(priceId));
   if(price.id!==priceId||price.livemode!==true||price.active!==true||price.type!=="one_time"||price.currency!=="eur"||price.unit_amount!==offer.amount)throw Error("Price mismatch");
-  const consent={terms:serviceConsentText.terms,choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText.early,ack:serviceConsentText.ack};
+  const consent={terms:serviceConsentText.terms,termsAcceptance:input.termsAcceptance,choice:booking.offer==="session"?"Ich wünsche ausdrücklich, dass ReSoul direkt nach meiner Buchung mit der vereinbarten 1:1-Leistung beginnt.":serviceConsentText.early,ack:serviceConsentText.ack};
   consent.contract=makeContractSnapshot(env,offer,id,consent,recordedAt);
   await ensureSchema(db);
   await db.batch([
