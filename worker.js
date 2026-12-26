@@ -898,6 +898,8 @@ async function liveSetupView(env,priceChecks=null){
  let counts=null;if(core)counts={bookings:(await db.prepare("SELECT COUNT(*) AS n FROM bookings").first()).n,docs:(await db.prepare("SELECT COUNT(*) AS n,COALESCE(MAX(number),6)+1 AS next FROM live_documents").first())};
  const taxOK=typeof env.RECEIPT_ISSUER_TAX_NUMBER==="string"&&/^(?:DE\d{9}|\d{13}|\d{2,3}\/\d{3,4}\/\d{4,5})$/.test(env.RECEIPT_ISSUER_TAX_NUMBER.trim());
  const settings=[["Separate Live-Datenbank",true],["Buchungs- und Belegtabellen",core],["Geschäftsanschrift",!!issuerAddress(env)],["Geschäftliche Steuernummer",taxOK],["Kleinunternehmerprofil",env.KLEINUNTERNEHMER_19==="true"],["Verwaltungspasswort",true],["WEB.DE-Zugang",typeof env.WEBDE_APP_PASSWORD==="string"&&!!env.WEBDE_APP_PASSWORD.trim()],["Stripe-Live-Schlüssel",/^(sk|rk)_live_[A-Za-z0-9_]+$/.test(typeof env.STRIPE_SECRET_KEY==="string"?env.STRIPE_SECRET_KEY.trim():"")],["Stripe-Preis-IDs",Object.values(OFFERS).every(o=>/^price_[A-Za-z0-9_]+$/.test(env[o.price]||""))],["Stripe-Webhook",liveWebhookSecretOK(env)]];
+ const publicReady=await publicLiveSiteReady(env),checkoutReady=publicReady&&liveBookingEnabled(env);
+ const releaseStatus='<div class="order"><h2>Veröffentlichung</h2><p>Website · <span class="'+(publicReady?"paid":"muted")+'">'+(publicReady?"Öffentlich":"Geschützte Vorschau")+'</span></p><p>Buchungen · <span class="'+(checkoutReady?"paid":"muted")+'">'+(checkoutReady?"Freigegeben":"Gesperrt")+'</span></p><p>Online-Widerruf · <span class="'+(env.LIVE_WITHDRAWAL_ENABLED==="true"?"paid":"muted")+'">'+(env.LIVE_WITHDRAWAL_ENABLED==="true"?"Freigegeben":"Vorschau")+'</span></p></div>';
  const probe=names.has("live_mail_probe")?await db.prepare("SELECT state,stage,attempted_at FROM live_mail_probe WHERE id=1").first():null;
  const probeLabels={sent:"Vom WEB.DE-Mailserver angenommen. Bitte Posteingang/Spam kontrollieren.",failed:"Versand fehlgeschlagen – bitte Einrichtung prüfen.",unknown:"Versand unklar. Bitte Posteingang/Spam prüfen, bevor du erneut sendest.",sending:"Versand läuft oder wurde unterbrochen."};
  const probeStages={connect:"Verbindung",greeting:"Serverantwort",ehlo:"SMTP-Anmeldung",auth:"Authentifizierung",envelope:"Absender/Empfänger",data:"Nachrichtenübermittlung",message:"Erstellung der Testnachricht"};
@@ -905,7 +907,7 @@ async function liveSetupView(env,priceChecks=null){
  const verified=await liveWebhookVerification(env,names);
  const webhookStatus=verified?'<p class="paid">Stripe-Signatur erfolgreich empfangen · '+adminEsc(verified.verified_at)+' UTC</p>':'<p class="muted">Noch kein signiertes Live-Checkout-Ereignis bestätigt.</p>';
  const row=(name,ok)=>'<p>'+adminEsc(name)+' <span class="'+(ok?'paid':'muted')+'">· '+(ok?'Hinterlegt':'Noch offen')+'</span></p>';
- return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p><a style="color:#edcc86" href="/">Website-Vorschau öffnen</a></p><p class="notice">Geschützter Vorbereitungsbereich. Echte Buchungen, Belegerstellung und Kundenversand bleiben gesperrt.</p><div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+webhookStatus+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><div class="order"><h2>Live-E-Mail testen</h2><p class="muted">Sendet ausschließlich an resoul99@web.de eine deutlich gekennzeichnete Test-Buchungsbestätigung mit Muster-PDF und Vertragsunterlagen. Keine Zahlung, kein Kundendatensatz und keine echte Belegnummer.</p><form method="post" action="/verwaltung/mail-test"><button>Test-E-Mail senden</button></form>'+probeStatus+'<p class="muted">Ein erneuter Versand ist frühestens nach zwei Minuten möglich.</p></div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
+ return adminResponse(adminLayout("Live-Einrichtung",'<div class="head"><div class="brand">ReSoul</div><form method="post" action="/verwaltung/logout"><button class="secondary">Abmelden</button></form></div><p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Live-Einrichtung</h1><p><a style="color:#edcc86" href="/">Website-Vorschau öffnen</a></p><p class="notice">'+(publicReady?"Live-Verwaltung.":"Geschützter Vorbereitungsbereich. Echte Buchungen bleiben gesperrt.")+'</p>'+releaseStatus+'<div class="order">'+settings.map(([name,ok])=>row(name,ok)).join("")+webhookStatus+'</div>'+(counts?'<div class="stats"><div class="stat"><b>'+counts.bookings+'</b><span>Buchungen</span></div><div class="stat"><b>'+counts.docs.n+'</b><span>Belege</span></div><div class="stat"><b>'+counts.docs.next+'</b><span>Nächste Belegnummer</span></div></div>':'')+'<div class="order"><h2>Stripe-Live-Preise prüfen</h2><p class="muted">Nur Lesezugriff auf die vier eingestellten Preise. Keine Zahlung, kein Checkout, kein Versand.</p><form method="post" action="/verwaltung/stripe-pruefen"><button>Stripe-Preise prüfen</button></form>'+(priceChecks?priceChecks.map(item=>'<p>'+adminEsc(item.name)+' <span class="'+(item.ok?'paid':'error')+'">· '+adminEsc(item.status)+'</span></p>').join(""):"")+'</div><div class="order"><h2>Live-E-Mail testen</h2><p class="muted">Sendet ausschließlich an resoul99@web.de eine deutlich gekennzeichnete Test-Buchungsbestätigung mit Muster-PDF und Vertragsunterlagen. Keine Zahlung, kein Kundendatensatz und keine echte Belegnummer.</p><form method="post" action="/verwaltung/mail-test"><button>Test-E-Mail senden</button></form>'+probeStatus+'<p class="muted">Ein erneuter Versand ist frühestens nach zwei Minuten möglich.</p></div><p class="muted">Hinterlegte Angaben sind noch kein Nachweis funktionierender Zahlungen oder E-Mails. Zugangsdaten werden nicht angezeigt.</p>'));
 }
 async function syncLiveFinance(env,b){
   if(!liveFinanceKeyOK(env)||b.status!=="paid"||!/^cs_live_[A-Za-z0-9_]+$/.test(b.stripe_session_id||""))return false;
@@ -1214,15 +1216,22 @@ async function withdrawalSubmit(req,env,url){
 async function withdrawalAdmin(env){await env.BOOKINGS.prepare(withdrawalSchema).run();const r=await env.BOOKINGS.prepare("SELECT id,name,contract,email,received_at FROM test_withdrawal_requests ORDER BY received_at DESC LIMIT 100").all();const rows=(r.results||[]).map(x=>'<div class="order"><strong>'+adminEsc(x.name)+'</strong><p>'+adminEsc(x.contract)+'</p><p>'+adminEsc(x.email)+'</p><p class="label">'+adminEsc(x.received_at)+' UTC · '+adminEsc(x.id)+'</p></div>').join("");return adminResponse(adminLayout("Test-Widerrufe",'<p><a style="color:#edcc86" href="/verwaltung">Zurück zur Verwaltung</a></p><h1>Test-Widerrufe</h1><p class="notice">Die letzten 100 simulierten Erklärungen. Es werden keine Rückzahlungen ausgeführt und keine echten Buchungen verändert.</p>'+(rows||'<p class="muted">Noch keine Test-Widerrufe vorhanden.</p>')));}
 
 
-// The release assets contain only allowlisted public pages and images. Until the
-// withdrawal workflow has been completed and reviewed, the live site is owner-only.
+// Public release requires the explicit flags; the same allowlist protects the owner preview.
+// Checkout is enabled independently, and only on a usable public site.
+async function publicLiveSiteReady(env){
+ if(env.TEST_MODE!=="false"||env.LIVE_SITE_ENABLED!=="true"||env.LIVE_WITHDRAWAL_ENABLED!=="true"||env.APP_ORIGIN!=="https://re-soul.de"||!env.ASSETS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20||!issuerAddress(env)||!env.WEBDE_APP_PASSWORD)return false;
+ return isolatedLiveDB(env);
+}
 async function ownerLivePreview(req,env,url){
  const get=["GET","HEAD"].includes(req.method),head=req.method==="HEAD";
  const preparation=()=>new Response(head?null:"ReSoul – in Vorbereitung.",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
  if(!get)return new Response("Noch nicht freigeschaltet.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+ let publicRelease=false;
  try{
-  if(!env.ASSETS||!env.ADMIN_PASSWORD||!await isolatedLiveDB(env)||!await adminSession(req,env))return preparation();
+  publicRelease=await publicLiveSiteReady(env);
+  if(!publicRelease&&(!env.ASSETS||!env.ADMIN_PASSWORD||!await isolatedLiveDB(env)||!await adminSession(req,env)))return preparation();
  }catch{return preparation();}
+ if(publicRelease&&url.origin!==env.APP_ORIGIN)return new Response(null,{status:308,headers:{Location:env.APP_ORIGIN+url.pathname+url.search,"Cache-Control":"no-store"}});
  if(["/impressum","/impressum.html"].includes(url.pathname))return imprintPreview(env,head);
  if(["/datenschutz","/datenschutz.html"].includes(url.pathname))return privacyPreview(env,head);
  if(["/agb","/agb.html"].includes(url.pathname))return termsPreview(env,head);
@@ -1232,7 +1241,11 @@ async function ownerLivePreview(req,env,url){
  if(!allowed.has(url.pathname))return new Response("Nicht gefunden.",{status:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
  const assetUrl=new URL(url);if(assetUrl.pathname==="/")assetUrl.pathname="/index.html";else if(!assetUrl.pathname.includes("."))assetUrl.pathname+=".html";
  const response=await env.ASSETS.fetch(new Request(assetUrl,req));
- const headers=new Headers(response.headers);headers.set("X-Robots-Tag","noindex, nofollow");headers.set("Cache-Control","private, no-store");headers.set("X-Content-Type-Options","nosniff");
+ const headers=new Headers(response.headers);
+ const transactional=/^\/buchung(?:\.html)?$|^\/buchungsbestaetigung(?:\.html)?$/.test(url.pathname);
+ if(!publicRelease||transactional)headers.set("X-Robots-Tag","noindex, nofollow");else headers.delete("X-Robots-Tag");
+ headers.set("Cache-Control",publicRelease&&!transactional?"no-cache":"private, no-store");headers.set("X-Content-Type-Options","nosniff");
+ if(transactional)headers.set("Referrer-Policy","no-referrer");
  return new Response(head?null:response.body,{status:response.status,headers});
 }
 
@@ -1248,8 +1261,11 @@ export default {async fetch(req,env,ctx){
  if(env.TEST_MODE==="true"&&["/widerruf","/widerruf.html"].includes(url.pathname)&&["GET","HEAD"].includes(req.method))return withdrawalNotice(env,req.method==="HEAD");
  if(env.TEST_MODE==="true"&&url.pathname==="/vertrag-widerrufen"){if(["GET","HEAD"].includes(req.method))return withdrawalForm("",200,req.method==="HEAD");if(req.method==="POST")return withdrawalSubmit(req,env,url);}
  if(url.pathname==="/verwaltung"||url.pathname.startsWith("/verwaltung/"))return adminRoute(req,env,url);
- if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env)||(liveBookingEnabled(env)&&await isolatedLiveDB(env)),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env)||env.TEST_MODE==="false",...(["true","false"].includes(env.TEST_MODE)?{legalVersion:env.LEGAL_VERSION||null,consentVersion:serviceConsentVersion}:{})});
- if(url.pathname==="/api/checkout"&&req.method==="POST")return checkout(req,env);
+ if(url.pathname==="/api/booking-status"&&req.method==="GET")return json({enabled:enabled(env)||(liveBookingEnabled(env)&&await publicLiveSiteReady(env)),testMode:env.TEST_MODE==="true",billingAddressEnabled:billingEnabled(env)||env.TEST_MODE==="false",...(["true","false"].includes(env.TEST_MODE)?{legalVersion:env.LEGAL_VERSION||null,consentVersion:serviceConsentVersion}:{})});
+ if(url.pathname==="/api/checkout"&&req.method==="POST"){
+  if(env.TEST_MODE==="false"&&!await publicLiveSiteReady(env))return json({error:"Die Online-Buchung wird für den Launch vorbereitet."},503);
+  return checkout(req,env);
+ }
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env,ctx);
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
