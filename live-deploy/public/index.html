@@ -1038,6 +1038,55 @@
     .nav-popover[open] .nav-menu-icon span:nth-child(2) {opacity:0;}
     .nav-popover[open] .nav-menu-icon span:nth-child(3) {transform:translateY(-6.6px) rotate(-45deg);}
     .nav-menu-icon span {transition:transform .2s,opacity .2s;}
+  
+    /* ReSoul: dezente, rein dekorative Symbolwelt. Keine zusätzliche Bildfläche. */
+    .rs-orbit-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:20px;}
+    .rs-orbit-heading h1,.offer-card .rs-orbit-heading h3 {min-width:0;margin:0;overflow-wrap:anywhere;hyphens:auto;}
+    .rs-orbit {position:relative;display:grid;place-items:center;isolation:isolate;width:clamp(54px,7vw,72px);aspect-ratio:1;flex:none;color:var(--gold-light,#f0ce82);pointer-events:none;}
+    .rs-orbit-ring,.rs-orbit-track,.rs-orbit-inner {position:absolute;border:1px solid rgba(217,168,78,.52);border-radius:50%;box-sizing:border-box;}
+    .rs-orbit-ring {inset:5%;animation:rsOrbitSpin 27s linear infinite;}
+    .rs-orbit-ring::before,.rs-orbit-track::after {content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe5ad;box-shadow:0 0 7px 2px rgba(240,206,130,.65);}
+    .rs-orbit-ring::before {top:-2px;left:50%;}
+    .rs-orbit-track {inset:15% 0;border-color:rgba(217,168,78,.34);animation:rsOrbitReverse 35s linear infinite;}
+    .rs-orbit-track::after {right:-2px;top:50%;width:3px;height:3px;}
+    .rs-orbit-inner {inset:23%;border-color:rgba(217,168,78,.28);}
+    .rs-orbit-mark {position:relative;font:400 clamp(29px,4vw,36px)/1 Georgia,"Times New Roman",serif;color:var(--gold-light,#f0ce82);text-shadow:0 0 9px rgba(240,206,130,.6);animation:rsOrbitBreath 6s ease-in-out infinite;}
+    .rs-orbit-moon .rs-orbit-mark {font-size:clamp(33px,4.5vw,41px);}
+    .rs-orbit-depth .rs-orbit-mark {width:48%;aspect-ratio:1;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;animation:rsOrbitSpin 18s linear infinite;}
+    .rs-orbit-depth .rs-orbit-mark::before,.rs-orbit-depth .rs-orbit-mark::after {content:"";position:absolute;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;}
+    .rs-orbit-depth .rs-orbit-mark::before {inset:16%;transform:rotate(54deg);}
+    .rs-orbit-depth .rs-orbit-mark::after {inset:34%;transform:rotate(108deg);}
+    .rs-orbit-meeting .rs-orbit-mark {width:49%;aspect-ratio:1;}
+    .rs-orbit-meeting .rs-orbit-mark::before,.rs-orbit-meeting .rs-orbit-mark::after {content:"";position:absolute;top:12%;width:65%;height:76%;border:1px solid currentColor;border-radius:50%;}
+    .rs-orbit-meeting .rs-orbit-mark::before {left:0;transform:rotate(22deg);}
+    .rs-orbit-meeting .rs-orbit-mark::after {right:0;transform:rotate(-22deg);}
+    @keyframes rsOrbitSpin {to {transform:rotate(360deg);}}
+    @keyframes rsOrbitReverse {from {transform:rotate(-30deg);}to {transform:rotate(-390deg);}}
+    @keyframes rsOrbitBreath {0%,100% {opacity:.72;transform:scale(.94);}50% {opacity:1;transform:scale(1.05);}}
+    @media(max-width:650px) {
+      .rs-orbit-heading {gap:8px;margin-bottom:16px;}
+      .rs-orbit-heading h1 {font-size:clamp(27px,7vw,39px);line-height:1.15;}
+      .rs-orbit {width:54px;}
+      .rs-orbit-mark {font-size:30px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
+
+    .hero-minimal .logo-wrap {isolation:isolate;}
+    .hero-minimal .rs-orbit-logo {position:absolute;left:50%;top:3%;transform:translateX(-50%);width:86%;height:auto;aspect-ratio:1;z-index:3;overflow:visible;}
+    .rs-orbit-logo .rs-orbit-ring {inset:-1%;border-style:dashed;border-color:rgba(217,168,78,.64);animation-duration:52s;}
+    .rs-orbit-logo .rs-orbit-track {inset:9% -8%;border-color:rgba(217,168,78,.41);animation-duration:46s;}
+    .rs-orbit-logo .rs-orbit-inner {inset:6%;border-color:rgba(217,168,78,.18);}
+    .rs-orbit-logo .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 11px 3px rgba(240,206,130,.7);}
+    .offer-card .rs-orbit-heading {margin-bottom:9px;gap:8px;}
+    .offer-card .rs-orbit {width:clamp(40px,6vw,47px);}
+    .offer-card .rs-orbit-mark {font-size:24px;}
+    .offer-card .rs-orbit-moon .rs-orbit-mark {font-size:29px;}
+    @media(max-width:650px) {
+      .offer-card .rs-orbit-heading {gap:5px;}
+      .offer-card .rs-orbit-heading h3 {font-size:clamp(22px,6.1vw,29px);}
+      .offer-card .rs-orbit {width:39px;}
+    }
+
   </style>
 </head>
 
@@ -1081,6 +1130,7 @@
     <div class="hero-intro">
       <div class="logo-wrap">
         <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
+        <span class="rs-orbit rs-orbit-logo" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span></span>
       </div>
       <p class="hero-disciplines">Astrologie · Numerologie · Psychologie · Bewusstseinsarbeit</p>
       <h1>Alles beginnt in der Begegnung mit dir selbst.</h1>
@@ -1101,7 +1151,7 @@
         <div class="offer-art"><img class="offer-visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Orientierung · Klarheit · Entwicklung</div>
-        <h3>Monatsausblick</h3>
+        <div class="rs-orbit-heading"><h3>Monatsausblick</h3><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">☾</span></span></div>
         <p class="offer-tagline">Die Energien, die dich begleiten, und die Möglichkeiten, die sich dir eröffnen.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Individueller Monatsausblick als PDF</li><li id="monthly-offer-label" hidden></li>
@@ -1118,7 +1168,7 @@
         <div class="offer-art"><img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Dein innerer Kern · Selbsterkenntnis · Verkörperung</div>
-        <h3>Essenz-Reading</h3>
+        <div class="rs-orbit-heading"><h3>Essenz-Reading</h3><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark">✧</span></span></div>
         <p class="offer-tagline">Dein innerer Kern, deine einzigartige Energie und dein individuelles Potenzial.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Individuelles Reading als PDF</li>
@@ -1135,7 +1185,7 @@
         <div class="offer-art"><img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
-        <h3>Vertiefungsreading</h3>
+        <div class="rs-orbit-heading"><h3>Vertiefungsreading</h3><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span></div>
         <p class="offer-tagline">Die verborgene Struktur deiner Seele und deine tieferliegenden Kräfte.</p>
         <ul class="offer-detail offer-inclusions">
           <li>Weiterführende Tiefenanalyse als PDF</li>
@@ -1152,7 +1202,7 @@
         <div class="offer-art"><img class="offer-visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
         <div class="offer-card-body">
         <div class="offer-type">Bewusstsein · Verbindung · Transformation</div>
-        <h3>1:1-Session</h3>
+        <div class="rs-orbit-heading"><h3>1:1-Session</h3><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span></div>
         <p class="offer-tagline">Eine Begegnung auf Augenhöhe. Ein Raum für tiefgreifende Veränderung.</p>
         <ul class="offer-detail offer-inclusions">
           <li>60 Min. persönlicher 1:1-Austausch</li>

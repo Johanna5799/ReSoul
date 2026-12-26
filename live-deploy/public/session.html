@@ -122,6 +122,39 @@
       .product-scope {padding:12px 6% 30px;}
       .product-scope .booking-inline .panel {padding:24px 18px;}
     }
+  
+    /* ReSoul: dezente, rein dekorative Symbolwelt. Keine zusätzliche Bildfläche. */
+    .rs-orbit-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:20px;}
+    .rs-orbit-heading h1,.offer-card .rs-orbit-heading h3 {min-width:0;margin:0;overflow-wrap:anywhere;hyphens:auto;}
+    .rs-orbit {position:relative;display:grid;place-items:center;isolation:isolate;width:clamp(54px,7vw,72px);aspect-ratio:1;flex:none;color:var(--gold-light,#f0ce82);pointer-events:none;}
+    .rs-orbit-ring,.rs-orbit-track,.rs-orbit-inner {position:absolute;border:1px solid rgba(217,168,78,.52);border-radius:50%;box-sizing:border-box;}
+    .rs-orbit-ring {inset:5%;animation:rsOrbitSpin 27s linear infinite;}
+    .rs-orbit-ring::before,.rs-orbit-track::after {content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe5ad;box-shadow:0 0 7px 2px rgba(240,206,130,.65);}
+    .rs-orbit-ring::before {top:-2px;left:50%;}
+    .rs-orbit-track {inset:15% 0;border-color:rgba(217,168,78,.34);animation:rsOrbitReverse 35s linear infinite;}
+    .rs-orbit-track::after {right:-2px;top:50%;width:3px;height:3px;}
+    .rs-orbit-inner {inset:23%;border-color:rgba(217,168,78,.28);}
+    .rs-orbit-mark {position:relative;font:400 clamp(29px,4vw,36px)/1 Georgia,"Times New Roman",serif;color:var(--gold-light,#f0ce82);text-shadow:0 0 9px rgba(240,206,130,.6);animation:rsOrbitBreath 6s ease-in-out infinite;}
+    .rs-orbit-moon .rs-orbit-mark {font-size:clamp(33px,4.5vw,41px);}
+    .rs-orbit-depth .rs-orbit-mark {width:48%;aspect-ratio:1;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;animation:rsOrbitSpin 18s linear infinite;}
+    .rs-orbit-depth .rs-orbit-mark::before,.rs-orbit-depth .rs-orbit-mark::after {content:"";position:absolute;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;}
+    .rs-orbit-depth .rs-orbit-mark::before {inset:16%;transform:rotate(54deg);}
+    .rs-orbit-depth .rs-orbit-mark::after {inset:34%;transform:rotate(108deg);}
+    .rs-orbit-meeting .rs-orbit-mark {width:49%;aspect-ratio:1;}
+    .rs-orbit-meeting .rs-orbit-mark::before,.rs-orbit-meeting .rs-orbit-mark::after {content:"";position:absolute;top:12%;width:65%;height:76%;border:1px solid currentColor;border-radius:50%;}
+    .rs-orbit-meeting .rs-orbit-mark::before {left:0;transform:rotate(22deg);}
+    .rs-orbit-meeting .rs-orbit-mark::after {right:0;transform:rotate(-22deg);}
+    @keyframes rsOrbitSpin {to {transform:rotate(360deg);}}
+    @keyframes rsOrbitReverse {from {transform:rotate(-30deg);}to {transform:rotate(-390deg);}}
+    @keyframes rsOrbitBreath {0%,100% {opacity:.72;transform:scale(.94);}50% {opacity:1;transform:scale(1.05);}}
+    @media(max-width:650px) {
+      .rs-orbit-heading {gap:8px;margin-bottom:16px;}
+      .rs-orbit-heading h1 {font-size:clamp(27px,7vw,39px);line-height:1.15;}
+      .rs-orbit {width:54px;}
+      .rs-orbit-mark {font-size:30px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
+
   </style>
 </head>
 <body>
@@ -136,7 +169,7 @@
       <div class="hero-inner">
         <img class="visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" decoding="async">
         <div class="copy">
-          <h1>1:1-Session</h1>
+          <div class="rs-orbit-heading"><h1>1:1-Session</h1><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-orbit-mark"></span></span></div>
           <p class="lead" style="color:var(--cream)">Eine Begegnung auf Augenhöhe. Ein Raum für tiefgreifende Veränderung.</p>
           <p>In einer Begegnung, in der wir wirklich sein dürfen, kann sich etwas in uns öffnen, das bisher keinen Raum gefunden hat.</p>
           <p>Ich eröffne dir einen Raum, in dem du mit allem sein darfst, was dich innerlich bewegt. In dem wir gemeinsam dorthin schauen, wo deine Muster ihren Ursprung haben und unbewusste Dynamiken dein Erleben beeinflussen.</p>
