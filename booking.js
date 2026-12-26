@@ -10,12 +10,10 @@
   const now=new Date(),dateField=document.querySelector("#date");dateField.min="1900-01-01";dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
   const optional=key==="session";
   birth.hidden=false;
-  fields.forEach(x=>{x.required=!optional;x.disabled=optional&&x.id==="known";});
+  fields.forEach(x=>{x.required=!optional;});
   if(key==="essenz"||key==="vertiefung"){
     document.querySelector("#birth-note").textContent="Du kannst deine genaue oder ungefähre Geburtsuhrzeit eintragen.";
     document.querySelector('label[for="time"]').textContent="Geburtsuhrzeit (genau oder ungefähr) *";
-    const known=document.querySelector("#known");
-    known.required=false;known.disabled=true;known.closest("label").hidden=true;
   }
   if(optional){
     document.querySelector("#birth-heading").textContent="Deine Geburtsdaten (freiwillig)";
@@ -23,7 +21,6 @@
     document.querySelector('label[for="date"]').textContent="Geburtsdatum";
     document.querySelector('label[for="time"]').textContent="Geburtsuhrzeit";
     document.querySelector('label[for="place"]').textContent="Geburtsort und Land";
-    document.querySelector("#known").closest("label").hidden=true;
   }
   let ready=false,busy=false,testVersion=null,consentVersion=null;
   const startNow=document.querySelector("#start-now");
@@ -41,7 +38,7 @@
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(!ready||busy||!form.reportValidity())return;
     busy=true;update();status.textContent="Deine Buchung wird vorbereitet …";
-    const data=Object.fromEntries(new FormData(form));data.offer=key;data.birthConfirmed=document.querySelector("#known").checked;data.testConfirmed=document.querySelector("#test-confirm").checked;data.earlyStart=startNow.checked;data.startAck=startNow.checked;data.startChoice=startNow.checked?"early":"wait";delete data.startNow;data.consentVersion=consentVersion;data.legalVersion=testVersion;
+    const data=Object.fromEntries(new FormData(form));data.offer=key;data.testConfirmed=document.querySelector("#test-confirm").checked;data.earlyStart=startNow.checked;data.startAck=startNow.checked;data.startChoice=startNow.checked?"early":"wait";delete data.startNow;data.consentVersion=consentVersion;data.legalVersion=testVersion;
     try{
       const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const result=await response.json();if(!response.ok||!result.url)throw Error(result.error||"Bitte versuche es erneut.");
