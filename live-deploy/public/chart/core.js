@@ -58,6 +58,19 @@ function calculate(date,lat,lon,known=true,A=root.Astronomy){
  return {planets,aspects,angles:a};
 }
 function position(l){const total=Math.floor(norm(l)*60+1e-7),s=Math.floor(total/1800),degree=Math.floor((total%1800)/60),minute=total%60;return degree+"° "+String(minute).padStart(2,"0")+"′ "+signs[s];}
-const api={norm,signed,signs,signGlyphs,utcCandidates,calculate,position,house};
+// Chinese New Year dates (Gregorian MMDD, 1900-2099), generated from lunar-javascript 1.8.2.
+const chineseNewYear=[131,219,208,129,216,204,125,213,202,122,210,130,218,206,126,214,203,123,211,201,220,208,128,216,205,124,213,202,123,210,130,217,206,126,214,204,124,211,131,219,208,127,215,205,125,213,202,122,210,129,217,206,127,214,203,124,212,131,218,208,128,215,205,125,213,202,121,209,130,217,206,127,215,203,123,211,131,218,207,128,216,205,125,213,202,220,209,129,217,206,127,215,204,123,210,131,219,207,128,216,205,124,212,201,122,209,129,218,207,126,214,203,123,210,131,219,208,128,216,205,125,212,201,122,210,129,217,206,126,213,203,123,211,131,219,208,128,215,204,124,212,201,122,210,130,217,206,126,214,202,123,211,201,219,208,128,215,204,124,212,202,121,209,129,217,205,126,214,203,123,211,131,219,207,127,215,205,124,212,202,122,209,129,217,206,126,214,203,124,210,130,218,207,127,215,205,125,212,201,121];
+const animals=["Ratte","Büffel","Tiger","Hase","Drache","Schlange","Pferd","Ziege","Affe","Hahn","Hund","Schwein"];
+const elements=["Holz","Feuer","Erde","Metall","Wasser"];
+const digitSum=n=>[...String(n)].reduce((s,x)=>s+Number(x),0);
+function reduceNumber(n){while(n>9&&![11,22,33].includes(n))n=digitSum(n);return n;}
+function numberLabel(n){return n>9?n+"/"+digitSum(n):String(n);}
+function foundation(date){
+ const {a}=dateParts(date,"12:00"),[year,month,day]=a,life=reduceNumber(digitSum(date.replaceAll("-",""))),birth=reduceNumber(day);
+ const lunarYear=month*100+day<chineseNewYear[year-1900]?year-1:year;
+ const animal=((lunarYear-4)%12+12)%12,stem=((lunarYear-4)%10+10)%10,element=Math.floor(stem/2);
+ return {lunarYear,animal,element,chinese:(element===2?"Erd":elements[element])+"-"+animals[animal],birth,life,birthLabel:numberLabel(birth),lifeLabel:numberLabel(life)};
+}
+const api={norm,signed,signs,signGlyphs,utcCandidates,calculate,position,house,foundation};
 if(typeof module!=="undefined")module.exports=api;else root.ReSoulChart=api;
 })(globalThis);
