@@ -110,7 +110,7 @@ function attachmentPart(a,boundary){
  return ["--"+boundary,"Content-Type: "+a.mime+'; name="'+fallback+'"',"Content-Transfer-Encoding: base64","Content-Disposition: attachment; filename*=UTF-8''"+encodedFilename(a.name)+';'+"\r\n filename=\""+fallback+"\"","",wrap(a.b64)];
 }
 
-const paragraphs=s=>esc(s).split(/\n\s*\n/).map(x=>'<p style="margin:0 0 16px;line-height:1.6">'+x.replace(/\n/g,"<br>")+"</p>").join("");
+const paragraphs=s=>esc(s).split(/\n\s*\n/).map(x=>'<p style="margin:0 0 16px;line-height:1.6">'+x.replace(/https:\/\/re-soul\.de\/#community/g,'<a href="https://re-soul.de/#community" style="color:#664a25;text-decoration:underline">Zur ReSoul Community</a>').replace(/\n/g,"<br>")+"</p>").join("");
 export function makeNewsletterMail({to,subject,body,link,kind="campaign",attachments=[],firstName}){
  if(!validMailAddress(to)||typeof subject!=="string"||/[\r\n\x00]/.test(subject)||subject.length>160)throw Error("Invalid e-mail");
  if(!link.startsWith(origin+"/newsletter/"))throw Error("Invalid newsletter link");
@@ -263,9 +263,9 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
   }else if(action==="willkommen-entwurf"){
    const previous=await first(db,"SELECT id,subject,body FROM newsletter_campaigns WHERE state IN ('welcome','welcome-paused','welcome-retired') ORDER BY queued_at DESC LIMIT 1");
    const id=crypto.randomUUID(),t=now();
-   const oldAnnual=previous&&(/Jahresenergie 2027/i.test(previous.subject)||/Willkommensgeschenk erhältst du im Anhang/i.test(previous.body));
+   const oldAnnual=previous&&(/Jahresenergie 2027/i.test(previous.subject)||/Willkommensgeschenk erhältst du im Anhang/i.test(previous.body)||previous.body==="Schön, dass du hier bist.\n\nReSoul ist ein Raum für Selbsterkenntnis, Bewusstsein und persönliche Entwicklung. In meinem Newsletter teile ich mit dir Impulse, die dich dazu einladen, dir selbst bewusster zu begegnen und deinen eigenen Weg zu gestalten.\n\nIch freue mich, dich ein Stück auf deinem Weg zu begleiten.\n\nLiebe Grüße\nJohanna | ReSoul");
    const subject=previous&&!oldAnnual?previous.subject:"Willkommen bei ReSoul";
-   const body=previous&&!oldAnnual?previous.body:"Schön, dass du hier bist.\n\nReSoul ist ein Raum für Selbsterkenntnis, Bewusstsein und persönliche Entwicklung. In meinem Newsletter teile ich mit dir Impulse, die dich dazu einladen, dir selbst bewusster zu begegnen und deinen eigenen Weg zu gestalten.\n\nIch freue mich, dich ein Stück auf deinem Weg zu begleiten.\n\nLiebe Grüße\nJohanna | ReSoul";
+   const body=previous&&!oldAnnual?previous.body:"Schön, dass du hier bist.\n\nMit ReSoul möchte ich dich dazu einladen, dir selbst bewusster zu begegnen und die tieferen Zusammenhänge deines Lebens zu verstehen.\n\nIn meinem Newsletter erwarten dich Impulse rund um Bewusstsein, astrologische und numerologische Einblicke in die aktuellen Energien sowie Neuigkeiten und aktuelle Angebote von ReSoul.\n\nWenn du dir darüber hinaus Austausch und Verbindung wünschst, findest du mehr zur ReSoul Community auf WhatsApp in meinem Community-Bereich:\nhttps://re-soul.de/#community\n\nIch freue mich, dich ein Stück auf deinem Weg zu begleiten.\n\nLiebe Grüße\nJohanna | ReSoul";
    await run(db,"INSERT INTO newsletter_campaigns(id,subject,body,state,created_at) VALUES(?,?,?,'welcome-draft',?)",id,subject,body,t);return redirect(base+"?draft="+encodeURIComponent(id));
   }else if(action==="willkommen-aktivieren"){
    if(f.get("confirm")!=="yes"||!S.enabled||!env.WEBDE_APP_PASSWORD)return err("Bitte bestätige die Freigabe und aktiviere den Newsletter.");
