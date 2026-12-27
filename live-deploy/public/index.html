@@ -1268,7 +1268,7 @@
     .free-chart-entry {text-align:center;padding:56px 24px;background:radial-gradient(ellipse at 50% 20%,rgba(17,61,101,.36),transparent 72%),var(--night);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
     .free-chart-entry .section-title{font-size:clamp(28px,4vw,39px);margin:12px auto;}
     .free-chart-entry .section-text{margin:0 auto 22px;max-width:530px;}
-    .free-chart-entry .chart-radix-preview{margin:0 auto 15px;width:clamp(170px,25vw,220px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:7px;}
+    .free-chart-entry .chart-radix-preview{margin:12px auto 17px;width:clamp(170px,25vw,220px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:7px;}
     .chart-radix-preview svg{width:100%;height:auto;display:block;overflow:visible}
     .chart-radix-preview .radix-ring{fill:none;stroke:#c6a463;stroke-width:.7;opacity:.72}
     .chart-radix-preview .ring-0{stroke-dasharray:1.2 2.8;opacity:.58}
@@ -1286,11 +1286,6 @@
     .chart-radix-preview .trace-1{animation-delay:2.5s}
     .chart-radix-preview .trace-2{animation-delay:5s}
     .chart-radix-preview .radix-orbit-point{transform-origin:120px 120px;animation:radix-orbit 22s linear infinite;filter:drop-shadow(0 0 4px #f0ce82)}
-    .chart-radix-preview .radix-legend{display:flex;justify-content:center;gap:13px;font-size:10px;line-height:1.2;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
-    .radix-legend span{display:inline-flex;align-items:center;gap:4px}
-    .radix-legend i{display:inline-block;width:11px;height:1.5px;border-radius:2px}
-    .radix-legend .legend-opposition{background:#df9a8b}
-    .radix-legend .legend-sextile{background:#8fc0e2}
     @keyframes radix-trace{0%{stroke-dashoffset:1;opacity:0}8%{opacity:1}24%,43%{stroke-dashoffset:0;opacity:1}53%,100%{stroke-dashoffset:0;opacity:0}}
     @keyframes radix-orbit{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){.chart-radix-preview .radix-orbit-point,.chart-radix-preview .radix-trace{animation:none;stroke-dashoffset:0;opacity:.9}}
@@ -1454,6 +1449,7 @@
 
 
   <section class="free-chart-entry" aria-labelledby="free-chart-title">
+    <h2 class="section-title" id="free-chart-title">Entdecke dein Geburtshoroskop</h2>
     <figure class="chart-radix-preview" aria-label="Beispiel-Radix mit animierter Opposition und Sextilen">
       <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
         <defs><radialGradient id="preview-radix-glow"><stop offset="0" stop-color="#173d61" stop-opacity=".65"/><stop offset="1" stop-color="#071527" stop-opacity="0"/></radialGradient></defs>
@@ -1462,9 +1458,7 @@
         <line class="radix-link radix-opposition" x1="67.17" y1="150.50" x2="172.83" y2="89.50"/><line class="radix-trace radix-opposition trace-0" pathLength="1" x1="67.17" y1="150.50" x2="172.83" y2="89.50"/><line class="radix-link radix-sextile" x1="67.17" y1="150.50" x2="120.00" y2="181.00"/><line class="radix-trace radix-sextile trace-1" pathLength="1" x1="67.17" y1="150.50" x2="120.00" y2="181.00"/><line class="radix-link radix-sextile" x1="172.83" y1="89.50" x2="120.00" y2="59.00"/><line class="radix-trace radix-sextile trace-2" pathLength="1" x1="172.83" y1="89.50" x2="120.00" y2="59.00"/><circle class="radix-planet-dot" cx="67.17" cy="150.50" r="2"/><text class="radix-planet" x="59.38" y="155.00">☉</text><circle class="radix-planet-dot" cx="172.83" cy="89.50" r="2"/><text class="radix-planet" x="180.62" y="85.00">☽</text><circle class="radix-planet-dot" cx="120.00" cy="181.00" r="2"/><text class="radix-planet" x="120.00" y="190.00">♀</text><circle class="radix-planet-dot" cx="120.00" cy="59.00" r="2"/><text class="radix-planet" x="120.00" y="50.00">♂</text><circle class="radix-planet-dot" cx="172.83" cy="150.50" r="2"/><text class="radix-planet" x="180.62" y="155.00">♄</text><circle class="radix-planet-dot" cx="67.17" cy="89.50" r="2"/><text class="radix-planet" x="59.38" y="85.00">♃</text>
         <g class="radix-orbit-point"><circle cx="120" cy="11" r="2.6" fill="#fff1bc"/></g>
       </svg>
-      <figcaption class="radix-legend"><span><i class="legend-opposition"></i> Opposition</span><span><i class="legend-sextile"></i> Sextil</span></figcaption>
     </figure>
-    <h2 class="section-title" id="free-chart-title">Entdecke dein Geburtshoroskop</h2>
     <p class="section-text">Erfahre, welche Energien in dir angelegt sind. Berechne deine persönliche Radix und erhalte einen ersten Einblick in Sonne, Mond und Aszendent.</p>
     <a class="button" href="/geburtshoroskop.html">Mein Horoskop berechnen</a>
   </section>
