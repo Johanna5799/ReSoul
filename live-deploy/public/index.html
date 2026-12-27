@@ -552,9 +552,19 @@
       justify-content: center;
     }
 
-    .community-content .section-text {
-      margin-bottom: 30px;
+    #community .community-content .section-title {
+      font-size:clamp(26px,3vw,37px);
+      line-height:1.2;
+      margin-bottom:15px;
     }
+    #community .community-content .section-text {
+      font-size:14px;
+      line-height:1.65;
+      margin-bottom:24px;
+    }
+    #community .community-pending {cursor:default;opacity:.8}
+    #community .community-pending:hover {transform:none}
+    #community .community-status {font-size:12px;line-height:1.4;color:var(--muted);margin:9px 0 0}
 
     /* =========================
        ÜBER MICH
@@ -1517,9 +1527,8 @@
       </p>
 
       <div>
-        <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer" class="button">
-          Auf Instagram verbinden
-        </a>
+        <span class="button community-pending" role="button" aria-disabled="true">WhatsApp-Community beitreten</span>
+        <p class="community-status">Einladungslink folgt zum Start.</p>
       </div>
     </div>
   </section>
