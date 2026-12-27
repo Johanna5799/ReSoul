@@ -99,10 +99,17 @@ export async function newsletterPublic(req,env,url,{connect,siteReady,isolated})
  if(!confirm&&!unsub)return page("Newsletter","<p>Seite nicht gefunden.</p>",404);
  if(req.method!=="GET"&&req.method!=="POST")return page("Newsletter","<p>Anfrage nicht erlaubt.</p>",405);
  const f=req.method==="POST"?await readForm(req,2048):null;
- if(req.method==="POST"&&(req.headers.get("Origin")!==origin||!f))return page("Newsletter","<p>Anfrage nicht erlaubt.</p>",403);
+ // The unguessable single-use confirmation token is the credential; some mail webviews omit or null the Origin header.
+ if(req.method==="POST"&&(!f||(!confirm&&req.headers.get("Origin")!==origin)))return page("Newsletter","<p>Anfrage nicht erlaubt.</p>",403);
  const t=req.method==="POST"?f.get("t"):url.searchParams.get("t");
  if(!validToken(t))return page("Newsletter","<p>Dieser Link ist ungültig oder abgelaufen.</p>",400);
  const v=confirm?await hash(t):t;
+ // Browser-issued user-navigation signals distinguish a real click from ordinary URL prefetches.
+ const userNavigation=req.method==="GET"&&req.headers.get("Sec-Fetch-User")==="?1"&&req.headers.get("Sec-Fetch-Mode")==="navigate"&&req.headers.get("Sec-Fetch-Dest")==="document";
+ if(confirm&&(req.method==="POST"||userNavigation)){
+  const r=await run(db,"UPDATE newsletter_subscribers SET state='active',confirmed_at=?,confirm_hash=NULL WHERE confirm_hash=? AND state='pending' AND requested_at>=?",now(),v,now()-172800);
+  return page(changed(r)?"Willkommen bei ReSoul":"Newsletter",changed(r)?"<p>Deine Anmeldung ist bestätigt. Schön, dass du dabei bist!</p>":"<p>Dieser Link ist abgelaufen oder bereits verwendet.</p>");
+ }
  if(req.method==="GET"){
   const row=confirm?await first(db,"SELECT id FROM newsletter_subscribers WHERE confirm_hash=? AND state='pending' AND requested_at>=?",v,now()-172800):await first(db,"SELECT id FROM newsletter_subscribers WHERE unsubscribe_token=? AND email IS NOT NULL",v);
   if(!row)return page("Newsletter","<p>Dieser Link ist nicht mehr gültig oder wurde bereits verwendet.</p>");
@@ -113,10 +120,6 @@ export async function newsletterPublic(req,env,url,{connect,siteReady,isolated})
    return page("Einen Moment bitte",'<p>Deine Anmeldung wird bestätigt …</p><form method="post" action="/newsletter/bestaetigen" id="newsletter-confirm"><input type="hidden" name="t" value="'+esc(t)+'"><button>Falls nötig, Anmeldung abschließen</button></form><script nonce="'+nonce+'">function complete(){if(document.visibilityState==="visible"&&!navigator.webdriver){document.getElementById("newsletter-confirm").submit();}}if(document.visibilityState==="visible"){complete();}else{document.addEventListener("visibilitychange",complete,{once:true});}</script>',200,{"Referrer-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"});
   }
   return page("Newsletter abmelden",'<p>Möchtest du dich vom ReSoul-Newsletter abmelden?</p><form method="post" action="/newsletter/abmelden"><input type="hidden" name="t" value="'+esc(t)+'"><button>Jetzt abmelden</button></form>');
- }
- if(confirm){
-  const r=await run(db,"UPDATE newsletter_subscribers SET state='active',confirmed_at=?,confirm_hash=NULL WHERE confirm_hash=? AND state='pending' AND requested_at>=?",now(),v,now()-172800);
-  return page(changed(r)?"Willkommen bei ReSoul":"Newsletter",changed(r)?"<p>Deine Anmeldung ist bestätigt. Schön, dass du dabei bist!</p>":"<p>Dieser Link ist abgelaufen oder bereits verwendet.</p>");
  }
  const row=await first(db,"SELECT id FROM newsletter_subscribers WHERE unsubscribe_token=?",v);
  if(row)await db.batch([query(db,"UPDATE newsletter_subscribers SET state='unsubscribed',email=NULL,confirm_hash=NULL,unsubscribe_token=NULL,unsubscribed_at=? WHERE id=?",now(),row.id),query(db,"UPDATE newsletter_deliveries SET state='skipped',updated_at=? WHERE subscriber_id=? AND state='queued'",now(),row.id)]);
