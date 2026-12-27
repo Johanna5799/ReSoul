@@ -99,7 +99,6 @@ const asc=[
 "Andere können dir früh Verantwortung zutrauen, weil du gesammelt und verlässlich wirkst. Sie sehen dabei nicht unbedingt, wie viel Überwindung es dich manchmal kostet, dich verletzlich zu zeigen.",
 "Du kannst auf andere unabhängig oder schwer einzuordnen wirken. Du brauchst nicht das Gefühl, überall dazuzugehören, sondern Begegnungen, in denen deine Eigenart Platz hat.",
 "Du kannst mit einer leisen, empfänglichen Präsenz auf Menschen wirken. Gerade weil du dich auf unterschiedliche Atmosphären einstellen kannst, ist es wertvoll, deine eigenen Grenzen bewusst wahrzunehmen."];
-const houseTopics=["Identität und Selbstausdruck","Selbstwert und persönliche Ressourcen","Lernen und Kommunikation","Herkunft, Zuhause und innere Sicherheit","Kreativität, Lebensfreude und Ausdruck","Alltag, Fürsorge und Routinen","Beziehungen und Begegnung","Tiefe, Vertrauen und Wandlung","Sinn, Weltanschauung und Entwicklung","Berufung und öffentliche Rolle","Gemeinschaft, Netzwerke und Visionen","Rückzug, innere Welt und Verarbeitung"];
 function label(l){return C.signs[Math.floor(C.norm(l)/30)];}
 function point(l,r,start){const a=Math.PI-(l-start)*Math.PI/180;return [210+r*Math.cos(a),210+r*Math.sin(a)]}
 function wheel(r,unknown){
@@ -138,7 +137,7 @@ function wheel(r,unknown){
 }
 function row(name,pos,h,glyph=""){const el=E("div","table-row");const one=E("span","planet");if(glyph)one.append(E("b",null,glyph));one.append(document.createTextNode(name));el.append(one,E("span",null,pos),E("span",null,h||"—"));return el;}
 function card(name,glyph,value){const a=E("div","mini");a.append(E("div","glyph",glyph),E("span",null,name),E("strong",null,value));return a;}
-function reading(name,glyph,l,text,h){const d=E("article","reading");d.append(E("h3",null,glyph+" "+name+" · "+label(l)),E("p",null,text[Math.floor(C.norm(l)/30)]));if(h)d.append(E("p","house","Haus "+h+" · "+houseTopics[h-1]));return d;}
+function reading(name,glyph,l,text){const d=E("article","reading");d.append(E("h3",null,glyph+" "+name+" · "+label(l)),E("p",null,text[Math.floor(C.norm(l)/30)]));return d;}
 // One close major aspect; each pair has an individual supportive and challenging interpretation.
 const aspectPairs={
 "0-1":["Dein inneres Bedürfnis und das, was du bewusst willst, können sich gegenseitig stärken. Du findest leichter zu Entscheidungen, die sich auch emotional richtig anfühlen.","Vielleicht möchtest du etwas ganz anderes, als du in einem bestimmten Moment emotional brauchst. Du darfst beides ernst nehmen, statt dich innerlich für eine Seite zu entscheiden."],
@@ -185,19 +184,16 @@ function render(r,date,time,zone,unknown,ambigMoon){
  wheel(r,unknown);
  $("chart-note").textContent=unknown?"Ungefähre Planetenpositionen zur Ortszeit 12:00. Der Mond kann im Tagesverlauf sein Zeichen wechseln; keine Achsen oder Häuser.":a?"Tropischer Tierkreis · Placidus · geozentrisch":"Bei diesem polnahen Geburtsort zeigen wir keine Placidus-Häuser oder Achsen.";
  $("big-three").replaceChildren(card("Sonne","☉",label(p[0].longitude)),card("Mond","☽",ambigMoon?"Nicht eindeutig":label(p[1].longitude)),card("Aszendent","↑",a?label(a.asc):"Nicht berechnet"),card("Chin. Astrologie","◇",base.chinese),card("Geburtstagszahl","✦",base.birthLabel),card("Lebenszahl","✧",base.lifeLabel));
- const views=[reading("Deine Sonne","☉",p[0].longitude,sun,p[0].house)];
- if(!ambigMoon)views.push(reading("Dein Mond","☽",p[1].longitude,moon,p[1].house));
+ const views=[reading("Deine Sonne","☉",p[0].longitude,sun)];
+ if(!ambigMoon)views.push(reading("Dein Mond","☽",p[1].longitude,moon));
  else {const v=E("article","reading");v.append(E("h3",null,"☽ Dein Mond"),E("p",null,"An deinem Geburtstag wechselt der Mond möglicherweise sein Zeichen. Für eine eindeutige Deutung benötigen wir deine genaue Geburtsuhrzeit."));views.push(v);}
- if(a)views.push(reading("Dein Aszendent","↑",a.asc,asc,null));
+ if(a)views.push(reading("Dein Aszendent","↑",a.asc,asc));
  else{const v=E("article","reading");v.append(E("h3",null,"↑ Dein Aszendent"),E("p",null,unknown?"Der Aszendent hängt von der Geburtsuhrzeit ab. Mit einer genauen Uhrzeit können wir ihn berechnen.":"Für diesen polnahen Ort wird der Aszendent in dieser Version nicht berechnet."));views.push(v);}
  $("readings").replaceChildren(...views);
  const personal=personalAspect(r,unknown),feature=$("personal-aspect");feature.hidden=!personal;feature.replaceChildren();
- if(personal){feature.append(E("p","eyebrow","Ein Aspekt deiner Geburtskonstellation"),E("h3",null,personal.title),E("p","aspect-description",personal.description),E("p","aspect-orb","Orbis: "+personal.orb.toFixed(1).replace(".",",")+"° · ein erster Reflexionsimpuls"));}
+ if(personal){feature.append(E("p","eyebrow","Ein Aspekt deiner Geburtskonstellation"),E("h3",null,personal.title),E("p","aspect-description",personal.description));}
  $("positions").replaceChildren(row("Planet","Zeichen / Grad","Haus"),...p.map(x=>row(x.name,C.position(x.longitude),x.house?String(x.house):"",x.glyph)));
  if(a)$("positions").append(row("Aszendent",C.position(a.asc),"1","↑"),row("MC",C.position(a.mc),"10",""));
- $("house-details").hidden=!a;$("houses").replaceChildren(...(a?a.cusps.map((v,i)=>row("Haus "+(i+1),C.position(v),"")):[]));
- $("aspects").replaceChildren(...r.aspects.slice().sort((x,y)=>x.orb-y.orb).map(x=>row(p[x.i].name+" – "+p[x.j].name,x.type,x.orb.toFixed(1).replace(".",",")+"°")));
- if(!r.aspects.length)$("aspects").append(E("p","muted","Keine Aspekte innerhalb der berücksichtigten Orben."));
  $("results").hidden=false;$("result-title").focus({preventScroll:true});$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 $("chart-form").addEventListener("submit",ev=>{
