@@ -102,7 +102,7 @@ const asc=[
 function label(l){return C.signs[Math.floor(C.norm(l)/30)];}
 function point(l,r,start){const a=Math.PI-(l-start)*Math.PI/180;return [210+r*Math.cos(a),210+r*Math.sin(a)]}
 function wheel(r,unknown){
- const start=r.angles?.asc||0,svg=S("svg",{viewBox:"0 0 420 420",role:"img","aria-label":unknown?"Tierkreis mit ungefähren Planetenpositionen":"Radix mit Tierkreis, Planeten, Achsen und zwölf Häusern"});
+ const start=r.angles?.asc||0,svg=S("svg",{viewBox:"0 0 420 420",class:"animated-personal-radix",role:"img","aria-label":unknown?"Tierkreis mit ungefähren Planetenpositionen":"Radix mit Tierkreis, Planeten, Achsen und zwölf Häusern"});
  svg.append(S("title",{},"Dein astrologischer Tierkreis"));
  const circle=(r,stroke,width=.7,fill="none")=>svg.append(S("circle",{cx:210,cy:210,r,fill,stroke,"stroke-width":width}));
  const line=(p,q,stroke,width=.7,opacity=1)=>svg.append(S("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke,"stroke-width":width,opacity}));
@@ -125,7 +125,11 @@ function wheel(r,unknown){
  ];
  for(let i=0;i<12;i++){const pos=point(i*30+15,185,start);const g=S("g",{transform:"translate("+(pos[0]-10)+" "+(pos[1]-10)+") scale(.83)",fill:"none",stroke:"#f1d291","stroke-width":1.55,"stroke-linecap":"round","stroke-linejoin":"round"});g.append(S("path",{d:zodiacPaths[i]}));svg.append(g);}
  if(r.angles)r.angles.cusps.forEach((v,i)=>{const axis=i%3===0;line(point(v,89,start),point(v,171,start),axis?"#f1d291":"#8a7753",axis?1.25:.65,.86);txt(point(v+C.norm(r.angles.cusps[(i+1)%12]-v)/2,98,start),String(i+1),"#c9b48c",10);if(axis)txt(point(v,162,start),["AC","IC","DC","MC"][i/3],"#f4d18c",9,"bold");});
- r.aspects.forEach(a=>{if(a.angle===0)return;const color=[60,120].includes(a.angle)?"#77a9cd":"#d98d85";line(point(r.planets[a.i].longitude,76,start),point(r.planets[a.j].longitude,76,start),color,a.orb<3?1:.6,.53);});
+ // Reveal the actual calculated aspect lines, without moving any astronomical positions.
+ const visibleAspects=r.aspects.filter(a=>a.angle!==0).slice().sort((a,b)=>a.orb-b.orb);
+ visibleAspects.forEach((a,i)=>{const color=[60,120].includes(a.angle)?"#77a9cd":"#d98d85",p=point(r.planets[a.i].longitude,76,start),q=point(r.planets[a.j].longitude,76,start);
+ svg.append(S("line",{class:"personal-aspect-line aspect-phase-"+Math.min(5,Math.floor(i*6/Math.max(1,visibleAspects.length))),x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:color,"stroke-width":a.orb<3?1:.6,opacity:.65,pathLength:1,"stroke-linecap":"round"}));});
+
  // Spread neighbouring labels around the ring without changing their actual marked longitude.
  const p=r.planets.map((x,i)=>({i,l:C.norm(x.longitude)})).sort((a,b)=>a.l-b.l);
  let largest=-1,cut=0;p.forEach((x,i)=>{const gap=C.norm(p[(i+1)%p.length].l-x.l);if(gap>largest){largest=gap;cut=(i+1)%p.length;}});
@@ -133,6 +137,10 @@ function wheel(r,unknown){
  const vals=order.map(x=>base+C.norm(x.l-base)),spaced=vals.slice();for(let i=1;i<spaced.length;i++)spaced[i]=Math.max(spaced[i],spaced[i-1]+12.5);
  const shift=spaced.reduce((s,v,i)=>s+v-vals[i],0)/spaced.length;
  order.forEach((x,i)=>{const actual=x.l,shown=spaced[i]-shift,planet=r.planets[x.i];line(point(actual,151,start),point(shown,125,start),"#c0a36a",.7,.8);svg.append(S("circle",{cx:point(actual,151,start)[0],cy:point(actual,151,start)[1],r:1.75,fill:"#f1d291"}));txt(point(shown,119,start),planet.glyph,"#f8dfaa",19);});
+ // Decorative orbit deliberately outside the zodiac scale, not a planet marker.
+ const orbit=S("g",{class:"personal-radix-orbit","aria-hidden":"true"});
+ orbit.append(S("path",{d:"M 210 6 A 204 204 0 0 0 130 22.35",fill:"none",stroke:"#d7b866","stroke-width":.8,opacity:.48,"stroke-linecap":"round"}),S("circle",{cx:210,cy:6,r:2.6,fill:"#fff1bb",class:"personal-radix-light"}));
+ svg.append(orbit);
  $("wheel").replaceChildren(svg);
 }
 function row(name,pos,h,glyph=""){const el=E("div","table-row");const one=E("span","planet");if(glyph)one.append(E("b",null,glyph));one.append(document.createTextNode(name));el.append(one,E("span",null,pos),E("span",null,h||"—"));return el;}

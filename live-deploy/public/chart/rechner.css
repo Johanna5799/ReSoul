@@ -13,3 +13,21 @@ main{max-width:900px;margin:auto;padding:0 24px 60px}.hero{text-align:center;pad
 
 /* Secondary foundation values are intentionally quieter than the big three. */
 .big-three .mini:nth-child(n+4){background:transparent;padding:10px 4px 9px;border-color:rgba(196,166,109,.22)}.big-three .mini:nth-child(n+4) .glyph{font-size:17px;line-height:1.15;opacity:.78}.big-three .mini:nth-child(n+4) strong{font-size:clamp(14px,2.4vw,18px)}.big-three .mini:nth-child(n+4) span{font-size:10px}@media(max-width:360px){.big-three .mini:nth-child(n+4) span{font-size:9px}}
+
+/* A personal radix builds up once; only the outer decorative light keeps moving. */
+#wheel .animated-personal-radix{overflow:visible}
+#wheel .personal-aspect-line{stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+#wheel .personal-aspect-line{animation:personal-aspect-draw 1.15s ease-out both}
+#wheel .aspect-phase-0{animation-delay:.15s}
+#wheel .aspect-phase-1{animation-delay:.35s}
+#wheel .aspect-phase-2{animation-delay:.55s}
+#wheel .aspect-phase-3{animation-delay:.75s}
+#wheel .aspect-phase-4{animation-delay:.95s}
+#wheel .aspect-phase-5{animation-delay:1.15s}
+#wheel .personal-radix-orbit{transform-origin:210px 210px;animation:personal-radix-orbit 26s linear infinite}
+#wheel .personal-radix-light{filter:drop-shadow(0 0 4px #f0ce82)}
+}
+@keyframes personal-aspect-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes personal-radix-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#wheel .personal-aspect-line,#wheel .personal-radix-orbit{animation:none;stroke-dashoffset:0}}
