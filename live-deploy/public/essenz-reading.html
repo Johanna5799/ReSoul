@@ -490,6 +490,20 @@
       .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {font-size:15px;line-height:1.5;}
       .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {font-size:17px;}
     }
+  
+    /* Gut erkennbare, komfortabel bedienbare Reading-Aufklappleisten. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-size:19px;line-height:1.35;padding:13px 15px;min-height:54px;gap:12px;
+      background:rgba(16,42,66,.30);
+    }
+    .product-scope .benefit-disclosure summary::after,.product-scope .scope-disclosure summary::after {
+      width:10px;height:10px;border-width:1.75px;margin-right:4px;
+    }
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+        font-size:18px;padding:12px 13px;
+      }
+    }
   </style>
 </head>
 <body>
