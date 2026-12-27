@@ -20,3 +20,5 @@ export function renderBookingEmail({firstName,offer,receiptNo,manual=false,offer
 }
 
 
+
+export {LOGO_BASE64 as newsletterLogo};

@@ -76,3 +76,5 @@ export function makeLiveMessage({number,offer,first_name,pdf_base64,snapshot_jso
  "--"+mixed+"--",""];
  return {message:lines.join("\r\n"),id};
 }
+
+export {sender as newsletterSender};

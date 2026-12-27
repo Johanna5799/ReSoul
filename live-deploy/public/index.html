@@ -1251,6 +1251,19 @@
       #angebote .offers-head .section-title {font-size:28px;}
       #angebote .offers-head .section-text {font-size:14px;line-height:1.55;}
     }
+  
+    /* ReSoul-Newsletter in der vorhandenen goldenen Glocke. */
+    .newsletter-panel {width:min(350px,90vw);max-height:calc(100dvh - 100px);overflow-y:auto;}
+    .newsletter-form {margin-top:14px;}
+    .newsletter-form fieldset {border:0;padding:0;margin:0;min-width:0;}
+    .newsletter-form label {display:block;font-size:13px;color:var(--cream);margin:0 0 6px;}
+    .newsletter-form input[type=email] {width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#071321;color:var(--cream);font:inherit;font-size:15px;margin-bottom:12px;}
+    .newsletter-form .newsletter-consent {display:flex;align-items:flex-start;gap:8px;line-height:1.45;margin-bottom:14px;font-size:12px;color:var(--muted);}
+    .newsletter-form input[type=checkbox] {flex:none;accent-color:var(--gold-light);width:16px;height:16px;margin:2px 0 0;}
+    .newsletter-form .button {width:100%;font-size:14px;min-height:44px;padding:10px 12px;}
+    .newsletter-form fieldset:disabled .button {opacity:.5;cursor:default;}
+    .newsletter-form .newsletter-note {font-size:12px;line-height:1.4;margin-top:9px;}
+    .newsletter-form a {color:var(--gold-light);text-decoration:underline;}
   </style>
 </head>
 
@@ -1264,7 +1277,18 @@
           <summary class="nav-control" aria-label="Newsletter"><span class="nav-bell-icon" aria-hidden="true"></span></summary>
           <div class="nav-panel newsletter-panel">
             <h2>ReSoul-Newsletter</h2>
-            <p>Der Newsletter ist in Vorbereitung. Bald kannst du dich hier anmelden.</p>
+            <p>Wöchentliche Impulse für mehr Bewusstsein, astrologische Themen und Neuigkeiten von ReSoul.</p>
+            <form method="post" action="/newsletter/anmelden" class="newsletter-form">
+              <fieldset id="newsletter-fields" disabled>
+                <label for="newsletter-email">Deine E-Mail-Adresse</label>
+                <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="deine@email.de">
+                <label class="newsletter-consent"><input type="checkbox" name="consent" value="yes" required><span>Ich möchte den wöchentlichen ReSoul-Newsletter mit Bewusstseinsimpulsen, astrologischen Themen, Neuigkeiten und Angeboten per E-Mail erhalten. Ich kann mich jederzeit abmelden.</span></label>
+                <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <button class="button" type="submit">Newsletter abonnieren</button>
+              </fieldset>
+              <p class="newsletter-note" id="newsletter-status" aria-live="polite">Die Anmeldung ist noch nicht freigeschaltet.</p>
+              <p class="newsletter-note">Weitere Informationen im <a href="/datenschutz.html">Datenschutz</a>.</p>
+            </form>
           </div>
         </details>
         <details class="nav-popover">
@@ -1627,6 +1651,7 @@
     })();
   </script>
 <script>fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{const el=document.getElementById("monthly-offer-label");if(d?.monthlyPeriod?.label&&el){el.textContent="Buchbar für "+d.monthlyPeriod.label;el.hidden=false;}}).catch(()=>{});</script>
+<script>fetch("/api/newsletter-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.enabled===true){document.getElementById("newsletter-fields").disabled=false;document.getElementById("newsletter-status").textContent="Du erhältst zunächst eine Bestätigungsmail.";}}).catch(()=>{});</script>
 </body>
 </html>
 
