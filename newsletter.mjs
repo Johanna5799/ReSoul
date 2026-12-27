@@ -16,7 +16,10 @@ const schemas=[
  "CREATE TABLE IF NOT EXISTS newsletter_campaigns(id TEXT PRIMARY KEY,subject TEXT NOT NULL,body TEXT NOT NULL,state TEXT NOT NULL,created_at INTEGER NOT NULL,queued_at INTEGER)",
  "CREATE TABLE IF NOT EXISTS newsletter_deliveries(campaign_id TEXT NOT NULL,subscriber_id TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'queued',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,stage TEXT,PRIMARY KEY(campaign_id,subscriber_id))",
  "CREATE INDEX IF NOT EXISTS newsletter_delivery_queue ON newsletter_deliveries(state,created_at)",
- "CREATE TABLE IF NOT EXISTS newsletter_rate(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires_at INTEGER NOT NULL)"
+ "CREATE TABLE IF NOT EXISTS newsletter_rate(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires_at INTEGER NOT NULL)",
+ "CREATE TABLE IF NOT EXISTS newsletter_attachments(id TEXT PRIMARY KEY,campaign_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,size INTEGER NOT NULL,created_at INTEGER NOT NULL)",
+ "CREATE INDEX IF NOT EXISTS newsletter_attachment_campaign ON newsletter_attachments(campaign_id)",
+ "CREATE TABLE IF NOT EXISTS newsletter_attachment_chunks(attachment_id TEXT NOT NULL,part INTEGER NOT NULL,b64 TEXT NOT NULL,PRIMARY KEY(attachment_id,part))"
 ];
 const query=(db,sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
 const run=(db,sql,...args)=>query(db,sql,...args).run();
@@ -53,8 +56,52 @@ async function readForm(req,max=30000){
 }
 const b64=s=>{let out="";const b=new TextEncoder().encode(s);for(let i=0;i<b.length;i+=8192)out+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(out)};
 const wrap=s=>s.match(/.{1,76}/g)?.join("\r\n")||"";
+
+const attachmentMax=5*1024*1024,chunkSize=600*1024;
+const acceptedMimes=["application/pdf","image/png","image/jpeg"];
+const fileSize=n=>n>=1024*1024?(n/(1024*1024)).toFixed(2)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+async function attachmentForm(req){
+ const type=req.headers.get("Content-Type")||"";
+ if(!type.startsWith("multipart/form-data;")||Number(req.headers.get("Content-Length")||0)>attachmentMax+65536)return null;
+ const reader=req.body?.getReader();if(!reader)return null;
+ let size=0;const chunks=[];
+ try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>attachmentMax+65536){await reader.cancel();return null;}chunks.push(value);}}
+ finally{reader.releaseLock();}
+ try{return await new Response(new Blob(chunks),{headers:{"Content-Type":type}}).formData();}catch{return null;}
+}
+const bytes64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);};
+function fileMime(name,b){
+ const lower=name.toLowerCase();
+ if(lower.endsWith(".pdf")&&b.length>=5&&String.fromCharCode(...b.slice(0,5))==="%PDF-")return "application/pdf";
+ if(lower.endsWith(".png")&&b.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))return "image/png";
+ if(/\.(jpg|jpeg)$/.test(lower)&&b.length>=3&&b[0]===255&&b[1]===216&&b[2]===255)return "image/jpeg";
+ return null;
+}
+const fileName=s=>String(s||"").normalize("NFC").replace(/[\x00-\x1f\x7f/\\]/g,"_").trim().slice(-100);
+const attachmentMeta=(db,id)=>rows(db,"SELECT id,name,mime,size FROM newsletter_attachments WHERE campaign_id=? ORDER BY created_at,id",id);
+async function loadAttachments(db,id){
+ // Existing newsletters from before the enhancement remain deliverable.
+ if(!await first(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='newsletter_attachments'"))return [];
+ const meta=await attachmentMeta(db,id),out=[];
+ if(meta.length>3||meta.reduce((n,a)=>n+a.size,0)>attachmentMax)throw Error("Attachment limit");
+ for(const a of meta){
+  const parts=await rows(db,"SELECT part,b64 FROM newsletter_attachment_chunks WHERE attachment_id=? ORDER BY part",a.id);
+  if(!acceptedMimes.includes(a.mime)||parts.length!==Math.ceil(a.size/chunkSize)||parts.some((p,i)=>p.part!==i))throw Error("Missing attachment data");
+  const b64=parts.map(p=>p.b64).join("");
+  if(b64.length!==4*Math.ceil(a.size/3))throw Error("Incorrect attachment length");
+  out.push({...a,b64});
+ }
+ return out;
+}
+const encodedFilename=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+function attachmentPart(a,boundary){
+ const fallback=a.name.replace(/[^A-Za-z0-9._ -]/g,"_").slice(-100)||"ReSoul-Datei";
+ if(!acceptedMimes.includes(a.mime)||typeof a.b64!=="string"||!a.b64)throw Error("Invalid attachment");
+ return ["--"+boundary,"Content-Type: "+a.mime+'; name="'+fallback+'"',"Content-Transfer-Encoding: base64","Content-Disposition: attachment; filename*=UTF-8''"+encodedFilename(a.name)+';'+"\r\n filename=\""+fallback+"\"","",wrap(a.b64)];
+}
+
 const paragraphs=s=>esc(s).split(/\n\s*\n/).map(x=>'<p style="margin:0 0 16px;line-height:1.6">'+x.replace(/\n/g,"<br>")+"</p>").join("");
-export function makeNewsletterMail({to,subject,body,link,kind="campaign"}){
+export function makeNewsletterMail({to,subject,body,link,kind="campaign",attachments=[]}){
  if(!validMailAddress(to)||typeof subject!=="string"||/[\r\n\x00]/.test(subject)||subject.length>160)throw Error("Invalid e-mail");
  if(!link.startsWith(origin+"/newsletter/"))throw Error("Invalid newsletter link");
  const confirmation=kind==="confirm";
@@ -62,15 +109,16 @@ export function makeNewsletterMail({to,subject,body,link,kind="campaign"}){
  const action=confirmation?"Anmeldung bestätigen":kind==="test"?"Nur Vorschau – keine Abmeldung":"Newsletter abmelden";
  const html='<html lang="de"><body style="margin:0;background:#f3efe6;font:16px Arial;color:#142338"><div style="max-width:620px;margin:auto;background:#fff"><div style="background:#061528;text-align:center;padding:20px"><img src="cid:'+logoCid+'" width="144" height="144" alt="ReSoul" style="display:block;margin:auto;color:#edcc86;font:normal 26px Georgia,serif"></div><div style="padding:24px"><h1 style="font:normal 26px Georgia;color:#664a25">'+esc(subject)+'</h1>'+paragraphs(body)+(confirmation?'<p style="margin:22px 0"><a style="color:#664a25;text-decoration:underline" href="'+esc(link)+'">'+action+'</a></p>':'')+'<div style="font-size:12px;line-height:1.6;color:#516174;margin-top:28px;padding-top:12px;border-top:1px solid #e6dfd1"><div>ReSoul · Johanna Hamann · <a style="color:#516174;text-decoration:underline" href="'+origin+'/impressum.html">Impressum</a> · <a style="color:#516174;text-decoration:underline" href="'+origin+'/datenschutz.html">Datenschutz</a></div>'+(confirmation?'':kind==="test"?'<div style="margin-top:5px">Newsletter abmelden (Vorschau)</div>':'<div style="margin-top:5px"><a style="font-size:12px;color:#516174;text-decoration:underline" href="'+esc(link)+'">Newsletter abmelden</a></div>')+'</div></div></div></body></html>';
  const plain=subject+"\n\n"+body+"\n\n"+action+": "+link+"\n\nReSoul · Johanna Hamann\n"+origin+"/impressum.html\n"+origin+"/datenschutz.html";
- const related="rs_"+token(),alt="rs_"+token();
+ const related="rs_"+token(),alt="rs_"+token(),mixed="rs_"+token();
  const part=(type,text,cid="")=>"Content-Type: "+type+"; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n"+(cid?"Content-ID: <"+cid+">\r\n":"")+"\r\n"+wrap(b64(text));
  return ["From: ReSoul <"+newsletterSender+">","To: "+to,"Subject: =?UTF-8?B?"+b64(subject)+"?=","Date: "+new Date().toUTCString(),"Message-ID: <"+mailId+"@web.de>","MIME-Version: 1.0",...(kind==="campaign"?["List-Unsubscribe: <"+link+">"]:[]),
+ ...(attachments.length?['Content-Type: multipart/mixed; boundary="'+mixed+'"',"","--"+mixed]:[]),
  'Content-Type: multipart/alternative; boundary="'+alt+'"',"",
  "--"+alt,part("text/plain",plain),
  "--"+alt,'Content-Type: multipart/related; boundary="'+related+'"; type="text/html"; start="<'+htmlCid+'>"',"",
  "--"+related,part("text/html",html,htmlCid),
  "--"+related,'Content-Type: image/jpeg; name="resoul-logo.jpg"',"Content-Transfer-Encoding: base64","Content-ID: <"+logoCid+">",'Content-Disposition: inline; filename="resoul-logo.jpg"',"",wrap(newsletterLogo),"--"+related+"--",
- "--"+alt+"--",""].join("\r\n");
+ "--"+alt+"--",...(attachments.length?[...attachments.flatMap(a=>attachmentPart(a,mixed)),"--"+mixed+"--"]:[]),""].join("\r\n");
 }
 const page=(title,body,status=200,extraHeaders={})=>new Response('<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | ReSoul</title><style>body{background:#020812;color:#f5ecdc;font:16px/1.6 Arial,sans-serif;margin:0}main{max-width:540px;margin:12vh auto;padding:24px}h1{font:normal 30px Georgia;color:#edcc86}button{background:#edcc86;color:#071321;border:0;border-radius:22px;padding:12px 20px;font:bold 16px Arial;cursor:pointer}a{color:#edcc86}</style><main><h1>'+esc(title)+'</h1>'+body+'<p><a href="/">Zurück zu ReSoul</a></p></main></html>',{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",...extraHeaders}});
 const signupResult=()=>page("Fast geschafft!", "<p>Bitte bestätige deine Anmeldung über den Link in deiner Bestätigungsmail.</p><p>Schau auch im Spam-Ordner nach, falls du die E-Mail nicht findest. Wenn du bereits angemeldet bist, musst du nichts weiter tun.</p>");
@@ -136,6 +184,17 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
  const err=message=>render('<p class="notice">'+esc(message)+'</p><p><a style="color:#edcc86" href="'+base+'">Zurück zum Newsletter</a></p>',400);
  const S=await settings(db);
  if(reqMethod==="POST"){
+  if(action==="dateien"){
+   const f=await attachmentForm(req);if(!f)return err("Die Datei ist zu groß oder konnte nicht gelesen werden. Maximal 5 MB insgesamt.");
+   const campaignId=f.get("id"),file=f.get("attachment");
+   if(typeof campaignId!=="string"||!file||typeof file==="string"||file.size<1||file.size>attachmentMax)return err("Bitte wähle eine PDF-, PNG- oder JPG-Datei bis 5 MB.");
+   const name=fileName(file.name),bytes=new Uint8Array(await file.arrayBuffer()),mime=fileMime(name,bytes);
+   if(!mime)return err("Bitte lade eine gültige PDF-, PNG- oder JPG-Datei hoch.");
+   const id=crypto.randomUUID(),t=now(),statements=[query(db,"INSERT INTO newsletter_attachments(id,campaign_id,name,mime,size,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM newsletter_campaigns WHERE id=? AND state='draft') AND (SELECT COUNT(*) FROM newsletter_attachments WHERE campaign_id=?)<3 AND (SELECT COALESCE(SUM(size),0) FROM newsletter_attachments WHERE campaign_id=?)+?<=?",id,campaignId,name,mime,file.size,t,campaignId,campaignId,campaignId,file.size,attachmentMax)];
+   for(let p=0;p<bytes.length;p+=chunkSize)statements.push(query(db,"INSERT INTO newsletter_attachment_chunks(attachment_id,part,b64) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM newsletter_attachments WHERE id=?)",id,p/chunkSize,bytes64(bytes.subarray(p,p+chunkSize)),id));
+   const written=await db.batch(statements);if(!changed(written[0]))return err("Der Entwurf ist nicht mehr bearbeitbar oder es sind bereits 3 Dateien bzw. 5 MB erreicht.");
+   return redirect(base+"?draft="+encodeURIComponent(campaignId));
+  }
   const f=await readForm(req);if(!f)return err("Ungültige Eingabe.");
   if(action==="test"){
    if(!env.WEBDE_APP_PASSWORD)return err("Die ReSoul-Mailanbindung ist nicht eingerichtet.");
@@ -144,6 +203,20 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
    const msg=makeNewsletterMail({to:newsletterSender,subject:"ReSoul-Newsletter · Testmail",body:"Das ist deine private Newsletter-Testmail. Sie wurde nur an deine eigene ReSoul-Adresse verschickt. Prüfe Logo, Darstellung und Text.",link:origin+"/newsletter/abmelden?t="+token(),kind:"test"});
    const sent=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,newsletterSender);
    await run(db,"UPDATE newsletter_settings SET test_state=? WHERE id=1",sent.state);
+  }else if(action==="datei-entfernen"){
+   const id=f.get("attachmentId"),campaignId=f.get("id");
+   await db.batch([query(db,"DELETE FROM newsletter_attachment_chunks WHERE attachment_id=? AND EXISTS(SELECT 1 FROM newsletter_attachments a JOIN newsletter_campaigns c ON c.id=a.campaign_id WHERE a.id=? AND c.id=? AND c.state='draft')",id,id,campaignId),query(db,"DELETE FROM newsletter_attachments WHERE id=? AND campaign_id=? AND EXISTS(SELECT 1 FROM newsletter_campaigns WHERE id=? AND state='draft')",id,campaignId,campaignId)]);
+   return redirect(base+"?draft="+encodeURIComponent(campaignId));
+  }else if(action==="test-entwurf"){
+   if(!env.WEBDE_APP_PASSWORD)return err("Die ReSoul-Mailanbindung ist nicht eingerichtet.");
+   const c=await first(db,"SELECT id,subject,body FROM newsletter_campaigns WHERE id=? AND state='draft'",f.get("id"));
+   if(!c||f.get("confirm")!=="yes")return err("Bitte bestätige den einzelnen Testversand.");
+   const hour=Math.floor(now()/3600);
+   if(await limited(db,"admin-draft-test:"+hour,5,(hour+1)*3600))return err("Das Testlimit ist erreicht. Bitte versuche es später erneut.");
+   const attachments=await loadAttachments(db,c.id);
+   const msg=makeNewsletterMail({to:newsletterSender,subject:"[TEST] "+c.subject,body:c.body,link:origin+"/newsletter/abmelden?t="+token(),kind:"test",attachments});
+   const sent=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,newsletterSender);
+   return render('<p class="notice">'+(sent.state==="sent"?"Dein Entwurf inklusive Anhängen wurde vom Mailserver angenommen. Bitte prüfe dein Postfach.":"Der Testversand konnte nicht eindeutig bestätigt werden. Bitte prüfe dein Postfach.")+'</p><p><a style="color:#edcc86" href="'+base+'?draft='+esc(c.id)+'">Zurück zum Entwurf</a></p>');
   }else if(action==="test-abmeldung"){
    if(!env.WEBDE_APP_PASSWORD||!S.enabled||f.get("confirm")!=="yes")return err("Bitte aktiviere den Newsletter und bestätige den einzelnen Testversand.");
    const sub=await first(db,"SELECT email,unsubscribe_token FROM newsletter_subscribers WHERE id=? AND state='active' AND email IS NOT NULL",f.get("id"));
@@ -190,6 +263,13 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
  const activeSubs=subs.filter(s=>s.state==="active");
  if(activeSubs.length)body+='<div class="order"><h2>Abmeldung testen</h2><p class="muted">Sende eine einzelne Nachricht mit einem echten Abmeldelink an deine eigene bestätigte Testadresse. Ein Klick auf diesen Link und die Bestätigung beenden die Anmeldung tatsächlich.</p><form method="post" action="'+base+'/test-abmeldung"><label for="newsletter-test-id">Bestätigte Testadresse</label><select id="newsletter-test-id" name="id" required style="width:100%;margin:8px 0 12px"><option value="">Bitte auswählen</option>'+activeSubs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.email)+'</option>').join("")+'</select><label><input type="checkbox" name="confirm" value="yes" required> Ich bestätige, dass dies meine eigene Testadresse ist.</label><button '+(S.enabled?"":"disabled")+'>Abmeldetest senden</button></form></div>';
  body+='<div class="order"><h2>'+(draft?"Entwurf bearbeiten":"Newsletter schreiben")+'</h2><form method="post" action="'+base+'/entwurf">'+(draft?field("id",draft.id):"")+'<label for="subject">Betreff</label><input id="subject" name="subject" required maxlength="120" value="'+esc(draft?.subject||"")+'"><label for="body">Dein Newsletter</label><textarea id="body" name="body" rows="12" maxlength="10000" required style="width:100%;margin:8px 0 16px;padding:12px;background:#071321;color:#f5ecdc;border:1px solid #665637;border-radius:8px;font:inherit">'+esc(draft?.body||"")+'</textarea><button>Entwurf speichern und ansehen</button></form></div>';
+ if(draft){
+  const attachments=await attachmentMeta(db,draft.id),totalSize=attachments.reduce((n,a)=>n+a.size,0);
+  body+='<div class="order"><h2>Dateianhänge</h2><p class="muted">PDF, PNG oder JPG · bis zu 3 Dateien, insgesamt maximal 5 MB. Speichere nur Dateien, die du mit allen Abonnenten teilen möchtest.</p>'+
+    (attachments.map(a=>'<div style="border-top:1px solid #665637;padding:12px 0"><strong>'+esc(a.name)+'</strong><p class="muted">'+fileSize(a.size)+'</p>'+button("datei-entfernen","Datei entfernen",field("id",draft.id)+field("attachmentId",a.id))+'</div>').join("")||'<p class="muted">Noch keine Anhänge.</p>')+
+    (attachments.length<3&&totalSize<attachmentMax?'<form method="post" enctype="multipart/form-data" action="'+base+'/dateien">'+field("id",draft.id)+'<label for="newsletter-attachment">Datei auswählen</label><input id="newsletter-attachment" type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><button>Datei anhängen</button></form>':'<p class="muted">Das Anhangslimit ist erreicht.</p>')+'</div>';
+  body+='<div class="order"><h2>Entwurf testen</h2><p class="muted">Sende den aktuellen Entwurf einschließlich aller Anhänge nur an deine eigene ReSoul-Adresse.</p><form method="post" action="'+base+'/test-entwurf">'+field("id",draft.id)+'<label><input type="checkbox" name="confirm" value="yes" required> Nur an meine eigene ReSoul-Adresse senden.</label><button>Entwurf als Testmail senden</button></form></div>';
+ }
  if(draft)body+='<div class="order"><h2>Vorschau</h2><h3>'+esc(draft.subject)+'</h3>'+paragraphs(draft.body)+'<p class="muted">Logo, Impressum und individueller Abmeldelink werden automatisch ergänzt.</p><form method="post" action="'+base+'/versenden">'+field("id",draft.id)+'<p>Empfänger: '+count("active")+' bestätigte Abonnenten</p><label><input type="checkbox" name="confirm" value="yes" required> Ich möchte diesen Newsletter an die bestätigten Abonnenten freigeben.</label><button '+(S.enabled&&count("active")>0?"":"disabled")+'>Versand freigeben</button></form></div>';
  body+='<h2>Newsletter-Archiv</h2>'+ (campaigns.map(c=>'<div class="order"><strong>'+esc(c.subject)+'</strong><p class="muted">'+time(c.created_at)+' · '+(c.state==="draft"?'Entwurf · <a style="color:#edcc86" href="'+base+'?draft='+esc(c.id)+'">Bearbeiten</a>':"Angenommen: "+c.sent+" · Wartend: "+c.pending+" · Läuft: "+c.sending+" · Fehler/unklar: "+c.failed+" · Übersprungen: "+c.skipped)+'</p></div>').join("")||"<p>Noch keine Newsletter.</p>");
  body+='<h2>Abonnenten</h2><p class="muted">Die letzten 200 Anmeldungen. Nur bestätigte Adressen werden berücksichtigt.</p>'+(subs.map(s=>'<div class="order"><strong>'+esc(s.email)+'</strong><p class="muted">'+(s.state==="active"?"Bestätigt am "+time(s.confirmed_at):"Wartet seit "+time(s.requested_at)+" · Bestätigungsmail: "+esc(s.mail_state||"–"))+'</p><details><summary>Abmelden</summary><form method="post" action="'+base+'/abmelden">'+field("id",s.id)+'<label><input type="checkbox" name="confirm" value="yes" required> Adresse abmelden</label><button>Abmeldung speichern</button></form></details></div>').join("")||"<p>Noch keine Abonnenten.</p>");
@@ -210,7 +290,7 @@ export async function newsletterTick(env,{connect,siteReady,isolated}){
  const data=await first(db,"SELECT c.subject,c.body,s.email,s.unsubscribe_token,s.state FROM newsletter_campaigns c JOIN newsletter_subscribers s ON s.id=? WHERE c.id=?",claimed.subscriber_id,claimed.campaign_id);
  let result={state:"skipped"};
  if(data?.state==="active"&&data.email&&data.unsubscribe_token&&(await settings(db)).enabled){
-  try{const msg=makeNewsletterMail({to:data.email,subject:data.subject,body:data.body,link:origin+"/newsletter/abmelden?t="+data.unsubscribe_token});result=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,data.email);}catch{result={state:"unknown",stage:"internal"};}
+  try{const attachments=await loadAttachments(db,claimed.campaign_id);const msg=makeNewsletterMail({to:data.email,subject:data.subject,body:data.body,link:origin+"/newsletter/abmelden?t="+data.unsubscribe_token,attachments});result=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,data.email);}catch{result={state:"unknown",stage:"internal"};}
  }else if(data?.state==="active"&&data.email){result={state:"queued"};}
  await run(db,"UPDATE newsletter_deliveries SET state=?,stage=?,updated_at=? WHERE campaign_id=? AND subscriber_id=? AND state='sending'",result.state,result.stage||null,now(),claimed.campaign_id,claimed.subscriber_id);
  if(result.state==="failed"&&["auth","connect","greeting","ehlo"].includes(result.stage))await run(db,"UPDATE newsletter_settings SET enabled=0 WHERE id=1");
