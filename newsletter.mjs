@@ -12,7 +12,7 @@ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-25
 const validToken=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
 const schemas=[
  "CREATE TABLE IF NOT EXISTS newsletter_settings(id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL DEFAULT 0, test_state TEXT, test_at INTEGER)",
- "CREATE TABLE IF NOT EXISTS newsletter_subscribers(id TEXT PRIMARY KEY,email TEXT UNIQUE,state TEXT NOT NULL,requested_at INTEGER NOT NULL,confirmed_at INTEGER,confirm_hash TEXT UNIQUE,unsubscribe_token TEXT UNIQUE,consent_version TEXT NOT NULL,consent_text TEXT NOT NULL,mail_state TEXT,unsubscribed_at INTEGER)",
+ "CREATE TABLE IF NOT EXISTS newsletter_subscribers(id TEXT PRIMARY KEY,email TEXT UNIQUE,first_name TEXT,state TEXT NOT NULL,requested_at INTEGER NOT NULL,confirmed_at INTEGER,confirm_hash TEXT UNIQUE,unsubscribe_token TEXT UNIQUE,consent_version TEXT NOT NULL,consent_text TEXT NOT NULL,mail_state TEXT,unsubscribed_at INTEGER)",
  "CREATE TABLE IF NOT EXISTS newsletter_campaigns(id TEXT PRIMARY KEY,subject TEXT NOT NULL,body TEXT NOT NULL,state TEXT NOT NULL,created_at INTEGER NOT NULL,queued_at INTEGER)",
  "CREATE TABLE IF NOT EXISTS newsletter_deliveries(campaign_id TEXT NOT NULL,subscriber_id TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'queued',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,stage TEXT,PRIMARY KEY(campaign_id,subscriber_id))",
  "CREATE INDEX IF NOT EXISTS newsletter_delivery_queue ON newsletter_deliveries(state,created_at)",
@@ -26,8 +26,18 @@ const run=(db,sql,...args)=>query(db,sql,...args).run();
 const first=(db,sql,...args)=>query(db,sql,...args).first();
 const rows=async(db,sql,...args)=>(await query(db,sql,...args).all()).results||[];
 const changed=r=>Number(r.meta?.changes||0);
+async function ensureSubscriberName(db){
+ const hasName=async()=> (await rows(db,"PRAGMA table_info(newsletter_subscribers)")).some(c=>c.name==="first_name");
+ if(!await hasName()){
+  try{await run(db,"ALTER TABLE newsletter_subscribers ADD COLUMN first_name TEXT");}
+  catch(e){if(!await hasName())throw e;}
+ }
+}
+const cleanFirstName=value=>typeof value==="string"&&!/[\x00-\x1f\x7f]/.test(value)&&value.trim().length<=60?value.trim():"";
+const greeting=name=>cleanFirstName(name)?"Hallo "+cleanFirstName(name)+",":"Hallo,";
 async function setup(db){
  await db.batch(schemas.map(s=>db.prepare(s)));
+ await ensureSubscriberName(db);
  await run(db,"INSERT OR IGNORE INTO newsletter_settings(id) VALUES(1)");
 }
 async function cleanup(db){
@@ -101,10 +111,11 @@ function attachmentPart(a,boundary){
 }
 
 const paragraphs=s=>esc(s).split(/\n\s*\n/).map(x=>'<p style="margin:0 0 16px;line-height:1.6">'+x.replace(/\n/g,"<br>")+"</p>").join("");
-export function makeNewsletterMail({to,subject,body,link,kind="campaign",attachments=[]}){
+export function makeNewsletterMail({to,subject,body,link,kind="campaign",attachments=[],firstName}){
  if(!validMailAddress(to)||typeof subject!=="string"||/[\r\n\x00]/.test(subject)||subject.length>160)throw Error("Invalid e-mail");
  if(!link.startsWith(origin+"/newsletter/"))throw Error("Invalid newsletter link");
  const confirmation=kind==="confirm";
+ if(kind==="campaign"||(kind==="test"&&firstName!==undefined))body=greeting(firstName)+"\n\n"+body;
  const mailId=crypto.randomUUID(),logoCid="resoul-logo."+mailId+"@re-soul.de",htmlCid="resoul-html."+mailId+"@re-soul.de";
  const action=confirmation?"Anmeldung bestätigen":kind==="test"?"Nur Vorschau – keine Abmeldung":"Newsletter abmelden";
  const html='<html lang="de"><body style="margin:0;background:#f3efe6;font:16px Arial;color:#142338"><div style="max-width:620px;margin:auto;background:#fff"><div style="background:#061528;text-align:center;padding:20px"><img src="cid:'+logoCid+'" width="144" height="144" alt="ReSoul" style="display:block;margin:auto;color:#edcc86;font:normal 26px Georgia,serif"></div><div style="padding:24px"><h1 style="font:normal 26px Georgia;color:#664a25">'+esc(subject)+'</h1>'+paragraphs(body)+(confirmation?'<p style="margin:22px 0"><a style="color:#664a25;text-decoration:underline" href="'+esc(link)+'">'+action+'</a></p>':'')+'<div style="font-size:12px;line-height:1.6;color:#516174;margin-top:28px;padding-top:12px;border-top:1px solid #e6dfd1"><div>ReSoul · Johanna Hamann · <a style="color:#516174;text-decoration:underline" href="'+origin+'/impressum.html">Impressum</a> · <a style="color:#516174;text-decoration:underline" href="'+origin+'/datenschutz.html">Datenschutz</a></div>'+(confirmation?'':kind==="test"?'<div style="margin-top:5px">Newsletter abmelden (Vorschau)</div>':'<div style="margin-top:5px"><a style="font-size:12px;color:#516174;text-decoration:underline" href="'+esc(link)+'">Newsletter abmelden</a></div>')+'</div></div></div></body></html>';
@@ -134,8 +145,10 @@ export async function newsletterPublic(req,env,url,{connect,siteReady,isolated})
   const t=now(),hour=Math.floor(t/3600),ip=req.headers.get("CF-Connecting-IP")||"unknown";
   const ipKey=await hash(env.ADMIN_PASSWORD+"|newsletter|"+hour+"|"+ip);
   if(await limited(db,"ip:"+ipKey,3,(hour+1)*3600)||await limited(db,"hour:"+hour,12,(hour+1)*3600)||await limited(db,"day:"+Math.floor(t/86400),30,(Math.floor(t/86400)+1)*86400))return signupResult();
+  await ensureSubscriberName(db);
+  const firstName=cleanFirstName(f.get("firstName"));
   const confirm=token(),ch=await hash(confirm),uid=crypto.randomUUID(),unsub=token();
-  const result=await run(db,"INSERT INTO newsletter_subscribers(id,email,state,requested_at,confirm_hash,unsubscribe_token,consent_version,consent_text,mail_state) VALUES(?,?,'pending',?,?,?,?,?,'sending') ON CONFLICT(email) DO UPDATE SET requested_at=excluded.requested_at,confirm_hash=excluded.confirm_hash,consent_version=excluded.consent_version,consent_text=excluded.consent_text,mail_state='sending' WHERE newsletter_subscribers.state='pending' AND newsletter_subscribers.requested_at<?",uid,email,t,ch,unsub,consentVersion,consentText,t-3600);
+  const result=await run(db,"INSERT INTO newsletter_subscribers(id,email,first_name,state,requested_at,confirm_hash,unsubscribe_token,consent_version,consent_text,mail_state) VALUES(?,?,?,'pending',?,?,?,?,?,'sending') ON CONFLICT(email) DO UPDATE SET first_name=COALESCE(excluded.first_name,newsletter_subscribers.first_name),requested_at=excluded.requested_at,confirm_hash=excluded.confirm_hash,consent_version=excluded.consent_version,consent_text=excluded.consent_text,mail_state='sending' WHERE newsletter_subscribers.state='pending' AND newsletter_subscribers.requested_at<?",uid,email,firstName||null,t,ch,unsub,consentVersion,consentText,t-3600);
   if(changed(result)){
    const message=makeNewsletterMail({to:email,subject:"Bitte bestätige deine ReSoul-Anmeldung",body:"Du hast den ReSoul-Newsletter angefragt. Bitte bestätige deine E-Mail-Adresse über den folgenden Link.\n\nFalls du dich nicht angemeldet hast, ignoriere diese Nachricht einfach.",link:origin+"/newsletter/bestaetigen?t="+confirm,kind:"confirm"});
    const sent=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,message,email);
@@ -169,8 +182,9 @@ export async function newsletterPublic(req,env,url,{connect,siteReady,isolated})
   }
   return page("Newsletter abmelden",'<p>Möchtest du dich vom ReSoul-Newsletter abmelden?</p><form method="post" action="/newsletter/abmelden"><input type="hidden" name="t" value="'+esc(t)+'"><button>Jetzt abmelden</button></form>');
  }
+ await ensureSubscriberName(db);
  const row=await first(db,"SELECT id FROM newsletter_subscribers WHERE unsubscribe_token=?",v);
- if(row)await db.batch([query(db,"UPDATE newsletter_subscribers SET state='unsubscribed',email=NULL,confirm_hash=NULL,unsubscribe_token=NULL,unsubscribed_at=? WHERE id=?",now(),row.id),query(db,"UPDATE newsletter_deliveries SET state='skipped',updated_at=? WHERE subscriber_id=? AND state='queued'",now(),row.id)]);
+ if(row)await db.batch([query(db,"UPDATE newsletter_subscribers SET state='unsubscribed',email=NULL,first_name=NULL,confirm_hash=NULL,unsubscribe_token=NULL,unsubscribed_at=? WHERE id=?",now(),row.id),query(db,"UPDATE newsletter_deliveries SET state='skipped',updated_at=? WHERE subscriber_id=? AND state='queued'",now(),row.id)]);
  return page("Abmeldung","<p>Du bist abgemeldet und erhältst keine weiteren ReSoul-Newsletter.</p>");
 }
 const time=t=>t?new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Berlin"}).format(t*1000):"–";
@@ -214,16 +228,16 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
    const hour=Math.floor(now()/3600);
    if(await limited(db,"admin-draft-test:"+hour,5,(hour+1)*3600))return err("Das Testlimit ist erreicht. Bitte versuche es später erneut.");
    const attachments=await loadAttachments(db,c.id);
-   const msg=makeNewsletterMail({to:newsletterSender,subject:"[TEST] "+c.subject,body:c.body,link:origin+"/newsletter/abmelden?t="+token(),kind:"test",attachments});
+   const msg=makeNewsletterMail({to:newsletterSender,subject:"[TEST] "+c.subject,body:c.body,link:origin+"/newsletter/abmelden?t="+token(),kind:"test",attachments,firstName:"Johanna"});
    const sent=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,newsletterSender);
    return render('<p class="notice">'+(sent.state==="sent"?"Dein Entwurf inklusive Anhängen wurde vom Mailserver angenommen. Bitte prüfe dein Postfach.":"Der Testversand konnte nicht eindeutig bestätigt werden. Bitte prüfe dein Postfach.")+'</p><p><a style="color:#edcc86" href="'+base+'?draft='+esc(c.id)+'">Zurück zum Entwurf</a></p>');
   }else if(action==="test-abmeldung"){
    if(!env.WEBDE_APP_PASSWORD||!S.enabled||f.get("confirm")!=="yes")return err("Bitte aktiviere den Newsletter und bestätige den einzelnen Testversand.");
-   const sub=await first(db,"SELECT email,unsubscribe_token FROM newsletter_subscribers WHERE id=? AND state='active' AND email IS NOT NULL",f.get("id"));
+   const sub=await first(db,"SELECT email,first_name,unsubscribe_token FROM newsletter_subscribers WHERE id=? AND state='active' AND email IS NOT NULL",f.get("id"));
    if(!sub?.email||!validToken(sub.unsubscribe_token))return err("Diese Adresse ist nicht mehr als bestätigt angemeldet.");
    const hour=Math.floor(now()/3600);
    if(await limited(db,"admin-test:"+hour,5,(hour+1)*3600))return err("Das Testlimit ist erreicht. Bitte versuche es später erneut.");
-   const message=makeNewsletterMail({to:sub.email,subject:"ReSoul-Newsletter · Abmeldetest",body:"Dies ist eine einzelne Testnachricht. Über den Link in der Fußzeile kannst du deine Newsletter-Anmeldung wirklich beenden.",link:origin+"/newsletter/abmelden?t="+sub.unsubscribe_token,kind:"campaign"});
+   const message=makeNewsletterMail({to:sub.email,subject:"ReSoul-Newsletter · Abmeldetest",body:"Dies ist eine einzelne Testnachricht. Über den Link in der Fußzeile kannst du deine Newsletter-Anmeldung wirklich beenden.",link:origin+"/newsletter/abmelden?t="+sub.unsubscribe_token,kind:"campaign",firstName:sub.first_name});
    const sent=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,message,sub.email);
    return render('<p class="notice">'+(sent.state==="sent"?"Die Testnachricht wurde vom Mailserver angenommen. Bitte prüfe dein Postfach und den Abmeldelink.":"Der Versand konnte nicht eindeutig bestätigt werden. Bitte prüfe dein Postfach, bevor du den Test wiederholst.")+'</p><p><a style="color:#edcc86" href="'+base+'">Zurück zum Newsletter</a></p>');
   }else if(action==="aktivieren"){
@@ -234,7 +248,7 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
   }else if(action==="abmelden"){
    if(f.get("confirm")!=="yes")return err("Bitte bestätige die Abmeldung.");
    const id=f.get("id");
-   await db.batch([query(db,"UPDATE newsletter_subscribers SET state='unsubscribed',email=NULL,confirm_hash=NULL,unsubscribe_token=NULL,unsubscribed_at=? WHERE id=? AND email IS NOT NULL",now(),id),query(db,"UPDATE newsletter_deliveries SET state='skipped',updated_at=? WHERE subscriber_id=? AND state='queued'",now(),id)]);
+   await db.batch([query(db,"UPDATE newsletter_subscribers SET state='unsubscribed',email=NULL,first_name=NULL,confirm_hash=NULL,unsubscribe_token=NULL,unsubscribed_at=? WHERE id=? AND email IS NOT NULL",now(),id),query(db,"UPDATE newsletter_deliveries SET state='skipped',updated_at=? WHERE subscriber_id=? AND state='queued'",now(),id)]);
   }else if(action==="entwurf"){
    const subject=(f.get("subject")||"").trim(),body=(f.get("body")||"").trim();
    if(!subject||subject.length>120||/[\r\n\x00]/.test(subject)||!body||body.length>10000)return err("Betreff und Text fehlen oder sind zu lang.");
@@ -254,7 +268,7 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
  }
  if(reqMethod!=="GET"||action)return err("Seite nicht gefunden.");
  const counts=await rows(db,"SELECT state,COUNT(*) AS n FROM newsletter_subscribers GROUP BY state"),count=state=>Number(counts.find(r=>r.state===state)?.n||0);
- const subs=await rows(db,"SELECT id,email,state,requested_at,confirmed_at,mail_state FROM newsletter_subscribers WHERE email IS NOT NULL ORDER BY requested_at DESC LIMIT 200");
+ const subs=await rows(db,"SELECT id,email,first_name,state,requested_at,confirmed_at,mail_state FROM newsletter_subscribers WHERE email IS NOT NULL ORDER BY requested_at DESC LIMIT 200");
  const campaigns=await rows(db,"SELECT c.*, (SELECT COUNT(*) FROM newsletter_deliveries WHERE campaign_id=c.id AND state='queued') AS pending,(SELECT COUNT(*) FROM newsletter_deliveries WHERE campaign_id=c.id AND state='sent') AS sent,(SELECT COUNT(*) FROM newsletter_deliveries WHERE campaign_id=c.id AND state IN ('failed','unknown')) AS failed,(SELECT COUNT(*) FROM newsletter_deliveries WHERE campaign_id=c.id AND state='sending') AS sending,(SELECT COUNT(*) FROM newsletter_deliveries WHERE campaign_id=c.id AND state='skipped') AS skipped FROM newsletter_campaigns c ORDER BY created_at DESC LIMIT 50");
  const draft=campaigns.find(c=>c.id===url.searchParams.get("draft")&&c.state==="draft");
  const testLabel=({sent:"Vom Mailserver angenommen",failed:"Fehlgeschlagen",unknown:"Unklar – bitte prüfen",sending:"Versand läuft"})[S.test_state]||"Noch nicht getestet";
@@ -262,7 +276,7 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
  body+='<div class="order"><h2>Versandeinrichtung</h2><p>Status: '+(S.enabled?"Anmeldung und Versand freigegeben":"Noch deaktiviert")+' · Test: '+esc(testLabel)+'</p><p class="muted">Die Testmail geht ausschließlich an deine ReSoul-Adresse. Aktiviere erst, wenn sie angekommen ist und du den Versand über diese Mailanbindung geprüft hast.</p>'+button("test","Private Testmail senden")+(S.enabled?button("pausieren","Anmeldung und Versand pausieren"):'<form method="post" action="'+base+'/aktivieren"><label><input type="checkbox" name="received" value="yes" required> Ich habe die Testmail erhalten und möchte den Newsletter freigeben.</label><button '+(S.test_state==="sent"?"":"disabled")+' >Aktivieren</button></form>')+'</div>';
  const activeSubs=subs.filter(s=>s.state==="active");
  if(activeSubs.length)body+='<div class="order"><h2>Abmeldung testen</h2><p class="muted">Sende eine einzelne Nachricht mit einem echten Abmeldelink an deine eigene bestätigte Testadresse. Ein Klick auf diesen Link und die Bestätigung beenden die Anmeldung tatsächlich.</p><form method="post" action="'+base+'/test-abmeldung"><label for="newsletter-test-id">Bestätigte Testadresse</label><select id="newsletter-test-id" name="id" required style="width:100%;margin:8px 0 12px"><option value="">Bitte auswählen</option>'+activeSubs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.email)+'</option>').join("")+'</select><label><input type="checkbox" name="confirm" value="yes" required> Ich bestätige, dass dies meine eigene Testadresse ist.</label><button '+(S.enabled?"":"disabled")+'>Abmeldetest senden</button></form></div>';
- body+='<div class="order"><h2>'+(draft?"Entwurf bearbeiten":"Newsletter schreiben")+'</h2><form method="post" action="'+base+'/entwurf">'+(draft?field("id",draft.id):"")+'<label for="subject">Betreff</label><input id="subject" name="subject" required maxlength="120" value="'+esc(draft?.subject||"")+'"><label for="body">Dein Newsletter</label><textarea id="body" name="body" rows="12" maxlength="10000" required style="width:100%;margin:8px 0 16px;padding:12px;background:#071321;color:#f5ecdc;border:1px solid #665637;border-radius:8px;font:inherit">'+esc(draft?.body||"")+'</textarea><button>Entwurf speichern und ansehen</button></form></div>';
+ body+='<div class="order"><h2>'+(draft?"Entwurf bearbeiten":"Newsletter schreiben")+'</h2><form method="post" action="'+base+'/entwurf">'+(draft?field("id",draft.id):"")+'<label for="subject">Betreff</label><input id="subject" name="subject" required maxlength="120" value="'+esc(draft?.subject||"")+'"><label for="body">Dein Newsletter</label><p class="muted">Die persönliche Anrede wird automatisch eingefügt: Hallo Vorname, (ohne Namen: Hallo,). Schreibe deinen Text ohne Anrede.</p><textarea id="body" name="body" rows="12" maxlength="10000" required style="width:100%;margin:8px 0 16px;padding:12px;background:#071321;color:#f5ecdc;border:1px solid #665637;border-radius:8px;font:inherit">'+esc(draft?.body||"")+'</textarea><button>Entwurf speichern und ansehen</button></form></div>';
  if(draft){
   const attachments=await attachmentMeta(db,draft.id),totalSize=attachments.reduce((n,a)=>n+a.size,0);
   body+='<div class="order"><h2>Dateianhänge</h2><p class="muted">PDF, PNG oder JPG · bis zu 3 Dateien, insgesamt maximal 5 MB. Speichere nur Dateien, die du mit allen Abonnenten teilen möchtest.</p>'+
@@ -270,14 +284,15 @@ export async function newsletterAdmin(req,env,url,{connect,layout,response,redir
     (attachments.length<3&&totalSize<attachmentMax?'<form method="post" enctype="multipart/form-data" action="'+base+'/dateien">'+field("id",draft.id)+'<label for="newsletter-attachment">Datei auswählen</label><input id="newsletter-attachment" type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><button>Datei anhängen</button></form>':'<p class="muted">Das Anhangslimit ist erreicht.</p>')+'</div>';
   body+='<div class="order"><h2>Entwurf testen</h2><p class="muted">Sende den aktuellen Entwurf einschließlich aller Anhänge nur an deine eigene ReSoul-Adresse.</p><form method="post" action="'+base+'/test-entwurf">'+field("id",draft.id)+'<label><input type="checkbox" name="confirm" value="yes" required> Nur an meine eigene ReSoul-Adresse senden.</label><button>Entwurf als Testmail senden</button></form></div>';
  }
- if(draft)body+='<div class="order"><h2>Vorschau</h2><h3>'+esc(draft.subject)+'</h3>'+paragraphs(draft.body)+'<p class="muted">Logo, Impressum und individueller Abmeldelink werden automatisch ergänzt.</p><form method="post" action="'+base+'/versenden">'+field("id",draft.id)+'<p>Empfänger: '+count("active")+' bestätigte Abonnenten</p><label><input type="checkbox" name="confirm" value="yes" required> Ich möchte diesen Newsletter an die bestätigten Abonnenten freigeben.</label><button '+(S.enabled&&count("active")>0?"":"disabled")+'>Versand freigeben</button></form></div>';
+ if(draft)body+='<div class="order"><h2>Vorschau</h2><h3>'+esc(draft.subject)+'</h3>'+paragraphs('Hallo [Vorname],\n\n'+draft.body)+'<p class="muted">Persönliche Anrede, Logo, Impressum und individueller Abmeldelink werden automatisch ergänzt.</p><form method="post" action="'+base+'/versenden">'+field("id",draft.id)+'<p>Empfänger: '+count("active")+' bestätigte Abonnenten</p><label><input type="checkbox" name="confirm" value="yes" required> Ich möchte diesen Newsletter an die bestätigten Abonnenten freigeben.</label><button '+(S.enabled&&count("active")>0?"":"disabled")+'>Versand freigeben</button></form></div>';
  body+='<h2>Newsletter-Archiv</h2>'+ (campaigns.map(c=>'<div class="order"><strong>'+esc(c.subject)+'</strong><p class="muted">'+time(c.created_at)+' · '+(c.state==="draft"?'Entwurf · <a style="color:#edcc86" href="'+base+'?draft='+esc(c.id)+'">Bearbeiten</a>':"Angenommen: "+c.sent+" · Wartend: "+c.pending+" · Läuft: "+c.sending+" · Fehler/unklar: "+c.failed+" · Übersprungen: "+c.skipped)+'</p></div>').join("")||"<p>Noch keine Newsletter.</p>");
- body+='<h2>Abonnenten</h2><p class="muted">Die letzten 200 Anmeldungen. Nur bestätigte Adressen werden berücksichtigt.</p>'+(subs.map(s=>'<div class="order"><strong>'+esc(s.email)+'</strong><p class="muted">'+(s.state==="active"?"Bestätigt am "+time(s.confirmed_at):"Wartet seit "+time(s.requested_at)+" · Bestätigungsmail: "+esc(s.mail_state||"–"))+'</p><details><summary>Abmelden</summary><form method="post" action="'+base+'/abmelden">'+field("id",s.id)+'<label><input type="checkbox" name="confirm" value="yes" required> Adresse abmelden</label><button>Abmeldung speichern</button></form></details></div>').join("")||"<p>Noch keine Abonnenten.</p>");
+ body+='<h2>Abonnenten</h2><p class="muted">Die letzten 200 Anmeldungen. Nur bestätigte Adressen werden berücksichtigt.</p>'+(subs.map(s=>'<div class="order"><strong>'+esc(s.first_name?s.first_name+' · '+s.email:s.email)+'</strong><p class="muted">'+(s.state==="active"?"Bestätigt am "+time(s.confirmed_at):"Wartet seit "+time(s.requested_at)+" · Bestätigungsmail: "+esc(s.mail_state||"–"))+'</p><details><summary>Abmelden</summary><form method="post" action="'+base+'/abmelden">'+field("id",s.id)+'<label><input type="checkbox" name="confirm" value="yes" required> Adresse abmelden</label><button>Abmeldung speichern</button></form></details></div>').join("")||"<p>Noch keine Abonnenten.</p>");
  return render(body);
 }
 export async function newsletterTick(env,{connect,siteReady,isolated}){
  if(!await isolated(env)||!await siteReady(env)||!env.WEBDE_APP_PASSWORD)return;
  const db=env.BOOKINGS;let state;try{state=await settings(db);}catch{return;}if(!state?.enabled)return;
+ await ensureSubscriberName(db);
  await cleanup(db);
  const t=now();
  // One delivery per cron and at most 50 campaign attempts per rolling day.
@@ -287,10 +302,10 @@ export async function newsletterTick(env,{connect,siteReady,isolated}){
  if(await first(db,"SELECT campaign_id FROM newsletter_deliveries WHERE state='sending' LIMIT 1"))return;
  const claimed=await first(db,"UPDATE newsletter_deliveries SET state='sending',updated_at=? WHERE rowid=(SELECT d.rowid FROM newsletter_deliveries d JOIN newsletter_subscribers s ON d.subscriber_id=s.id WHERE d.state='queued' AND s.state='active' AND s.email IS NOT NULL ORDER BY d.created_at,d.rowid LIMIT 1) AND state='queued' AND NOT EXISTS (SELECT 1 FROM newsletter_deliveries WHERE state='sending') RETURNING campaign_id,subscriber_id",t);
  if(!claimed)return;
- const data=await first(db,"SELECT c.subject,c.body,s.email,s.unsubscribe_token,s.state FROM newsletter_campaigns c JOIN newsletter_subscribers s ON s.id=? WHERE c.id=?",claimed.subscriber_id,claimed.campaign_id);
+ const data=await first(db,"SELECT c.subject,c.body,s.email,s.first_name,s.unsubscribe_token,s.state FROM newsletter_campaigns c JOIN newsletter_subscribers s ON s.id=? WHERE c.id=?",claimed.subscriber_id,claimed.campaign_id);
  let result={state:"skipped"};
  if(data?.state==="active"&&data.email&&data.unsubscribe_token&&(await settings(db)).enabled){
-  try{const attachments=await loadAttachments(db,claimed.campaign_id);const msg=makeNewsletterMail({to:data.email,subject:data.subject,body:data.body,link:origin+"/newsletter/abmelden?t="+data.unsubscribe_token,attachments});result=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,data.email);}catch{result={state:"unknown",stage:"internal"};}
+  try{const attachments=await loadAttachments(db,claimed.campaign_id);const msg=makeNewsletterMail({to:data.email,subject:data.subject,body:data.body,link:origin+"/newsletter/abmelden?t="+data.unsubscribe_token,attachments,firstName:data.first_name});result=await sendLiveMessage(connect,env.WEBDE_APP_PASSWORD,msg,data.email);}catch{result={state:"unknown",stage:"internal"};}
  }else if(data?.state==="active"&&data.email){result={state:"queued"};}
  await run(db,"UPDATE newsletter_deliveries SET state=?,stage=?,updated_at=? WHERE campaign_id=? AND subscriber_id=? AND state='sending'",result.state,result.stage||null,now(),claimed.campaign_id,claimed.subscriber_id);
  if(result.state==="failed"&&["auth","connect","greeting","ehlo"].includes(result.stage))await run(db,"UPDATE newsletter_settings SET enabled=0 WHERE id=1");

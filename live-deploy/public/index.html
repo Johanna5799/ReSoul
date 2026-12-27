@@ -1257,7 +1257,7 @@
     .newsletter-form {margin-top:14px;}
     .newsletter-form fieldset {border:0;padding:0;margin:0;min-width:0;}
     .newsletter-form label {display:block;font-size:13px;color:var(--cream);margin:0 0 6px;}
-    .newsletter-form input[type=email] {width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#071321;color:var(--cream);font:inherit;font-size:15px;margin-bottom:12px;}
+    .newsletter-form input[type=email], .newsletter-form input[type=text] {width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#071321;color:var(--cream);font:inherit;font-size:15px;margin-bottom:12px;}
     .newsletter-form .newsletter-consent {display:flex;align-items:flex-start;gap:8px;line-height:1.45;margin-bottom:14px;font-size:12px;color:var(--muted);}
     .newsletter-form input[type=checkbox] {flex:none;accent-color:var(--gold-light);width:16px;height:16px;margin:2px 0 0;}
     .newsletter-form .button {width:100%;font-size:14px;min-height:44px;padding:10px 12px;}
@@ -1280,6 +1280,8 @@
             <p>Wöchentliche Impulse für mehr Bewusstsein, astrologische Themen und Neuigkeiten von ReSoul.</p>
             <form method="post" action="/newsletter/anmelden" class="newsletter-form">
               <fieldset id="newsletter-fields" disabled>
+                <label for="newsletter-first-name">Dein Vorname (optional)</label>
+                <input id="newsletter-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="Dein Vorname">
                 <label for="newsletter-email">Deine E-Mail-Adresse</label>
                 <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="deine@email.de">
                 <label class="newsletter-consent"><input type="checkbox" name="consent" value="yes" required><span>Ich möchte den wöchentlichen ReSoul-Newsletter mit Bewusstseinsimpulsen, astrologischen Themen, Neuigkeiten und Angeboten per E-Mail erhalten. Ich kann mich jederzeit abmelden.</span></label>
