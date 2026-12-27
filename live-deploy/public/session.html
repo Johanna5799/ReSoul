@@ -281,6 +281,25 @@
       .product-scope {padding-top:4px;padding-bottom:88px;}
     }
 
+  
+    /* Das Buchungselement ist ein eigenständiger, großzügiger Bereich mit Abstand. */
+    .product-scope .booking-inline {margin-top:30px;padding-top:0;}
+    .product-scope .booking-inline .panel {max-width:740px;padding:clamp(24px,4vw,32px);width:100%;}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(24px,3.8vw,30px);line-height:1.24;margin:0 0 10px;}
+    .product-scope .booking-inline .panel .price {font-size:42px;line-height:1.2;margin:0 0 4px;}
+    .product-scope .booking-inline .panel > .caption {font-size:14px;line-height:1.5;margin:3px 0;}
+    .product-scope .booking-inline .panel > .caption[style] {margin:0 0 16px!important;}
+    .product-scope .booking-inline .panel .included {margin:16px auto 15px;padding:12px 0 0;gap:8px;font-size:16px;line-height:1.5;}
+    .product-scope .booking-inline .panel .included li {gap:10px;}
+    .product-scope .booking-inline .panel .button {min-height:48px;padding:12px 17px;font-size:15px;line-height:1.35;}
+    .product-scope .booking-inline .panel .signoff {font-size:17px;line-height:1.4;margin-top:12px;}
+    @media(max-width:650px) {
+      .product-scope .booking-inline {margin-top:25px;}
+      .product-scope .booking-inline .panel {padding:22px 18px;}
+      .product-scope .booking-inline .panel h2 {font-size:24px;}
+      .product-scope .booking-inline .panel .price {font-size:40px;}
+    }
+
   </style>
 </head>
 <body>
@@ -320,7 +339,8 @@
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Dein Raum für Veränderung</h2>
-        <div class="rs-payment-line"><p class="price">188 €</p><p class="caption">Einmalige Zahlung</p></div>
+        <p class="price">188 €</p>
+        <p class="caption">Einmalige Zahlung</p>
         <ul class="included">
           <li>60 Minuten persönlicher 1:1-Austausch</li>
           <li>Individuelle, bewusstseinsorientierte Begleitung</li>
