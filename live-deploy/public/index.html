@@ -1300,6 +1300,45 @@
     @keyframes radix-orbit{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){.chart-radix-preview .radix-orbit-point,.chart-radix-preview .radix-trace{animation:none;stroke-dashoffset:0;opacity:.9}}
     @media(max-width:600px){.free-chart-entry{padding:42px 25px}.free-chart-entry .section-title{font-size:27px}.free-chart-entry .section-text{font-size:14px;line-height:1.6}.free-chart-entry .button{font-size:14px}}
+
+    /* ReSoul: Johannas Geschichte – kompakte Vorschau, filigranes Unendlichkeitszeichen. */
+    #about .about-image-wrap {align-self:start;margin:0 auto;}
+    #about .about-image-wrap::after {content:none;display:none;}
+    #about .about-image {border:1px solid rgba(217,168,78,.28);box-shadow:0 12px 30px rgba(0,0,0,.18);}
+    #about .about-content {min-width:0;}
+    #about .section-label {text-align:left;margin-bottom:12px;}
+    #about .section-title {font-size:clamp(24px,3vw,30px);line-height:1.25;margin-bottom:16px;text-align:left;}
+    #about .about-content .section-text {font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#d9dce1;margin:0 0 15px;}
+    #about .about-content .about-lead {color:#e0c58f;}
+    #about .about-story {margin-top:22px;}
+    #about .about-story summary {display:flex;flex-direction:column;align-items:center;gap:8px;list-style:none;cursor:pointer;text-align:center;padding:0 6px 12px;min-height:44px;color:#edcf89;font:400 16px/1.35 Georgia,"Times New Roman",serif;}
+    #about .about-story summary::-webkit-details-marker {display:none;}
+    #about .about-story summary::marker {content:"";}
+    #about .about-story summary:focus-visible {outline:2px solid #e8c87e;outline-offset:4px;border-radius:4px;}
+    #about .about-infinity {display:block;width:78px;height:78px;overflow:visible;background:none;filter:none;}
+    #about .about-orbit-light {transform-origin:42px 42px;animation:aboutOrbit 12s linear infinite;filter:drop-shadow(0 0 2px #e9c78e);}
+    #about .about-eight-light {filter:drop-shadow(0 0 2px #ffe4a3);}
+    #about .about-eight-shimmer {animation:aboutShimmer 6s linear infinite;opacity:.65;}
+    @keyframes aboutOrbit {to{transform:rotate(360deg);}}
+    @keyframes aboutShimmer {to{stroke-dashoffset:-100;}}
+    #about .about-story-chevron {width:8px;height:8px;border-right:1px solid #e0c58f;border-bottom:1px solid #e0c58f;transform:rotate(45deg);margin:0 0 3px;transition:transform .25s ease;}
+    #about .about-story[open] .about-story-chevron {transform:rotate(225deg);margin-top:4px;}
+    #about .about-story[open] .about-story-open,#about .about-story:not([open]) .about-story-close {display:none;}
+    #about .about-story-copy {padding-top:22px;margin-top:8px;border-top:1px solid rgba(217,168,78,.22);}
+    #about .about-story[open] .about-story-copy {animation:aboutReveal .45s ease both;}
+    #about .about-story-copy .about-meaning {font:400 18px/1.6 Georgia,"Times New Roman",serif;color:#e0c58f;margin:24px 0;}
+    #about .about-story-copy p:last-child {margin-bottom:0;}
+    @keyframes aboutReveal {from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+    @media(max-width:650px) {
+      #about .about-content .section-text {font-size:15px;line-height:1.56;}
+      #about .about-story-copy .about-meaning {font-size:17px;}
+      #about .section-title {font-size:24px;}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #about .about-orbit-light,#about .about-eight-shimmer,#about .about-story[open] .about-story-copy {animation:none!important;}
+      #about .about-eight-light {display:none;}
+      #about .about-story-chevron {transition:none;}
+    }
 </style>
 </head>
 
@@ -1547,50 +1586,36 @@
 
     <div class="about-content">
       <div class="section-label">Hinter ReSoul</div>
+      <h2 class="section-title">Ich bin Johanna.</h2>
 
-      <h2 class="section-title">
-        Ich bin Johanna.
-      </h2>
+      <p class="section-text about-lead">ReSoul verkörpert meinen eigenen Lebensweg.</p>
+      <p class="section-text">Schon seit meiner Kindheit nehme ich Emotionen, Stimmungen und zwischenmenschliche Dynamiken sehr intensiv wahr. Ich spürte vieles, was nicht ausgesprochen wurde, und versuchte früh, die Menschen um mich herum in ihrer Tiefe zu verstehen. Dabei verlor ich zunehmend den Zugang zu meinen eigenen Gefühlen und Bedürfnissen.</p>
 
-      <p class="section-text">
-        ReSoul verkörpert meinen eigenen Lebensweg.
-      </p>
-
-      <p class="section-text">
-        Schon seit meiner Kindheit nehme ich Emotionen, Stimmungen und zwischenmenschliche Dynamiken sehr intensiv wahr. Ich spürte vieles, was nicht ausgesprochen wurde, und versuchte früh, die Menschen um mich herum in ihrer Tiefe zu verstehen. Dabei verlor ich zunehmend den Zugang zu meinen eigenen Gefühlen und Bedürfnissen.
-      </p>
-
-      <p class="section-text">
-        Ich bin durch viele tiefe Täler gegangen und habe mich auf diesem Weg selbst verloren. Doch rückblickend war es genau dieses Verlieren, das mir ermöglichte, mich selbst wirklich zu erkennen.
-      </p>
-
-      <p class="section-text">
-        Lange suchte ich die Antworten im Außen, in anderen Menschen und in den Umständen meines Lebens. Erst als ich begann, meinen Blick nach innen zu richten, eröffnete sich mir der Weg ins Bewusstsein und damit nicht nur eine tiefere Verbindung zu mir selbst, sondern auch zu Gott, zum Universum und zu etwas, das über mein eigenes Verstehen hinausgeht.
-      </p>
-
-      <p class="section-text">
-        Diese Verbindung ist für mich von unschätzbarem Wert. Sie ist etwas, das kein Geld der Welt kaufen kann.
-      </p>
-
-      <p class="section-text">
-        Ich begann zu verstehen, dass die tiefgreifendsten Veränderungen nicht im Außen entstehen, sondern in der Art, wie wir uns selbst und dem Leben begegnen.
-      </p>
-
-      <p class="section-text">
-        Aus dieser Erkenntnis heraus entstand ReSoul.
-      </p>
-
-      <p class="section-text">
-        ReSoul bedeutet für mich die Rückkehr zur eigenen Seele. Eine Rückverbindung zu dem, was wir im Laufe unseres Lebens aus den Augen verloren haben, ohne es jemals wirklich verloren zu haben.
-      </p>
-
-      <p class="section-text">
-        Meine Vision ist es, mehr Bewusstsein in die Welt zu tragen und Menschen den Schlüssel in die Hand zu geben, ihre eigene innere Welt zu erschließen. Nicht, um ihnen ihre Antworten vorzugeben, sondern um sie darin zu begleiten, ihre eigenen zu finden.
-      </p>
-
-      <p class="section-text">
-        Denn die wertvollste Erkenntnis ist nicht die, die uns jemand anderes vermittelt, sondern die, die wir in uns selbst entdecken.
-      </p>
+      <details class="about-story">
+        <summary>
+          <svg class="about-infinity" viewBox="0 0 84 84" width="78" height="78" aria-hidden="true" focusable="false">
+            <circle cx="42" cy="42" r="37" fill="none" stroke="#d4b377" stroke-opacity=".46" stroke-width=".75"/>
+            <circle cx="42" cy="42" r="33" fill="none" stroke="#d4b377" stroke-opacity=".25" stroke-dasharray="1 3" stroke-width=".7"/>
+            <path d="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z" fill="none" stroke="#ddbd83" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="about-eight-shimmer" d="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z" pathLength="100" fill="none" stroke="#fff1bc" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="7 93"/>
+            <g class="about-orbit-light"><circle cx="42" cy="5" r="1.9" fill="#ffe5ae"/></g>
+            <circle class="about-eight-light" r="1.7" fill="#fff3c9"><animateMotion dur="6s" repeatCount="indefinite" path="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z"/></circle>
+          </svg>
+          <span class="about-story-open">Meine Geschichte entdecken</span>
+          <span class="about-story-close">Geschichte schließen</span>
+          <span class="about-story-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="about-story-copy">
+          <p class="section-text">Ich bin durch viele tiefe Täler gegangen und habe mich auf diesem Weg selbst verloren. Doch rückblickend war es genau dieses Verlieren, das mir ermöglichte, mich selbst wirklich zu erkennen.</p>
+          <p class="section-text">Lange suchte ich die Antworten im Außen, in anderen Menschen und in den Umständen meines Lebens. Erst als ich begann, meinen Blick nach innen zu richten, eröffnete sich mir der Weg ins Bewusstsein und damit nicht nur eine tiefere Verbindung zu mir selbst, sondern auch zu Gott, zum Universum und zu etwas, das über mein eigenes Verstehen hinausgeht.</p>
+          <p class="section-text">Diese Verbindung ist für mich von unschätzbarem Wert. Sie ist etwas, das kein Geld der Welt kaufen kann.</p>
+          <p class="section-text">Ich begann zu verstehen, dass die tiefgreifendsten Veränderungen nicht im Außen entstehen, sondern in der Art, wie wir uns selbst und dem Leben begegnen.</p>
+          <p class="section-text">Aus dieser Erkenntnis heraus entstand ReSoul.</p>
+          <p class="section-text about-meaning">ReSoul bedeutet für mich die Rückkehr zur eigenen Seele. Eine Rückverbindung zu dem, was wir im Laufe unseres Lebens aus den Augen verloren haben, ohne es jemals wirklich verloren zu haben.</p>
+          <p class="section-text">Meine Vision ist es, mehr Bewusstsein in die Welt zu tragen und Menschen den Schlüssel in die Hand zu geben, ihre eigene innere Welt zu erschließen. Nicht, um ihnen ihre Antworten vorzugeben, sondern um sie darin zu begleiten, ihre eigenen zu finden.</p>
+          <p class="section-text">Denn die wertvollste Erkenntnis ist nicht die, die uns jemand anderes vermittelt, sondern die, die wir in uns selbst entdecken.</p>
+        </div>
+      </details>
     </div>
   </section>
 
