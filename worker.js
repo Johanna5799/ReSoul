@@ -1226,6 +1226,14 @@ async function publicLiveSiteReady(env){
  if(env.TEST_MODE!=="false"||env.LIVE_SITE_ENABLED!=="true"||env.LIVE_WITHDRAWAL_ENABLED!=="true"||env.APP_ORIGIN!=="https://re-soul.de"||!env.ASSETS||typeof env.ADMIN_PASSWORD!=="string"||env.ADMIN_PASSWORD.length<20||!issuerAddress(env)||!env.WEBDE_APP_PASSWORD)return false;
  return isolatedLiveDB(env);
 }
+// Newsletter registration may be exercised by the authenticated owner before public launch.
+async function newsletterSignupReady(req,env){
+ if(env.TEST_MODE!=="false"||new URL(req.url).origin!==env.APP_ORIGIN)return false;
+ try{
+  if(await publicLiveSiteReady(env))return true;
+  return typeof env.ADMIN_PASSWORD==="string"&&env.ADMIN_PASSWORD.length>=20&&!!env.WEBDE_APP_PASSWORD&&await isolatedLiveDB(env)&&!!await adminSession(req,env);
+ }catch{return false;}
+}
 async function ownerLivePreview(req,env,url){
  const get=["GET","HEAD"].includes(req.method),head=req.method==="HEAD";
  const preparation=()=>new Response(head?null:"ReSoul – in Vorbereitung.",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
@@ -1272,8 +1280,8 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(newsletterTick(env,
  }
  if(url.pathname==="/api/confirmation"&&req.method==="POST")return confirmation(req,env);
  if(url.pathname==="/api/stripe-webhook"&&req.method==="POST")return webhook(req,env,ctx);
- if(env.TEST_MODE==="false"&&url.pathname==="/api/newsletter-status"&&req.method==="GET")return json({enabled:await newsletterStatus(env,{siteReady:publicLiveSiteReady})});
- if(env.TEST_MODE==="false"&&url.pathname.startsWith("/newsletter/")){try{return await newsletterPublic(req,env,url,{connect,siteReady:publicLiveSiteReady,isolated:isolatedLiveDB});}catch{return json({error:"Newsletter vorübergehend nicht verfügbar."},503);}}
+ if(env.TEST_MODE==="false"&&url.pathname==="/api/newsletter-status"&&req.method==="GET")return json({enabled:await newsletterStatus(env,{siteReady:e=>newsletterSignupReady(req,e)})});
+ if(env.TEST_MODE==="false"&&url.pathname.startsWith("/newsletter/")){try{return await newsletterPublic(req,env,url,{connect,siteReady:e=>newsletterSignupReady(req,e),isolated:isolatedLiveDB});}catch{return json({error:"Newsletter vorübergehend nicht verfügbar."},503);}}
  if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  if(env.TEST_MODE==="false"){
   if(env.LIVE_WITHDRAWAL_ENABLED==="true"&&url.pathname==="/vertrag-widerrufen")return liveWithdrawalRoute(req,env,{page:withdrawalPage,connect,isolatedLiveDB});
