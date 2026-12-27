@@ -334,6 +334,22 @@
       .hero.rs-symbol-hero .copy > p {font-size:19px;}
     }
 
+  
+    /* Einheitliche, ruhige Reading-Typografie; Buchungsbereich und FAQ unverändert. */
+    .hero.rs-symbol-hero .rs-symbol-intro h1 {
+      font-size:clamp(25px,3.8vw,36px);line-height:1.18;
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {
+      font-size:clamp(17px,2.2vw,20px);line-height:1.4;
+    }
+    .hero.rs-symbol-hero .copy > p {
+      font-size:17px;line-height:1.48;
+    }
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .rs-symbol-intro h1 {font-size:25px;}
+      .hero.rs-symbol-hero .rs-symbol-intro .lead {font-size:17px;}
+      .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.48;}
+    }
   </style>
 </head>
 <body>
