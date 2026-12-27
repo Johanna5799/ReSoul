@@ -372,7 +372,7 @@
     }
     .hero.rs-symbol-hero .rs-editorial-section p {
       font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
-      font-size:17px;font-weight:400;line-height:1.66;color:#d9dce1;
+      font-size:16px;font-weight:400;line-height:1.6;color:#d9dce1;
     }
     .hero.rs-symbol-hero .rs-editorial-section p+p {margin-top:15px;}
     .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {
@@ -386,8 +386,32 @@
       .hero.rs-symbol-hero .hero-inner {padding-top:23px;}
       .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(140px,40.8vw,168px);}
       .hero.rs-symbol-hero .rs-symbol-intro {gap:12px;margin-bottom:24px;}
-      .hero.rs-symbol-hero .rs-editorial-section p {font-size:16px;line-height:1.62;}
+      .hero.rs-symbol-hero .rs-editorial-section p {font-size:15px;line-height:1.56;}
       .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {line-height:1.58;}
+    }
+  
+    /* Einheitliche Typografie auch innerhalb der aufklappbaren Reading-Inhalte. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:17px;font-weight:400;line-height:1.35;
+    }
+    .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+    .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:16px;line-height:1.54;font-weight:400;color:#d9dce1;
+    }
+    .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      color:#e0c58f;font-size:18px;line-height:1.3;font-weight:400;margin-bottom:6px;
+    }
+    .product-scope .scope-disclosure .scope-item,.product-scope .benefit-disclosure .benefit-list li {padding:13px 0;}
+    .product-scope .scope-disclosure .scope-item {gap:10px;}
+    .product-scope .scope-disclosure .scope-symbol {font-size:19px;width:23px;}
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:15px;}
+      .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+      .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {font-size:15px;line-height:1.5;}
+      .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {font-size:17px;}
     }
   </style>
 </head>

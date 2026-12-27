@@ -316,6 +316,73 @@
       .hero.rs-symbol-hero .rs-symbol-intro .lead {font-size:17px;}
       .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.48;}
     }
+  
+    @font-face {font-family:"ReSoul Cormorant";src:url("fonts/resoul-cormorant-regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap;}
+    @font-face {font-family:"ReSoul Cormorant";src:url("fonts/resoul-cormorant-italic.woff") format("woff");font-style:italic;font-weight:400;font-display:swap;}
+    .hero.rs-symbol-hero .rs-symbol-intro h1,.hero.rs-symbol-hero .rs-symbol-intro .lead {font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;font-weight:400;}
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {font-style:italic;color:#e3ddcf!important;}
+    /* ReSoul Editorial: klarer Rhythmus, dezente Akzente und kompakte Symbolik. */
+    .hero.rs-symbol-hero {
+      background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.34),transparent 58%),var(--night);
+    }
+    .hero.rs-symbol-hero .hero-inner {max-width:760px;padding-top:34px;}
+    .hero.rs-symbol-hero .rs-symbol-intro {
+      flex-direction:column;align-items:center;text-align:center;gap:14px;margin-bottom:24px;
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(158px,20vw,205px);}
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit::before {
+      background:radial-gradient(circle,rgba(232,180,83,.09),transparent 70%);
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {max-width:450px;margin-inline:auto;line-height:1.55;}
+    .rs-editorial-divider {width:38px;height:1px;background:#a58a56;margin:0 auto 30px;}
+    .rs-editorial-section + .rs-editorial-section {margin-top:32px;}
+    .hero.rs-symbol-hero .rs-editorial-section h2 {
+      font:400 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+      color:#d5bb86;margin:0 0 15px;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:16px;font-weight:400;line-height:1.6;color:#d9dce1;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p+p {margin-top:15px;}
+    .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {
+      border-left:1px solid #9a7e4c;padding-left:14px;margin-top:24px;
+      color:#e0c58f;font-style:italic;line-height:1.58;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section .emphasis {
+      color:#e0c58f;font-style:italic;font-weight:400;
+    }
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding-top:23px;}
+      .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(140px,40.8vw,168px);}
+      .hero.rs-symbol-hero .rs-symbol-intro {gap:12px;margin-bottom:24px;}
+      .hero.rs-symbol-hero .rs-editorial-section p {font-size:15px;line-height:1.56;}
+      .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {line-height:1.58;}
+    }
+  
+    /* Einheitliche Typografie auch innerhalb der aufklappbaren Reading-Inhalte. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:17px;font-weight:400;line-height:1.35;
+    }
+    .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+    .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:16px;line-height:1.54;font-weight:400;color:#d9dce1;
+    }
+    .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      color:#e0c58f;font-size:18px;line-height:1.3;font-weight:400;margin-bottom:6px;
+    }
+    .product-scope .scope-disclosure .scope-item,.product-scope .benefit-disclosure .benefit-list li {padding:13px 0;}
+    .product-scope .scope-disclosure .scope-item {gap:10px;}
+    .product-scope .scope-disclosure .scope-symbol {font-size:19px;width:23px;}
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:15px;}
+      .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+      .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {font-size:15px;line-height:1.5;}
+      .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {font-size:17px;}
+    }
   </style>
 </head>
 <body>
@@ -330,13 +397,20 @@
       <div class="hero-inner">
         <div class="copy">
           <div class="rs-symbol-intro"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-mark-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-mark-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M50.00 47.00 L50.33 46.76 L50.71 46.56 L51.13 46.40 L51.59 46.30 L52.08 46.25 L52.60 46.27 L53.13 46.36 L53.67 46.52 L54.20 46.75 L54.73 47.06 L55.23 47.44 L55.71 47.89 L56.14 48.42 L56.52 49.01 L56.85 49.66 L57.10 50.37 L57.28 51.13 L57.38 51.93 L57.39 52.75 L57.30 53.60 L57.12 54.46 L56.83 55.31 L56.44 56.15 L55.95 56.97 L55.36 57.75 L54.67 58.48 L53.89 59.14 L53.02 59.74 L52.07 60.24 L51.05 60.66 L49.96 60.97 L48.83 61.16 L47.65 61.24 L46.45 61.19 L45.23 61.00 L44.01 60.69 L42.82 60.24 L41.65 59.65 L40.53 58.93 L39.47 58.08 L38.48 57.11 L37.59 56.02 L36.80 54.82 L36.13 53.52 L35.60 52.14 L35.20 50.68 L34.95 49.16 L34.86 47.60 L34.93 46.01 L35.17 44.42 L35.58 42.83 L36.16 41.27 L36.92 39.75 L37.84 38.30 L38.92 36.94 L40.15 35.67 L41.53 34.52 L43.04 33.51 L44.67 32.64 L46.41 31.94 L48.23 31.41 L50.12 31.07 L52.07 30.92 L54.04 30.98 L56.03 31.24 L58.00 31.71 L59.94 32.39 L61.82 33.28 L63.62 34.37 L65.32 35.65 L66.90 37.12 L68.33 38.77 L69.61 40.57 L70.70 42.52 L71.60 44.59 L72.29 46.77 L72.76 49.03 L73.00 51.36 L73.00 53.72 L72.75 56.10 L72.26 58.46 L71.52 60.79 L70.53 63.05 L69.31 65.22 L67.85 67.27 L66.17 69.19 L64.29 70.94 L62.22 72.51 L59.98 73.87 L57.58 75.00 L55.06 75.89 L52.44 76.53 L49.74 76.89 L46.99 76.98 L44.21 76.79 L41.45 76.31 L38.73 75.55 L36.07 74.50 L33.51 73.17 L31.08 71.57 L28.80 69.72 L26.71 67.63 L24.83 65.31 L23.17 62.80 L21.77 60.10 L20.65 57.25 L19.81 54.28 L19.27 51.21 L19.05 48.07 L19.15 44.91 L19.58 41.74 L20.33 38.61 L21.41 35.55 L22.80 32.59 L24.51 29.77 L26.50 27.11 L28.78 24.65 L31.31 22.42 L34.08 20.44 L37.05 18.74 L40.21 17.35 L43.52 16.27 L46.95 15.53 L50.46 15.14 L54.01 15.11 L57.58 15.45 L61.12 16.15 L64.60 17.21 L67.97 18.64 L71.20 20.41 L74.26 22.52 L77.11 24.94 L79.71 27.66 L82.04 30.65 L84.07 33.89 L85.77 37.33 L87.12 40.96 L88.10 44.73 L88.69 48.61 L88.89 52.55 L88.68 56.52 L88.07 60.47 L87.06 64.36 L85.64 68.16" fill="none" stroke="url(#rs-mark-gold)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="47" r="2.5" fill="#fff0ca"/></svg></span></span><div class="rs-intro-text"><h1>Vertiefungsreading</h1><p class="lead" style="color:var(--cream)">Die verborgene Struktur deiner Seele.</p></div></div>
-          <p>Hinter deinem bewussten Erleben liegt eine tiefere Entwicklungsebene deiner Seele, auf der Erfahrungen, karmische Prägungen und verborgene Kräfte ineinandergreifen.</p>
-          <p>Vielleicht hast du schon immer gespürt, dass in dir Kräfte wirken, die du nicht vollständig erklären kannst. Eine besondere Wahrnehmung, eine unerklärliche Vertrautheit oder eine innere Sehnsucht, deren Ursprung du nicht kennst.</p>
-          <p>Wie würde es sich anfühlen, auch diese Seiten an dir zu verstehen?</p>
-          <p>Den tieferen Zusammenhängen deiner Seelenentwicklung zu begegnen, karmische Prägungen zu erkennen und deine spirituellen Fähigkeiten bewusster wahrzunehmen.</p>
-          <p>Dort, wo du bisher vielleicht nur Widersprüche, intensive Erfahrungen oder innere Spannungen wahrgenommen hast, kannst du beginnen, deine individuelle Transformationskraft zu entdecken.</p>
-          <p>Das Vertiefungsreading führt dich über die Erkenntnis deiner Grundenergie hinaus und eröffnet dir einen Zugang zu den tieferliegenden Ebenen deiner selbst.</p>
-          <p class="emphasis">Denn je bewusster du den verborgenen Kräften deiner Seele begegnest, desto mehr kannst du ihre Tiefe als deine eigene Kraft erfahren und verkörpern.</p>
+          <div class="rs-editorial-divider" aria-hidden="true"></div>
+          <section class="rs-editorial-section" aria-labelledby="rs-phase">
+            <h2 id="rs-phase">Die Tiefe deiner Seele</h2>
+            <p>Hinter deinem bewussten Erleben liegt eine tiefere Entwicklungsebene deiner Seele, auf der Erfahrungen, karmische Prägungen und verborgene Kräfte ineinandergreifen.</p>
+            <p>Vielleicht hast du schon immer gespürt, dass in dir Kräfte wirken, die du nicht vollständig erklären kannst. Eine besondere Wahrnehmung, eine unerklärliche Vertrautheit oder eine innere Sehnsucht, deren Ursprung du nicht kennst.</p>
+            <p class="rs-editorial-thought">Wie würde es sich anfühlen, auch diese Seiten an dir zu verstehen?</p>
+          </section>
+          <section class="rs-editorial-section" aria-labelledby="rs-expect">
+            <h2 id="rs-expect">Was dich erwartet</h2>
+            <p>Den tieferen Zusammenhängen deiner Seelenentwicklung zu begegnen, karmische Prägungen zu erkennen und deine spirituellen Fähigkeiten bewusster wahrzunehmen.</p>
+            <p>Dort, wo du bisher vielleicht nur Widersprüche, intensive Erfahrungen oder innere Spannungen wahrgenommen hast, kannst du beginnen, deine individuelle Transformationskraft zu entdecken.</p>
+            <p>Das Vertiefungsreading führt dich über die Erkenntnis deiner Grundenergie hinaus und eröffnet dir einen Zugang zu den tieferliegenden Ebenen deiner selbst.</p>
+            <p class="emphasis">Denn je bewusster du den verborgenen Kräften deiner Seele begegnest, desto mehr kannst du ihre Tiefe als deine eigene Kraft erfahren und verkörpern.</p>
+          </section>
         </div>
       </div>
     </header>

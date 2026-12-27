@@ -425,6 +425,73 @@
       .hero.rs-symbol-hero .rs-symbol-intro .lead {font-size:17px;}
       .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.48;}
     }
+  
+    @font-face {font-family:"ReSoul Cormorant";src:url("fonts/resoul-cormorant-regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap;}
+    @font-face {font-family:"ReSoul Cormorant";src:url("fonts/resoul-cormorant-italic.woff") format("woff");font-style:italic;font-weight:400;font-display:swap;}
+    .hero.rs-symbol-hero .rs-symbol-intro h1,.hero.rs-symbol-hero .rs-symbol-intro .lead {font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;font-weight:400;}
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {font-style:italic;color:#e3ddcf!important;}
+    /* ReSoul Editorial: klarer Rhythmus, dezente Akzente und kompakte Symbolik. */
+    .hero.rs-symbol-hero {
+      background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.34),transparent 58%),var(--night);
+    }
+    .hero.rs-symbol-hero .hero-inner {max-width:760px;padding-top:34px;}
+    .hero.rs-symbol-hero .rs-symbol-intro {
+      flex-direction:column;align-items:center;text-align:center;gap:14px;margin-bottom:24px;
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(158px,20vw,205px);}
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit::before {
+      background:radial-gradient(circle,rgba(232,180,83,.09),transparent 70%);
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {max-width:450px;margin-inline:auto;line-height:1.55;}
+    .rs-editorial-divider {width:38px;height:1px;background:#a58a56;margin:0 auto 30px;}
+    .rs-editorial-section + .rs-editorial-section {margin-top:32px;}
+    .hero.rs-symbol-hero .rs-editorial-section h2 {
+      font:400 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+      color:#d5bb86;margin:0 0 15px;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:16px;font-weight:400;line-height:1.6;color:#d9dce1;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p+p {margin-top:15px;}
+    .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {
+      border-left:1px solid #9a7e4c;padding-left:14px;margin-top:24px;
+      color:#e0c58f;font-style:italic;line-height:1.58;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section .emphasis {
+      color:#e0c58f;font-style:italic;font-weight:400;
+    }
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding-top:23px;}
+      .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(140px,40.8vw,168px);}
+      .hero.rs-symbol-hero .rs-symbol-intro {gap:12px;margin-bottom:24px;}
+      .hero.rs-symbol-hero .rs-editorial-section p {font-size:15px;line-height:1.56;}
+      .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {line-height:1.58;}
+    }
+  
+    /* Einheitliche Typografie auch innerhalb der aufklappbaren Reading-Inhalte. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:17px;font-weight:400;line-height:1.35;
+    }
+    .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+    .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      font-size:16px;line-height:1.54;font-weight:400;color:#d9dce1;
+    }
+    .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {
+      font-family:"ReSoul Cormorant",Georgia,"Times New Roman",serif;
+      color:#e0c58f;font-size:18px;line-height:1.3;font-weight:400;margin-bottom:6px;
+    }
+    .product-scope .scope-disclosure .scope-item,.product-scope .benefit-disclosure .benefit-list li {padding:13px 0;}
+    .product-scope .scope-disclosure .scope-item {gap:10px;}
+    .product-scope .scope-disclosure .scope-symbol {font-size:19px;width:23px;}
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:15px;}
+      .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+      .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {font-size:15px;line-height:1.5;}
+      .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {font-size:17px;}
+    }
   </style>
 </head>
 <body>
@@ -439,13 +506,20 @@
       <div class="hero-inner">
         <div class="copy">
           <div class="rs-symbol-intro"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-mark-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-mark-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M50 6C52 35 65 48 94 50C65 52 52 65 50 94C48 65 35 52 6 50C35 48 48 35 50 6Z" fill="url(#rs-mark-fill)" fill-opacity=".12" stroke="url(#rs-mark-gold)" stroke-width="1.25"/><path d="M50 29L54 46L71 50L54 54L50 71L46 54L29 50L46 46Z" fill="url(#rs-mark-fill)" stroke="url(#rs-mark-gold)" stroke-width=".75"/><circle cx="50" cy="50" r="2.5" fill="#fff0ca"/></svg></span></span><div class="rs-intro-text"><h1>Essenz-Reading</h1><p class="lead" style="color:var(--cream)">Begegne dir jenseits dessen, was du über dich zu wissen glaubst.</p></div></div>
-          <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
-          <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
-          <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
-          <p>Du beginnst, dich nicht mehr durch die Augen anderer zu betrachten, sondern entwickelst einen eigenen, bewussten Zugang zu deinem inneren Kern.</p>
-          <p>Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst. In dem du erkennst, was deiner Natur entspricht, was dich unbewusst geprägt hat und welche Möglichkeiten sich dir durch dieses Bewusstsein eröffnen.</p>
-          <p>Denn wahre Selbsterkenntnis endet nicht im Verstehen. Sie beginnt dort, lebendig zu werden, wo du das Erkannte integrierst und verkörperst.</p>
-          <p class="emphasis">Es geht nicht darum, in dieser Welt jemand anderes zu werden. Es geht darum, dir selbst so tief zu begegnen, dass du dir erlaubst, in deiner ganzen Einzigartigkeit zu sein.</p>
+          <div class="rs-editorial-divider" aria-hidden="true"></div>
+          <section class="rs-editorial-section" aria-labelledby="rs-phase">
+            <h2 id="rs-phase">Deinem inneren Kern begegnen</h2>
+            <p>Vielleicht hast du dich schon oft gefragt, warum du anders wahrnimmst, anders empfindest oder weshalb du dich in einer Welt, in der du eigentlich dazugehören möchtest, manchmal so fremd fühlst.</p>
+            <p>Doch was, wenn gerade das, was dich bisher an dir zweifeln ließ, einen wesentlichen Teil deiner individuellen Kraft ausmacht?</p>
+            <p>Stell dir vor, du beginnst, die Zusammenhänge in dir zu erkennen. Plötzlich ergibt vieles einen Sinn. Du verstehst deine Tiefe, deine Bedürfnisse, deine inneren Widersprüche und die Art, wie du dem Leben begegnest.</p>
+            <p class="rs-editorial-thought">Du beginnst, dich nicht mehr durch die Augen anderer zu betrachten, sondern entwickelst einen eigenen, bewussten Zugang zu deinem inneren Kern.</p>
+          </section>
+          <section class="rs-editorial-section" aria-labelledby="rs-expect">
+            <h2 id="rs-expect">Was dich erwartet</h2>
+            <p>Das Essenz-Reading eröffnet dir einen Raum, in dem du dir selbst auf einer tieferen Ebene begegnen kannst. In dem du erkennst, was deiner Natur entspricht, was dich unbewusst geprägt hat und welche Möglichkeiten sich dir durch dieses Bewusstsein eröffnen.</p>
+            <p>Denn wahre Selbsterkenntnis endet nicht im Verstehen. Sie beginnt dort, lebendig zu werden, wo du das Erkannte integrierst und verkörperst.</p>
+            <p class="emphasis">Es geht nicht darum, in dieser Welt jemand anderes zu werden. Es geht darum, dir selbst so tief zu begegnen, dass du dir erlaubst, in deiner ganzen Einzigartigkeit zu sein.</p>
+          </section>
         </div>
       </div>
     </header>
