@@ -57,6 +57,15 @@ function calculate(date,lat,lon,known=true,A=root.Astronomy){
  }
  return {planets,aspects,angles:a};
 }
+// Mean lunar node and mean lunar apogee, Meeus lunar polynomials (J2000 TT centuries).
+function lunarPoints(date,A=root.Astronomy){
+ const time=A.MakeTime(date),T=time.tt/36525,psi=A.e_tilt(time).dpsi/3600;
+ const north=norm(125.0445479-1934.1362891*T+.0020754*T*T+T**3/467441-T**4/60616000);
+ const apogee=norm(263.3532465+4069.0137287*T-.01032*T*T-T**3/80053+T**4/18999000),u=apogee-north;
+ // Project the mean orbital apogee onto the ecliptic, then refer both points to the true equinox.
+ const lilith=norm(north+atan2(sin(u)*cos(5.145396),cos(u))+psi),node=norm(north+psi);
+ return {north:node,south:norm(node+180),lilith};
+}
 function position(l){const total=Math.floor(norm(l)*60+1e-7),s=Math.floor(total/1800),degree=Math.floor((total%1800)/60),minute=total%60;return degree+"° "+String(minute).padStart(2,"0")+"′ "+signs[s];}
 // Chinese New Year dates (Gregorian MMDD, 1900-2099), generated from lunar-javascript 1.8.2.
 const chineseNewYear=[131,219,208,129,216,204,125,213,202,122,210,130,218,206,126,214,203,123,211,201,220,208,128,216,205,124,213,202,123,210,130,217,206,126,214,204,124,211,131,219,208,127,215,205,125,213,202,122,210,129,217,206,127,214,203,124,212,131,218,208,128,215,205,125,213,202,121,209,130,217,206,127,215,203,123,211,131,218,207,128,216,205,125,213,202,220,209,129,217,206,127,215,204,123,210,131,219,207,128,216,205,124,212,201,122,209,129,218,207,126,214,203,123,210,131,219,208,128,216,205,125,212,201,122,210,129,217,206,126,213,203,123,211,131,219,208,128,215,204,124,212,201,122,210,130,217,206,126,214,202,123,211,201,219,208,128,215,204,124,212,202,121,209,129,217,205,126,214,203,123,211,131,219,207,127,215,205,124,212,202,122,209,129,217,206,126,214,203,124,210,130,218,207,127,215,205,125,212,201,121];
@@ -71,6 +80,6 @@ function foundation(date){
  const animal=((lunarYear-4)%12+12)%12,stem=((lunarYear-4)%10+10)%10,element=Math.floor(stem/2);
  return {lunarYear,animal,element,chinese:(element===2?"Erd":elements[element])+"-"+animals[animal],birth,life,birthLabel:numberLabel(birth),lifeLabel:numberLabel(life)};
 }
-const api={norm,signed,signs,signGlyphs,utcCandidates,calculate,position,house,foundation};
+const api={norm,signed,signs,signGlyphs,utcCandidates,calculate,position,house,foundation,lunarPoints};
 if(typeof module!=="undefined")module.exports=api;else root.ReSoulChart=api;
 })(globalThis);

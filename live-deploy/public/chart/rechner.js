@@ -178,7 +178,7 @@ function personalAspect(r,unknown){
  const title=r.planets[best.i].name+" "+best.type+" "+(best.j===10?"Aszendent":r.planets[best.j].name);
  return {title,description:pair[best.angle===90||best.angle===180?1:0],orb:best.orb};
 }
-function render(r,date,time,zone,unknown,ambigMoon){
+function render(r,date,time,zone,unknown,ambigMoon,instant){
  const a=r.angles,p=r.planets,base=C.foundation(date);
  $("birth-summary").textContent=date.split("-").reverse().join(".")+(unknown?" · Uhrzeit unbekannt":" · "+time)+" · "+place.label+" · "+zone;
  wheel(r,unknown);
@@ -192,8 +192,12 @@ function render(r,date,time,zone,unknown,ambigMoon){
  $("readings").replaceChildren(...views);
  const personal=personalAspect(r,unknown),feature=$("personal-aspect");feature.hidden=!personal;feature.replaceChildren();
  if(personal){feature.append(E("p","eyebrow","Ein Aspekt deiner Geburtskonstellation"),E("h3",null,personal.title),E("p","aspect-description",personal.description));}
- $("positions").replaceChildren(row("Planet","Zeichen / Grad","Haus"),...p.map(x=>row(x.name,C.position(x.longitude),x.house?String(x.house):"",x.glyph)));
- if(a)$("positions").append(row("Aszendent",C.position(a.asc),"1","↑"),row("MC",C.position(a.mc),"10",""));
+ $("positions").replaceChildren(row("Position","Zeichen / Grad","Haus"),...p.map(x=>row(x.name,C.position(x.longitude),x.house?String(x.house):"",x.glyph)));
+ const lunar=C.lunarPoints(instant),chiron=window.ReSoulChiron?.longitude(instant);
+ const extra=(name,l,glyph)=>row(name,C.position(l),a?String(C.house(l,a.cusps)):"",glyph);
+ if(Number.isFinite(chiron))$("positions").append(extra("Chiron",chiron,"⚷"));
+ $("positions").append(extra("Lilith (mittel)",lunar.lilith,"⚸"),extra("Nordknoten (mittel)",lunar.north,"☊"),extra("Südknoten (mittel)",lunar.south,"☋"));
+ if(a)$("positions").append(row("Aszendent (AC)",C.position(a.asc),"1","↑"),row("Deszendent (DC)",C.position(C.norm(a.asc+180)),"7","↓"),row("MC",C.position(a.mc),"10",""),row("IC",C.position(C.norm(a.mc+180)),"4",""));
  $("results").hidden=false;$("result-title").focus({preventScroll:true});$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 $("chart-form").addEventListener("submit",ev=>{
@@ -213,7 +217,7 @@ $("chart-form").addEventListener("submit",ev=>{
   const instant=candidates[candidates.length>1?Number($("time-choice").value):0],r=C.calculate(instant,lat,lon,!unknown);
   let uncertain=false;
   if(unknown){const early=C.utcCandidates(date,"00:00",zone)[0],late=C.utcCandidates(date,"23:59",zone).at(-1);uncertain=!early||!late||label(C.calculate(early,lat,lon,false).planets[1].longitude)!==label(C.calculate(late,lat,lon,false).planets[1].longitude);}
-  render(r,date,time,zone,unknown,uncertain);
+  render(r,date,time,zone,unknown,uncertain,instant);
  }catch(e){errors(e.message||"Die Berechnung konnte nicht abgeschlossen werden.");}
 });
 })();
