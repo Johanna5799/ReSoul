@@ -31,3 +31,5 @@ main{max-width:900px;margin:auto;padding:0 24px 60px}.hero{text-align:center;pad
 @keyframes personal-aspect-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes personal-radix-orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#wheel .personal-aspect-line,#wheel .personal-radix-orbit{animation:none;stroke-dashoffset:0}}
+
+.reading .reading-role{font-size:12px;line-height:1.35;color:var(--cream);opacity:.78;margin:0 0 9px}.reading .reading-description{white-space:pre-line;line-height:1.65}
