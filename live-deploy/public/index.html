@@ -1264,7 +1264,15 @@
     .newsletter-form fieldset:disabled .button {opacity:.5;cursor:default;}
     .newsletter-form .newsletter-note {font-size:12px;line-height:1.4;margin-top:9px;}
     .newsletter-form a {color:var(--gold-light);text-decoration:underline;}
-  </style>
+  
+    .free-chart-entry {text-align:center;padding:56px 24px;background:radial-gradient(ellipse at 50% 20%,rgba(17,61,101,.36),transparent 72%),var(--night);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+    .free-chart-entry .section-title{font-size:clamp(28px,4vw,39px);margin:12px auto;}
+    .free-chart-entry .section-text{margin:0 auto 22px;max-width:530px;}
+    .free-chart-entry .chart-icon{display:grid;place-items:center;margin:auto;width:68px;height:68px;border:1px solid var(--line);border-radius:50%;font:34px Georgia,serif;color:var(--gold-light);position:relative;}
+    .free-chart-entry .chart-icon:before{content:"";position:absolute;inset:5px;border:1px dotted var(--gold-light);border-radius:50%;opacity:.6;}
+    .free-chart-entry .chart-icon:after{content:"";position:absolute;width:5px;height:5px;left:calc(50% - 2.5px);top:-2px;border-radius:50%;background:var(--gold-light);box-shadow:0 0 9px var(--gold-light);}
+    @media(max-width:600px){.free-chart-entry{padding:42px 25px}.free-chart-entry .section-title{font-size:27px}.free-chart-entry .section-text{font-size:14px;line-height:1.6}.free-chart-entry .button{font-size:14px}}
+</style>
 </head>
 
 <body>
@@ -1303,6 +1311,7 @@
               <a href="vertiefungsreading.html">Vertiefungsreading</a>
             </div>
             <a class="menu-main-link" href="session.html">1:1-Session</a>
+            <a class="menu-main-link" href="/geburtshoroskop.html">Kostenloses Geburtshoroskop</a>
             <div class="menu-secondary">
               <a href="#about">Über mich</a>
               <a href="#faq">FAQ</a>
@@ -1420,6 +1429,13 @@
 
   </section>
 
+
+  <section class="free-chart-entry" aria-labelledby="free-chart-title">
+    <div class="chart-icon" aria-hidden="true">✧</div>
+    <h2 class="section-title" id="free-chart-title">Entdecke dein Geburtshoroskop</h2>
+    <p class="section-text">Erfahre, welche Energien in dir angelegt sind. Berechne deine persönliche Radix und erhalte einen ersten Einblick in Sonne, Mond und Aszendent.</p>
+    <a class="button" href="/geburtshoroskop.html">Mein Horoskop berechnen</a>
+  </section>
 
   <!-- KUNDENSTIMMEN -->
   <section class="testimonials" id="kundenstimmen" aria-labelledby="testimonials-title">
@@ -1654,6 +1670,7 @@
   </script>
 <script>fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{const el=document.getElementById("monthly-offer-label");if(d?.monthlyPeriod?.label&&el){el.textContent="Buchbar für "+d.monthlyPeriod.label;el.hidden=false;}}).catch(()=>{});</script>
 <script>fetch("/api/newsletter-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.enabled===true){document.getElementById("newsletter-fields").disabled=false;document.getElementById("newsletter-status").textContent="Du erhältst zunächst eine Bestätigungsmail.";}}).catch(()=>{});</script>
+<script>if(new URLSearchParams(location.search).get("newsletter")==="1"){const panel=document.querySelector(".newsletter-panel");if(panel){const details=panel.closest("details");if(details)details.open=true;}}</script>
 </body>
 </html>
 
