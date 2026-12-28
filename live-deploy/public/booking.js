@@ -1,5 +1,5 @@
 (() => {
-  const offers={essenz:{name:"Essenz-Reading",price:"177 €",birth:true},vertiefung:{name:"Vertiefungsreading",price:"204 €",birth:true},session:{name:"1:1-Session",price:"188 €",birth:false},monatsausblick:{name:"Monatsausblick",price:"55 €",birth:true}};
+  const offers={essenz:{name:"Essenz-Reading",price:"177 €",birth:true},vertiefung:{name:"Vertiefungsreading",price:"204 €",birth:true},session:{name:"1:1-Session",price:"188 €",birth:false},monatsausblick:{name:"Monatsausblick",price:"55 €",birth:true},jahreskompass:{name:"Jahreskompass",price:"199 €",birth:true}};
   const key=new URLSearchParams(location.search).get("angebot");
   const form=document.querySelector("#booking"), pay=document.querySelector("#pay"), status=document.querySelector("#status");
   const offer=Object.hasOwn(offers,key)?offers[key]:null;
@@ -14,6 +14,9 @@
   if(key==="essenz"||key==="vertiefung"){
     document.querySelector("#birth-note").textContent="Du kannst deine genaue oder ungefähre Geburtsuhrzeit eintragen.";
     document.querySelector('label[for="time"]').textContent="Geburtsuhrzeit (genau oder ungefähr) *";
+  }
+  if(key==="jahreskompass"){
+    document.querySelector("#birth-note").textContent="Für deinen Jahreskompass benötige ich deine genaue Geburtsuhrzeit. Falls du sie nicht kennst, kläre sie bitte vor deiner Buchung. Weitere Angaben zum Solarhoroskop klären wir bei Bedarf persönlich.";
   }
   if(optional){
     document.querySelector("#birth-heading").textContent="Deine Geburtsdaten (freiwillig)";
@@ -32,8 +35,9 @@
     legalVersion=d?.legalVersion;consentVersion=d?.consentVersion;
     if(key==="monatsausblick"&&d?.monthlyPeriod?.key&&d?.monthlyPeriod?.label){readingMonth=d.monthlyPeriod.key;monthValue.textContent=d.monthlyPeriod.label;}
     if(d?.testMode===false&&d?.enabled!==true)document.querySelector("#readiness").textContent="Geschützte Vorschau – noch keine Buchung oder Zahlung möglich.";
+    if(key==="jahreskompass"&&d?.enabled===true&&d?.yearPriceConfigured!==true)document.querySelector("#readiness").textContent="Die Online-Buchung für den Jahreskompass wird vorbereitet. Bei Fragen kontaktiere ReSoul.";
     if(d?.billingAddressEnabled===true){document.querySelector("#legacy-name").hidden=true;document.querySelector("#name").disabled=true;for(const id of ["billing-names","billing-address"]){const f=document.querySelector("#"+id);f.hidden=false;f.disabled=false;}}
-    ready=d?.testMode===false&&d?.enabled===true&&legalVersion==="live-2027-01-01-v2"&&consentVersion==="service-start-2026-12-26-v8"&&(key!=="monatsausblick"||!!readingMonth);
+    ready=d?.testMode===false&&d?.enabled===true&&legalVersion==="live-2027-01-01-v2"&&consentVersion==="service-start-2026-12-26-v8"&&(key!=="monatsausblick"||!!readingMonth)&&(key!=="jahreskompass"||d?.yearPriceConfigured===true);
     if(ready)document.querySelector("#readiness").hidden=true;
     update();
   }).catch(()=>update());

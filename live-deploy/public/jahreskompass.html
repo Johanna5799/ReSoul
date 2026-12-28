@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jahreskompass | ReSoul</title>
+  <meta name="description" content="Dein individueller Jahreskompass: astrologische und numerologische Orientierung für die kommenden zwölf Monate, ganzjährig buchbar.">
+  <style>
+    :root{color-scheme:dark;--night:#020812;--night-2:#041426;--gold:#d9a84e;--gold-light:#f0ce82;--cream:#f5ecdc;--muted:#b8c0ca;--line:rgba(217,168,78,.28)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--night);color:var(--cream);font:16px/1.75 Arial,Helvetica,sans-serif}
+    h1,h2,h3,.brand,.price{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.16}
+    h1,h2,h3,p{margin:0}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:2px solid var(--gold-light);outline-offset:5px}
+    .nav{border-bottom:1px solid var(--line);background:var(--night)}
+    .nav-inner{max-width:1180px;min-height:76px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:29px;color:var(--gold-light)}
+    .back{font-size:14px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px}
+    .hero{background:radial-gradient(ellipse at 15% 35%,rgba(8,43,80,.72),transparent 65%),var(--night)}
+    .hero-inner{max-width:1180px;margin:auto;padding:76px 28px 72px;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(36px,6vw,88px);align-items:center}
+    .visual{display:block;width:100%;max-width:380px;height:auto;margin:auto;border:1px solid var(--line);box-shadow:0 16px 70px #0005}
+    h1{font-size:clamp(38px,5vw,62px);color:var(--gold-light);margin-bottom:20px}
+    .lead{font:normal clamp(23px,3vw,32px)/1.32 Georgia,serif;margin:0 0 25px;max-width:620px}
+    .copy{max-width:650px}
+    .copy p+p{margin-top:16px}
+    .copy p{color:var(--muted)}
+    .copy .emphasis{color:var(--cream);font-weight:600}
+    .section{padding:65px 28px}
+    .inner{max-width:940px;margin:auto}
+    h2{font-size:clamp(29px,4vw,43px);margin-bottom:22px}
+    .benefits{background:var(--night-2);border-block:1px solid var(--line)}
+    .section-intro{max-width:750px;color:var(--muted);margin-bottom:23px}
+    .benefit-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+    .benefit-list li{border-top:1px solid var(--line);padding:19px 0;color:var(--muted)}
+    .benefit-list strong{display:block;color:var(--gold-light);font:normal 21px/1.35 Georgia,serif;margin-bottom:6px}
+    .scope{background:linear-gradient(145deg,#07192c,#020812);border-bottom:1px solid var(--line)}
+    .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .scope-item{display:flex;align-items:flex-start;gap:15px;padding:22px;border:1px solid var(--line);background:rgba(8,27,48,.65)}
+    .scope-symbol{color:var(--gold-light);font:28px/1.2 Georgia,serif;width:30px;text-align:center;flex:none}
+    .scope-item h3{color:var(--gold-light);font-size:21px;margin-bottom:8px}
+    .scope-item p{color:var(--muted);font-size:16px;line-height:1.55}
+    @media(max-width:650px){.scope-grid{grid-template-columns:1fr}.scope-item{padding:18px}}
+    .method{background:radial-gradient(ellipse at 80% 60%,rgba(8,43,80,.35),transparent 60%),var(--night)}
+    .method .inner{max-width:780px}
+    .method p{color:var(--muted);margin-bottom:12px}
+    .method .emphasis{color:var(--gold-light);font-weight:600;margin-bottom:0}
+    .booking{padding-top:8px;padding-bottom:78px;background:var(--night)}
+    .panel{max-width:640px;margin:auto;padding:clamp(28px,6vw,48px);background:linear-gradient(145deg,#0b2238,#04101d);border:1px solid var(--line);text-align:center;box-shadow:0 20px 70px #0005}
+    .panel h2{font-size:clamp(27px,4vw,37px);color:var(--gold-light);margin-bottom:18px}
+    .price{font-size:50px;color:var(--gold-light)}
+    .caption{font-size:14px;color:var(--muted)}
+    .included{list-style:none;padding:22px 0;margin:20px 0 5px;border-top:1px solid var(--line);text-align:left;display:grid;gap:14px}
+    .included li{display:flex;gap:12px;align-items:baseline}
+    .included li::before{content:"✓";color:var(--gold-light);flex:none}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,#f0d18a,#c6943f);color:#07101b;font-weight:700;font-size:15px;transition:transform .2s ease}
+    .button:hover{transform:translateY(-2px)}
+    .signoff{font:italic 18px/1.4 Georgia,serif;color:var(--gold-light);margin-top:18px}
+    footer{border-top:1px solid var(--line);padding:25px 28px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:800px){.hero-inner{grid-template-columns:1fr;padding:38px 7% 48px;gap:28px}.visual{max-width:250px}.section{padding:47px 7%}.booking{padding-top:0}.benefit-list{grid-template-columns:1fr}.nav-inner{padding:12px 7%}.copy{max-width:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Ruhige Angebotsunterseite: kompakte Übersicht und vertiefende Inhalte auf Wunsch. */
+    .compact-hero {background:radial-gradient(ellipse at 18% 40%,rgba(8,43,80,.48),transparent 72%),var(--night);}
+    .compact-hero .hero-inner {max-width:860px;padding:42px 28px 30px;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px 34px;align-items:center;}
+    .compact-hero .visual {width:100%;height:auto;max-width:none;box-shadow:none;border:0;border-radius:6px;grid-row:span 2;}
+    .compact-hero h1 {font-size:clamp(29px,4.7vw,47px);margin-bottom:13px;overflow-wrap:normal;}
+    .compact-hero .lead {font-size:clamp(19px,2.7vw,27px);line-height:1.35;color:var(--cream);margin:0;}
+    .compact-intro {color:var(--muted);max-width:560px;font-size:16px;line-height:1.6;align-self:start;}
+    .compact-overview {padding:32px 7% 36px;background:var(--night);}
+    .compact-overview .inner {max-width:760px;}
+    .compact-overview h2 {font-size:clamp(26px,4vw,36px);margin-bottom:14px;}
+    .compact-benefits {margin:0 0 25px;padding-left:19px;color:var(--cream);font-size:16px;line-height:1.6;}
+    .compact-benefits li {padding-left:3px;margin:6px 0;}
+    .compact-benefits li::marker {color:var(--gold-light);}
+    .reading-details {border-top:1px solid var(--line);}
+    .reading-details summary {font-size:clamp(18px,2.4vw,21px);padding:17px 0;}
+    .reading-answer {padding-right:0;}
+    .reading-answer h3 {font-size:22px;color:var(--gold-light);margin:21px 0 10px;}
+    .reading-answer .scope-grid {display:block;}
+    .reading-answer .scope-item {display:block;padding:12px 0;border:0;background:none;}
+    .reading-answer .scope-item + .scope-item {border-top:1px solid var(--line);}
+    .reading-answer .scope-item h3 {font-size:19px;margin:0 0 5px;}
+    .reading-answer .benefit-list {display:block;}
+    .reading-answer .benefit-list li {border:0;padding:9px 0;}
+    .reading-answer .benefit-list strong {font-size:19px;}
+    .reading-answer .section-intro {margin:0 0 13px;}
+    .reading-answer .emphasis {color:var(--cream);}
+    .booking {padding:14px 7% 45px;}
+    .panel {box-shadow:none;border:1px solid var(--line);border-radius:8px;padding:26px 24px;max-width:600px;}
+    .panel h2 {font-size:clamp(24px,4.3vw,31px);margin-bottom:8px;}
+    .panel .price {font-size:42px;line-height:1.2;}
+    .panel .included {margin:14px 0 5px;padding:14px 0;gap:8px;font-size:16px;line-height:1.5;}
+    .panel .signoff {margin-top:12px;}
+    .faq {padding:40px 7% 46px;}
+    .faq .section-title {font-size:clamp(27px,4vw,36px);margin-bottom:20px;}
+    @media(max-width:650px) {
+      .nav-inner {min-height:60px;}
+      .compact-hero .hero-inner {grid-template-columns:minmax(0,34%) minmax(0,1fr);padding:25px 6% 14px;gap:16px 17px;}
+      .compact-hero .visual {grid-row:auto;}
+      .compact-hero h1 {font-size:clamp(25px,6.6vw,34px);line-height:1.14;margin-bottom:10px;}
+      .compact-hero .lead {font-size:clamp(17px,4.7vw,21px);}
+      .compact-intro {grid-column:1/-1;}
+      .compact-overview {padding:22px 6% 32px;}
+      .booking {padding:0 6% 36px;}
+    }
+    /* Produktbeschreibung in voller Länge, ruhige Inhaltsübersicht ohne Kartenkästen. */
+    .product-introduction {max-width:900px;margin:0 auto;}
+    .product-visual {position:relative;overflow:hidden;height:clamp(235px,36vw,385px);background:var(--night);}
+    .product-visual .visual {position:absolute;width:100%;height:100%;max-width:none;inset:0;object-fit:cover;object-position:center 42%;border:0;box-shadow:none;border-radius:0;}
+    .product-visual::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(2,8,18,.3) 63%,var(--night) 100%);pointer-events:none;}
+    .product-visual h1 {position:absolute;z-index:1;bottom:15px;left:6%;right:6%;margin:0;color:var(--cream);font-size:clamp(34px,6vw,57px);text-align:center;line-height:1.15;}
+    .product-copy {max-width:740px;margin:0 auto;padding:18px 6% 34px;}
+    .product-copy .lead {color:var(--gold-light);font-size:clamp(23px,3vw,31px);margin:0 0 22px;text-align:center;max-width:none;}
+    .product-copy p:not(.lead) {color:var(--muted);font-size:16px;line-height:1.72;}
+    .product-copy p+p {margin-top:15px;}
+    .product-copy .emphasis {color:var(--cream)!important;font-weight:400;}
+    .product-scope {background:var(--night);padding:16px 7% 36px;}
+    .product-scope .inner {max-width:740px;}
+    .product-scope h2 {font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 17px;}
+    .product-scope .scope-grid {display:block;border-top:1px solid var(--line);}
+    .product-scope .scope-item {display:flex;align-items:flex-start;gap:14px;padding:15px 0;border:0;border-bottom:1px solid var(--line);background:transparent;}
+    .product-scope .scope-symbol {width:27px;font-size:23px;margin-top:1px;}
+    .product-scope .scope-item h3 {font-size:20px;margin-bottom:4px;}
+    .product-scope .scope-item p {font-size:16px;line-height:1.55;}
+    @media(max-width:650px) {
+      .product-visual {height:clamp(225px,65vw,310px);}
+      .product-copy {padding:11px 6% 27px;}
+      .product-scope {padding:12px 6% 30px;}
+    }
+    /* Vollständiges Motiv und durchgehende Inhalts- und Buchungsfläche */
+    .product-visual {height:auto;overflow:visible;padding:23px 6% 0;background:radial-gradient(ellipse at 50% 35%,rgba(8,43,80,.48),transparent 72%);}
+    .product-visual .visual {position:static;inset:auto;display:block;width:min(100%,365px);height:auto;max-height:none;object-fit:contain;object-position:center;margin:0 auto;border:0;box-shadow:none;}
+    .product-visual::after {display:none;}
+    .product-visual h1 {position:static;margin:23px 0 0;color:var(--cream);text-align:center;line-height:1.15;}
+    .product-scope .inner {background:transparent;}
+    .product-scope .booking-inline {padding:26px 0 0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:0;}
+    .booking-inline .button {max-width:460px;margin:0 auto;}
+    @media(max-width:650px) {
+      .product-visual {padding-top:16px;}
+      .product-visual .visual {width:min(100%,320px);}
+      .product-visual h1 {margin-top:19px;}
+      .product-scope .booking-inline {padding-top:24px;}
+    }
+    /* Bild im Lesefluss, Buchung optisch direkt an den Leistungsumfang angeschlossen */
+    .product-introduction {background:radial-gradient(ellipse at 75% 30%,rgba(8,43,80,.34),transparent 65%);}
+    .product-copy {display:flow-root;padding-top:36px;}
+    .product-copy h1 {text-align:center;color:var(--cream);font-size:clamp(34px,6vw,57px);margin:0 0 14px;line-height:1.15;}
+    .inline-art {float:right;width:min(42%,290px);margin:15px 0 18px 26px;}
+    .inline-art .visual {display:block;width:100%;height:auto;max-width:none;object-fit:contain;object-position:center;border:0;border-radius:4px;box-shadow:none;}
+    .inline-art + p {margin-top:15px;}
+    .product-scope .scope-item:last-child {border-bottom:0;padding-bottom:19px;}
+    .product-scope .booking-inline {padding:0;background:transparent;}
+    .product-scope .booking-inline .panel {max-width:none;width:100%;padding:clamp(25px,5vw,36px);border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#0b2238,#04101d);box-shadow:none;}
+    .booking-inline .included {max-width:460px;margin:17px auto 15px;padding:13px 0 0;border-top:1px solid var(--line);}
+    @media(max-width:650px) {
+      .product-copy {padding-top:27px;}
+      .inline-art {float:none;width:min(100%,290px);margin:18px auto;}
+      .product-scope .booking-inline {padding:0;}
+      .product-scope .booking-inline .panel {padding:24px 18px;}
+    }
+    /* Zusammenhängende Bild-Text-Fläche ohne sichtbaren Bildrahmen. */
+    .product-introduction.product-story {position:relative;isolation:isolate;overflow:hidden;max-width:980px;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:start;gap:0;background:#08121f;border-bottom:1px solid rgba(217,168,78,.14);}
+    .product-story::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(2,8,18,.63),rgba(2,8,18,.83) 50%,var(--night) 100%),url("images/essenz-reading.webp") center top/cover no-repeat;opacity:.72;}
+    .story-art {position:relative;align-self:start;margin:35px 0 0;overflow:hidden;}
+    .story-art .visual {display:block;width:100%;height:auto;max-width:none;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;}
+    .story-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 95%,rgba(8,18,31,.32));}
+    .product-story .product-copy {position:relative;max-width:none;padding:36px 8% 32px 7%;}
+    .product-story .product-copy h1 {text-align:left;}
+    .product-story .product-copy .lead {text-align:left;}
+    @media(max-width:800px) {
+      .product-introduction.product-story {display:block;margin:0;}
+      .product-story::before {background:linear-gradient(180deg,rgba(2,8,18,.24),rgba(2,8,18,.76) 44%,var(--night) 100%),url("images/essenz-reading.webp") center top/100% auto no-repeat;opacity:.85;}
+      .story-art {margin:0 auto;width:min(100%,360px);}
+      .story-art::after {background:linear-gradient(180deg,transparent 97%,rgba(8,18,31,.30));}
+      .product-story .product-copy {margin:0 auto;padding:20px 6% 34px;max-width:740px;}
+      .product-story .product-copy h1,.product-story .product-copy .lead {text-align:center;}
+    }
+    .benefit-disclosure {border-top:1px solid var(--line);margin:0 0 30px;}
+    .benefit-disclosure summary {font-size:clamp(20px,3vw,26px);color:var(--gold-light);padding:17px 0;}
+    .benefit-disclosure .benefit-list {margin:9px 0 13px;}
+    .benefit-disclosure .section-intro:last-child {margin:12px 0 0;}
+    /* Einheitliche, kompakte Kästchen für Nutzen und enthaltene Themen. */
+    .benefit-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(8,27,48,.56);margin:0 0 26px;}
+    .benefit-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list {display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:1px solid var(--line);border-radius:6px;background:rgba(8,27,48,.56);padding:13px 15px;line-height:1.55;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:400;color:var(--gold-light);margin-bottom:4px;}
+    .product-scope .scope-grid {display:grid;grid-template-columns:1fr;gap:7px;border-top:0;}
+    .product-scope .booking-inline {padding-top:7px;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary {padding:15px 14px;}
+      .benefit-disclosure .reading-answer {padding:13px 12px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:12px 13px;}
+      .product-scope .booking-inline {padding-top:7px;}
+    }
+    /* Zwei geschlossene Inhaltsbereiche, geöffnet mit klaren Trennlinien statt Einzelrahmen. */
+    .benefit-disclosure,.scope-disclosure {border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--night-2);margin:0 0 12px;}
+    .benefit-disclosure summary,.scope-disclosure summary {padding:17px 18px;font-size:clamp(20px,3vw,24px);color:var(--gold-light);}
+    .benefit-disclosure[open] summary,.scope-disclosure[open] summary {border-bottom:1px solid var(--line);}
+    .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:16px 18px 18px;}
+    .benefit-disclosure .benefit-list,.product-scope .scope-grid {display:block;border:0;margin:0;}
+    .benefit-disclosure .benefit-list {margin:10px 0 14px;}
+    .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:17px 0;line-height:1.65;}
+    .benefit-disclosure .benefit-list li:last-child,.product-scope .scope-item:last-child {border-bottom:0;}
+    .benefit-disclosure .benefit-list strong,.product-scope .scope-item h3 {font-size:21px;line-height:1.35;margin-bottom:7px;}
+    .product-scope .scope-item p {line-height:1.65;}
+    .product-scope .booking-inline {padding-top:0;}
+    @media(max-width:650px) {
+      .benefit-disclosure summary,.scope-disclosure summary {padding:15px 14px;font-size:20px;}
+      .benefit-disclosure .reading-answer,.scope-disclosure .reading-answer {padding:14px 14px 15px;}
+      .benefit-disclosure .benefit-list li,.product-scope .scope-item,.product-scope .scope-item:last-child {padding:16px 0;}
+    }
+  
+    /* ReSoul: dezente, rein dekorative Symbolwelt. Keine zusätzliche Bildfläche. */
+    .rs-orbit-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:20px;}
+    .rs-orbit-heading h1,.offer-card .rs-orbit-heading h3 {min-width:0;margin:0;overflow-wrap:anywhere;hyphens:auto;}
+    .rs-orbit {position:relative;display:grid;place-items:center;isolation:isolate;width:clamp(54px,7vw,72px);aspect-ratio:1;flex:none;color:var(--gold-light,#f0ce82);pointer-events:none;}
+    .rs-orbit-ring,.rs-orbit-track,.rs-orbit-inner {position:absolute;border:1px solid rgba(217,168,78,.52);border-radius:50%;box-sizing:border-box;}
+    .rs-orbit-ring {inset:5%;animation:rsOrbitSpin 27s linear infinite;}
+    .rs-orbit-ring::before,.rs-orbit-track::after {content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe5ad;box-shadow:0 0 7px 2px rgba(240,206,130,.65);}
+    .rs-orbit-ring::before {top:-2px;left:50%;}
+    .rs-orbit-track {inset:15% 0;border-color:rgba(217,168,78,.34);animation:rsOrbitReverse 35s linear infinite;}
+    .rs-orbit-track::after {right:-2px;top:50%;width:3px;height:3px;}
+    .rs-orbit-inner {inset:23%;border-color:rgba(217,168,78,.28);}
+    .rs-orbit-mark {position:relative;font:400 clamp(29px,4vw,36px)/1 Georgia,"Times New Roman",serif;color:var(--gold-light,#f0ce82);text-shadow:0 0 9px rgba(240,206,130,.6);animation:rsOrbitBreath 6s ease-in-out infinite;}
+    .rs-orbit-moon .rs-orbit-mark {font-size:clamp(33px,4.5vw,41px);}
+    .rs-orbit-depth .rs-orbit-mark {width:48%;aspect-ratio:1;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;animation:rsOrbitSpin 18s linear infinite;}
+    .rs-orbit-depth .rs-orbit-mark::before,.rs-orbit-depth .rs-orbit-mark::after {content:"";position:absolute;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;}
+    .rs-orbit-depth .rs-orbit-mark::before {inset:16%;transform:rotate(54deg);}
+    .rs-orbit-depth .rs-orbit-mark::after {inset:34%;transform:rotate(108deg);}
+    .rs-orbit-meeting .rs-orbit-mark {width:49%;aspect-ratio:1;}
+    .rs-orbit-meeting .rs-orbit-mark::before,.rs-orbit-meeting .rs-orbit-mark::after {content:"";position:absolute;top:12%;width:65%;height:76%;border:1px solid currentColor;border-radius:50%;}
+    .rs-orbit-meeting .rs-orbit-mark::before {left:0;transform:rotate(22deg);}
+    .rs-orbit-meeting .rs-orbit-mark::after {right:0;transform:rotate(-22deg);}
+    @keyframes rsOrbitSpin {to {transform:rotate(360deg);}}
+    @keyframes rsOrbitReverse {from {transform:rotate(-30deg);}to {transform:rotate(-390deg);}}
+    @keyframes rsOrbitBreath {0%,100% {opacity:.72;transform:scale(.94);}50% {opacity:1;transform:scale(1.05);}}
+    @media(max-width:650px) {
+      .rs-orbit-heading {gap:8px;margin-bottom:16px;}
+      .rs-orbit-heading h1 {font-size:clamp(27px,7vw,39px);line-height:1.15;}
+      .rs-orbit {width:54px;}
+      .rs-orbit-mark {font-size:30px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
+
+  
+  
+    /* Ruhiger Einstieg: hochwertige Symbolik statt des großen Titelbilds. */
+    .hero.rs-symbol-hero {background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.72),transparent 65%),var(--night);}
+    .hero.rs-symbol-hero .hero-inner {display:block;max-width:820px;padding:42px 7% 45px;margin:auto;}
+    .hero.rs-symbol-hero .copy {max-width:none;min-width:0;}
+    .rs-symbol-intro {display:flex;align-items:center;gap:clamp(20px,4vw,36px);margin:0 0 25px;}
+    .rs-symbol-intro .rs-orbit {width:clamp(142px,18vw,190px);margin:0;flex:none;}
+    .rs-symbol-intro .rs-orbit-mark {font-size:clamp(64px,9vw,88px);}
+    .rs-symbol-intro .rs-orbit-moon .rs-orbit-mark {font-size:clamp(76px,10vw,100px);}
+    .rs-symbol-intro .rs-orbit-ring {border-color:rgba(217,168,78,.65);}
+    .rs-symbol-intro .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 10px 2px rgba(240,206,130,.75);}
+    .rs-symbol-intro .rs-orbit-inner {border-color:rgba(217,168,78,.34);}
+    .rs-symbol-intro .rs-orbit::before {content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(217,168,78,.08),transparent 70%);pointer-events:none;}
+    .rs-symbol-intro .rs-intro-text {min-width:0;flex:1;}
+    .rs-symbol-intro h1 {font-size:clamp(34px,5vw,52px);line-height:1.12;margin:0 0 12px;hyphens:auto;overflow-wrap:anywhere;}
+    .rs-symbol-intro .lead {margin:0;font-size:clamp(20px,3vw,27px);line-height:1.38;}
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding:24px 7% 34px;}
+      .rs-symbol-intro {flex-direction:column;align-items:center;text-align:center;gap:12px;margin-bottom:22px;}
+      .rs-symbol-intro .rs-orbit {width:clamp(112px,34vw,145px);}
+      .rs-symbol-intro .rs-orbit-mark {font-size:clamp(52px,15vw,66px);}
+      .rs-symbol-intro .rs-orbit-moon .rs-orbit-mark {font-size:clamp(61px,17vw,77px);}
+      .rs-symbol-intro h1 {font-size:clamp(30px,8vw,39px);margin-bottom:10px;}
+      .rs-symbol-intro .lead {font-size:clamp(19px,5vw,23px);}
+    }
+
+  
+    /* ReSoul: detail hero – the symbol is the visual focus, typography stays restrained. */
+    .hero.rs-symbol-hero .hero-inner {max-width:860px;}
+    .rs-symbol-intro {gap:clamp(22px,5vw,46px);margin-bottom:26px;}
+    .rs-symbol-intro .rs-orbit {width:clamp(185px,24vw,242px);flex:none;}
+    .rs-symbol-intro .rs-orbit::before {inset:0;background:radial-gradient(circle,rgba(232,180,83,.13),rgba(8,43,80,.11) 47%,transparent 72%);}
+    .rs-symbol-intro .rs-orbit-outer {position:absolute;inset:0;border:1px dotted rgba(231,188,109,.42);border-radius:50%;box-sizing:border-box;}
+    .rs-symbol-intro .rs-orbit-outer::before,.rs-symbol-intro .rs-orbit-outer::after {content:"";position:absolute;top:50%;width:4px;height:4px;background:#d9b879;box-shadow:0 0 5px rgba(240,206,130,.5);transform:translateY(-50%) rotate(45deg);}
+    .rs-symbol-intro .rs-orbit-outer::before {left:-2px;}
+    .rs-symbol-intro .rs-orbit-outer::after {right:-2px;}
+    .rs-symbol-intro .rs-orbit-ring {inset:5%;border-color:rgba(232,193,118,.72);box-shadow:0 0 14px rgba(217,168,78,.10),inset 0 0 14px rgba(217,168,78,.06);animation-duration:32s;}
+    .rs-symbol-intro .rs-orbit-ring::before {width:5px;height:5px;background:#fff0c8;box-shadow:0 0 9px 3px rgba(240,206,130,.65);}
+    .rs-symbol-intro .rs-orbit-ring::after {content:"";position:absolute;bottom:-2px;left:50%;width:3px;height:3px;border-radius:50%;background:#dfbd82;box-shadow:0 0 6px rgba(240,206,130,.5);}
+    .rs-symbol-intro .rs-orbit-track {inset:15% 2%;border-color:rgba(232,193,118,.43);animation-duration:43s;}
+    .rs-symbol-intro .rs-orbit-inner {inset:23%;border-color:rgba(232,193,118,.28);}
+    .rs-symbol-intro .rs-premium-mark {position:relative;display:block;width:52%;aspect-ratio:1;filter:drop-shadow(0 0 7px rgba(231,188,109,.35));animation:rsOrbitBreath 7s ease-in-out infinite;}
+    .rs-symbol-intro .rs-premium-mark svg {display:block;width:100%;height:100%;overflow:visible;}
+    .rs-symbol-intro .rs-orbit-depth .rs-premium-mark {animation:rsOrbitSpin 36s linear infinite;}
+    .rs-symbol-intro h1 {font-size:clamp(29px,4.2vw,42px);line-height:1.16;color:#e6cc98;margin-bottom:10px;}
+    .rs-symbol-intro .lead {font-size:clamp(18px,2.4vw,23px);line-height:1.43;color:#d9dce1!important;font-weight:400;}
+    .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.48;}
+    @media(max-width:650px) {
+      .rs-symbol-intro {gap:12px;margin-bottom:23px;}
+      .rs-symbol-intro .rs-orbit {width:clamp(165px,48vw,198px);}
+      .rs-symbol-intro h1 {font-size:clamp(26px,7vw,34px);margin-bottom:8px;}
+      .rs-symbol-intro .lead {font-size:clamp(17px,4.9vw,20px);}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-symbol-intro .rs-premium-mark {animation:none!important;}}
+
+  
+    /* Einheitliche, kompakte FAQ – als Informationsliste, nicht als große Inhaltsbühne. */
+    #faq.faq {padding:clamp(28px,4vw,48px) 7%;}
+    #faq .section-title {font-size:clamp(22px,3vw,30px);line-height:1.2;font-weight:400;margin:0 auto 17px;}
+    #faq .faq-list {max-width:740px;}
+    #faq .faq-item summary {font-size:17px;line-height:1.35;gap:12px;padding:12px 0;min-height:44px;box-sizing:border-box;}
+    #faq .faq-item summary::after {width:8px;height:8px;margin-right:5px;border-width:1.25px;}
+    #faq .faq-answer {font-size:16px;line-height:1.55;padding:0 16px 14px 0;}
+    #faq .faq-answer p + p {margin-top:10px;}
+    #faq .faq-answer li + li {margin-top:7px;}
+    @media(max-width:600px) {
+      #faq.faq {padding:26px 7% 29px;}
+      #faq .section-title {font-size:22px;margin-bottom:15px;}
+      #faq .faq-item summary {font-size:16px;line-height:1.35;gap:10px;padding:11px 0;}
+      #faq .faq-answer {padding-right:7px;}
+    }
+
+  
+
+    /* Mobile kompakt, gleiche Form und Farbwelt; alle Buchungsinformationen bleiben sichtbar. */
+    .product-scope .inner {max-width:780px;}
+    .product-scope .benefit-disclosure,.product-scope .scope-disclosure {width:100%;margin-bottom:8px;}
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:clamp(16px,2.1vw,19px);line-height:1.28;gap:8px;padding:10px 12px;min-height:44px;box-sizing:border-box;}
+    .product-scope .benefit-disclosure summary::after,.product-scope .scope-disclosure summary::after {width:8px;height:8px;margin-right:3px;}
+    .product-scope .booking-inline .panel {padding:clamp(16px,3vw,23px);}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(19px,2.7vw,25px);line-height:1.22;margin:0 0 5px;}
+    .product-scope .booking-inline .panel .price {font-size:34px;line-height:1.12;margin:0;}
+    .product-scope .booking-inline .panel .caption {font-size:13px;line-height:1.4;margin:2px 0;}
+    .product-scope .booking-inline .panel .included {margin:9px auto;padding:8px 0 0;gap:5px;line-height:1.35;font-size:15px;}
+    .product-scope .booking-inline .panel .included li {gap:7px;}
+    .product-scope .booking-inline .panel .button {min-height:44px;padding:9px 14px;line-height:1.3;font-size:14px;}
+    .product-scope .booking-inline .panel .signoff {font-size:15px;line-height:1.3;margin-top:8px;}
+    @media(max-width:650px) {
+      .product-scope {padding-left:3.5%;padding-right:3.5%;}
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:16px;padding:10px 11px;}
+      .product-scope .booking-inline .panel {padding:15px 13px;}
+      .product-scope .booking-inline .panel h2 {font-size:19px;}
+      .product-scope .booking-inline .panel .price {font-size:31px;}
+    }
+
+  
+    /* Preisblock dichter anordnen; der FAQ-Bereich erhält einen klaren eigenen Abschnitt. */
+    .product-scope {padding-bottom:64px;}
+    .product-scope .booking-inline .panel {max-width:570px;padding:14px 14px 13px;}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(18px,2.4vw,23px);line-height:1.2;margin:0 0 5px;}
+    .product-scope .booking-inline .panel .rs-payment-line {display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0;}
+    .product-scope .booking-inline .panel .price {font-size:29px;line-height:1.12;margin:0;}
+    .product-scope .booking-inline .panel .rs-payment-line .caption {font-size:13px;line-height:1.3;margin:0;}
+    .product-scope .booking-inline .panel > .caption {font-size:13px;line-height:1.32;margin:3px 0;}
+    .product-scope .booking-inline .panel > .caption[style] {margin:0 0 8px!important;}
+    .product-scope .booking-inline .panel .included {margin:8px auto;padding:7px 0 0;gap:4px;font-size:15px;line-height:1.3;}
+    .product-scope .booking-inline .panel .included li {gap:7px;}
+    .product-scope .booking-inline .panel .button {min-height:44px;padding:8px 12px;font-size:14px;line-height:1.25;}
+    .product-scope .booking-inline .panel .signoff {font-size:14px;line-height:1.25;margin-top:6px;}
+    @media(max-width:650px) {
+      .product-scope {padding-bottom:58px;}
+      .product-scope .booking-inline .panel {padding:12px 12px 11px;}
+      .product-scope .booking-inline .panel h2 {font-size:18px;}
+      .product-scope .booking-inline .panel .price {font-size:28px;}
+    }
+
+  
+    /* Reading-Fluss: Beschreibung und aufklappbare Inhalte gehören zusammen; FAQ klar getrennt. */
+    .hero.rs-symbol-hero .hero-inner {padding-bottom:18px;}
+    .product-scope {padding-top:6px;padding-bottom:96px;}
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding-bottom:12px;}
+      .product-scope {padding-top:4px;padding-bottom:88px;}
+    }
+
+  
+    /* Das Buchungselement ist ein eigenständiger, großzügiger Bereich mit Abstand. */
+    .product-scope .booking-inline {margin-top:30px;padding-top:0;}
+    .product-scope .booking-inline .panel {max-width:740px;padding:clamp(24px,4vw,32px);width:100%;}
+    .product-scope .booking-inline .panel h2 {font-size:clamp(24px,3.8vw,30px);line-height:1.24;margin:0 0 10px;}
+    .product-scope .booking-inline .panel .price {font-size:42px;line-height:1.2;margin:0 0 4px;}
+    .product-scope .booking-inline .panel > .caption {font-size:14px;line-height:1.5;margin:3px 0;}
+    .product-scope .booking-inline .panel > .caption[style] {margin:0 0 16px!important;}
+    .product-scope .booking-inline .panel .included {margin:16px auto 15px;padding:12px 0 0;gap:8px;font-size:16px;line-height:1.5;}
+    .product-scope .booking-inline .panel .included li {gap:10px;}
+    .product-scope .booking-inline .panel .button {min-height:48px;padding:12px 17px;font-size:15px;line-height:1.35;}
+    .product-scope .booking-inline .panel .signoff {font-size:17px;line-height:1.4;margin-top:12px;}
+    @media(max-width:650px) {
+      .product-scope .booking-inline {margin-top:25px;}
+      .product-scope .booking-inline .panel {padding:22px 18px;}
+      .product-scope .booking-inline .panel h2 {font-size:24px;}
+      .product-scope .booking-inline .panel .price {font-size:40px;}
+    }
+
+  
+    /* Einheitliche, ruhige Reading-Typografie; Buchungsbereich und FAQ unverändert. */
+    .hero.rs-symbol-hero .rs-symbol-intro h1 {
+      font-size:clamp(25px,3.8vw,36px);line-height:1.18;
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {
+      font-size:clamp(17px,2.2vw,20px);line-height:1.4;
+    }
+    .hero.rs-symbol-hero .copy > p {
+      font-size:17px;line-height:1.48;
+    }
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .rs-symbol-intro h1 {font-size:25px;}
+      .hero.rs-symbol-hero .rs-symbol-intro .lead {font-size:17px;}
+      .hero.rs-symbol-hero .copy > p {font-size:16px;line-height:1.48;}
+    }
+  
+    .hero.rs-symbol-hero .rs-symbol-intro h1,.hero.rs-symbol-hero .rs-symbol-intro .lead {font-family:Georgia,"Times New Roman",serif;font-weight:400;}
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {font-style:normal;color:#e3ddcf!important;}
+    /* ReSoul Editorial: klarer Rhythmus, dezente Akzente und kompakte Symbolik. */
+    .hero.rs-symbol-hero {
+      background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.34),transparent 58%),var(--night);
+    }
+    .hero.rs-symbol-hero .hero-inner {max-width:760px;padding-top:34px;}
+    .hero.rs-symbol-hero .rs-symbol-intro {
+      flex-direction:column;align-items:center;text-align:center;gap:14px;margin-bottom:24px;
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(158px,20vw,205px);}
+    .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit::before {
+      background:radial-gradient(circle,rgba(232,180,83,.09),transparent 70%);
+    }
+    .hero.rs-symbol-hero .rs-symbol-intro .lead {max-width:450px;margin-inline:auto;line-height:1.55;}
+    .rs-editorial-divider {width:38px;height:1px;background:#a58a56;margin:0 auto 30px;}
+    .rs-editorial-section + .rs-editorial-section {margin-top:32px;}
+    .hero.rs-symbol-hero .rs-editorial-section h2 {
+      font:400 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+      color:#d5bb86;margin:0 0 15px;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p {
+      font-family:Arial,Helvetica,sans-serif;
+      font-size:16px;font-weight:400;line-height:1.6;color:#d9dce1;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section p+p {margin-top:15px;}
+    .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {
+      border-left:1px solid #9a7e4c;padding-left:14px;margin-top:24px;
+      color:#e0c58f;font-style:italic;line-height:1.58;
+    }
+    .hero.rs-symbol-hero .rs-editorial-section .emphasis {
+      color:#e0c58f;font-style:italic;font-weight:400;
+    }
+    @media(max-width:650px) {
+      .hero.rs-symbol-hero .hero-inner {padding-top:23px;}
+      .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {width:clamp(140px,40.8vw,168px);}
+      .hero.rs-symbol-hero .rs-symbol-intro {gap:12px;margin-bottom:24px;}
+      .hero.rs-symbol-hero .rs-editorial-section p {font-size:15px;line-height:1.56;}
+      .hero.rs-symbol-hero .rs-editorial-section .rs-editorial-thought {line-height:1.58;}
+    }
+  
+    /* Einheitliche Typografie auch innerhalb der aufklappbaren Reading-Inhalte. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:17px;font-weight:400;line-height:1.35;
+    }
+    .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+    .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {
+      font-family:Arial,Helvetica,sans-serif;
+      font-size:16px;line-height:1.54;font-weight:400;color:#d9dce1;
+    }
+    .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {
+      font-family:Georgia,"Times New Roman",serif;
+      color:#e0c58f;font-size:18px;line-height:1.3;font-weight:400;margin-bottom:6px;
+    }
+    .product-scope .scope-disclosure .scope-item,.product-scope .benefit-disclosure .benefit-list li {padding:13px 0;}
+    .product-scope .scope-disclosure .scope-item {gap:10px;}
+    .product-scope .scope-disclosure .scope-symbol {font-size:19px;width:23px;}
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {font-size:15px;}
+      .product-scope .reading-answer,.product-scope .reading-answer .section-intro,
+      .product-scope .scope-item p,.product-scope .benefit-disclosure .benefit-list li {font-size:15px;line-height:1.5;}
+      .product-scope .scope-disclosure .scope-item h3,.product-scope .benefit-disclosure .benefit-list strong {font-size:17px;}
+    }
+  
+    /* Gut erkennbare, komfortabel bedienbare Reading-Aufklappleisten. */
+    .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+      font-size:17px;line-height:1.3;padding:9px 13px;min-height:44px;gap:10px;
+      color:#f5ecdc;
+      background:rgba(16,42,66,.30);
+    }
+    .product-scope .benefit-disclosure summary::after,.product-scope .scope-disclosure summary::after {
+      width:10px;height:10px;border-width:1.75px;margin-right:4px;
+    }
+    @media(max-width:650px) {
+      .product-scope .benefit-disclosure summary,.product-scope .scope-disclosure summary {
+        font-size:16px;padding:8px 11px;
+      }
+    }
+  
+    .rs-year-art{display:block;width:158px;max-width:100%;height:auto;overflow:visible}
+    .rs-year-track,.rs-year-inner,.rs-year-solar{transform-box:view-box;transform-origin:80px 80px}
+    .rs-year-track{animation:rsYearOrbit 22s linear infinite}
+    .rs-year-inner{animation:rsYearReverse 65s linear infinite}
+    .rs-year-solar{animation:rsYearGlow 5s ease-in-out infinite}
+    @keyframes rsYearOrbit{to{transform:rotate(360deg)}}
+    @keyframes rsYearReverse{to{transform:rotate(-360deg)}}
+    @keyframes rsYearGlow{50%{opacity:.68;transform:scale(.94)}}
+    @media(prefers-reduced-motion:reduce){.rs-year-track,.rs-year-inner,.rs-year-solar{animation:none!important}}
+
+    .rs-year-hero-symbol{display:block;width:clamp(158px,20vw,205px);margin:auto}.rs-year-hero-symbol .rs-year-art{width:100%}
+    @media(max-width:650px){.rs-year-hero-symbol{width:clamp(140px,40.8vw,168px)}}
+</style>
+</head>
+<body>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="ReSoul Startseite">ReSoul</a>
+      <a class="back" href="./#angebote">Zurück zu den Angeboten</a>
+    </div>
+  </nav>
+  <main>
+    <header class="hero rs-symbol-hero">
+      <div class="hero-inner">
+        <div class="copy">
+          <div class="rs-symbol-intro"><span class="rs-year-hero-symbol" aria-hidden="true"><svg class="rs-year-art" viewBox="0 0 160 160" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="rs-year-sun"><stop offset="0" stop-color="#fff5c9"/><stop offset=".35" stop-color="#e5c181"/><stop offset="1" stop-color="#b58c4b" stop-opacity=".2"/></radialGradient></defs><circle cx="80" cy="80" r="73" fill="none" stroke="#bfa268" stroke-width=".7" stroke-dasharray="1 2.5" opacity=".8"/><circle cx="80" cy="80" r="66" fill="none" stroke="#d7b674" stroke-width="1" opacity=".8"/><circle cx="80" cy="80" r="52" fill="none" stroke="#d7b674" stroke-width=".7" opacity=".5"/><g fill="#e0c58f" opacity=".85"><circle cx="80.00" cy="14.00" r="2"/><circle cx="113.00" cy="22.84" r="1.5"/><circle cx="137.16" cy="47.00" r="1.5"/><circle cx="146.00" cy="80.00" r="2"/><circle cx="137.16" cy="113.00" r="1.5"/><circle cx="113.00" cy="137.16" r="1.5"/><circle cx="80.00" cy="146.00" r="2"/><circle cx="47.00" cy="137.16" r="1.5"/><circle cx="22.84" cy="113.00" r="1.5"/><circle cx="14.00" cy="80.00" r="2"/><circle cx="22.84" cy="47.00" r="1.5"/><circle cx="47.00" cy="22.84" r="1.5"/></g><g stroke="#d7b674" stroke-width=".8" opacity=".64"><path d="M80.00 21.00 L80.00 28.00"/><path d="M109.50 28.90 L106.00 34.97"/><path d="M131.10 50.50 L125.03 54.00"/><path d="M139.00 80.00 L132.00 80.00"/><path d="M131.10 109.50 L125.03 106.00"/><path d="M109.50 131.10 L106.00 125.03"/><path d="M80.00 139.00 L80.00 132.00"/><path d="M50.50 131.10 L54.00 125.03"/><path d="M28.90 109.50 L34.97 106.00"/><path d="M21.00 80.00 L28.00 80.00"/><path d="M28.90 50.50 L34.97 54.00"/><path d="M50.50 28.90 L54.00 34.97"/></g><g class="rs-year-inner" fill="none" stroke="#e0c58f"><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(-32 80 80)" stroke-width=".7" opacity=".5"/><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(32 80 80)" stroke-width=".7" opacity=".5"/><circle cx="119" cy="64" r="2" fill="#e6c47b" stroke="none"/></g><g class="rs-year-solar"><circle cx="80" cy="80" r="17" fill="url(#rs-year-sun)" opacity=".8" stroke="#e6c47b" stroke-width=".7"/><path d="M80 55v5 M80 100v5 M55 80h5 M100 80h5 M62.32 62.32l3.54 3.54 M94.14 94.14l3.54 3.54 M62.32 97.68l3.54-3.54 M94.14 65.86l3.54-3.54" stroke="#e6c47b" stroke-width="1" stroke-linecap="round"/></g><g class="rs-year-track"><path d="M47 22.84 A66 66 0 0 1 80 14" stroke="#e8c47e" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="80" cy="14" r="3" fill="#fff2c4" style="filter:drop-shadow(0 0 3px #f4cf90)"/></g></svg></span><div class="rs-intro-text"><h1>Jahreskompass</h1><p class="lead" style="color:var(--cream)">Begegne deinen kommenden zwölf Monaten mit Bewusstsein, Klarheit und Vertrauen.</p></div></div>
+          <div class="rs-editorial-divider" aria-hidden="true"></div>
+          <section class="rs-editorial-section" aria-labelledby="rs-phase">
+            <h2 id="rs-phase">Dein persönlicher Jahreszyklus</h2>
+            <p>Vielleicht stehst du gerade an einem Wendepunkt, möchtest dich neu ausrichten oder verstehen, welche Entwicklungsmöglichkeiten sich dir in den kommenden Monaten eröffnen.</p>
+            <p>Stell dir vor, du bereitest dich auf eine Mathematikarbeit vor, obwohl am nächsten Tag eine Deutscharbeit ansteht. Deine investierte Energie ist nicht wertlos, doch sie ist möglicherweise gerade nicht dort ausgerichtet, wo sie dir am meisten dient.</p>
+            <p class="rs-editorial-thought">Ähnlich verhält es sich mit unseren Lebensphasen. Manchmal richten wir unsere Aufmerksamkeit auf einen Bereich, während sich in einem anderen wertvolle Möglichkeiten eröffnen.</p>
+          </section>
+          <section class="rs-editorial-section" aria-labelledby="rs-expect">
+            <h2 id="rs-expect">Was dich erwartet</h2>
+            <p>Dein Jahreskompass zeigt dir, welche Lebensbereiche an Bedeutung gewinnen, welche inneren und äußeren Veränderungen sich abzeichnen und welche Möglichkeiten sich dir in bestimmten Zeitfenstern eröffnen.</p>
+            <p>Ob in deinen Beziehungen, deiner beruflichen Entwicklung oder auf deinem persönlichen Weg – du erhältst eine individuelle Orientierung dafür, welche Themen dich begleiten und worauf du deinen Fokus bewusst richten darfst.</p>
+            <p class="emphasis">Dein Jahreskompass ist ganzjährig buchbar und betrachtet deine persönlichen kommenden zwölf Monate, unabhängig vom Kalenderjahr.</p>
+          </section>
+        </div>
+      </div>
+    </header>
+    <section class="section product-scope" aria-labelledby="scope-title">
+      <div class="inner">
+        <details class="faq-item benefit-disclosure">
+          <summary>Was dein Jahreskompass dir eröffnet</summary>
+          <div class="faq-answer reading-answer"><ul class="benefit-list">
+            <li><strong>Deine übergeordneten Lebensthemen</strong>Erkenne, welche Lebensbereiche in deinen kommenden zwölf Monaten besonders in den Vordergrund rücken.</li>
+            <li><strong>Deine innere Entwicklung</strong>Verstehe die emotionalen und persönlichen Veränderungsprozesse, die dich auf deinem Weg begleiten.</li>
+            <li><strong>Deine Möglichkeiten und Herausforderungen</strong>Entdecke, welche Potenziale sich dir eröffnen und welche Erfahrungen dich in deiner Entwicklung unterstützen können.</li>
+            <li><strong>Deine bedeutenden Zeitfenster</strong>Erkenne astrologisch hervorgehobene Phasen für Veränderung, mögliche äußere Ereignisse und bewusste Neuausrichtung.</li>
+            <li><strong>Deine bewusste Ausrichtung</strong>Erhalte individuelle Impulse, um deine Energie gezielt einzusetzen und deinem persönlichen Weg mit mehr Klarheit zu begegnen.</li>
+          </ul></div>
+        </details>
+        <details class="faq-item scope-disclosure">
+          <summary id="scope-title">Was ist im Jahreskompass enthalten?</summary>
+          <div class="faq-answer reading-answer"><div class="scope-grid">
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☉</span><div><h3>Solarhoroskop</h3><p>Übergeordnete Themen und Entwicklungsschwerpunkte deines persönlichen Lebensjahres. Je nach Zeitraum werden auch die Übergänge zum nächsten Solarzyklus betrachtet.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☽</span><div><h3>Sekundärprogressionen</h3><p>Deine inneren Entwicklungsprozesse und emotionalen Veränderungen.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✧</span><div><h3>Transite</h3><p>Prägende astrologische Einflüsse und bedeutende Zeitfenster.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">↻</span><div><h3>Jahresprofektionen</h3><p>Die astrologisch hervorgehobenen Lebensbereiche und der jeweilige Jahresherrscher.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">☾</span><div><h3>Bedeutende Mondphasen</h3><p>Individuell relevante Neu- und Vollmonde sowie Finsternisse, die zentrale Themen deines Geburtscharts berühren.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">#</span><div><h3>Numerologie</h3><p>Deine persönliche Jahresenergie und ihr individuelles Entwicklungspotenzial.</p></div></div>
+            <div class="scope-item"><span class="scope-symbol" aria-hidden="true">✦</span><div><h3>Integration</h3><p>Individuelle Impulse für deine bewusste Ausrichtung.</p></div></div>
+          </div></div>
+        </details>
+        <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
+          <div class="panel">
+            <h2 id="booking-title">Dein persönlicher Jahreskompass</h2>
+            <p class="price">199 €</p>
+            <p class="caption">Einmalige Zahlung</p>
+            <ul class="included">
+              <li>Individueller Jahresausblick als PDF (ca. 30 Seiten)</li>
+              <li>Ausblick auf deine kommenden zwölf Monate</li>
+              <li>Ganzjährig buchbar</li>
+              <li>Bearbeitungszeit: 5–7 Tage ab Leistungsbeginn</li>
+            </ul>
+            <a class="button" href="buchung.html?angebot=jahreskompass">Jetzt Jahreskompass buchen</a>
+            <p class="signoff">Dein Weg beginnt hier.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Wie arbeitest du bei ReSoul?</summary><div class="faq-answer"><p>Ich verbinde Astrologie, Numerologie, chinesische Astrologie, Psychologie und Bewusstseinsarbeit – je nach Angebot auf unterschiedliche Weise. Ich mache tiefere Zusammenhänge, Muster und Dynamiken sichtbar, um dir einen bewussteren Zugang zu dir selbst zu eröffnen.</p></div></details>
+        <details class="faq-item"><summary>Kann ich den Jahreskompass jederzeit buchen?</summary><div class="faq-answer"><p>Ja. Dein Jahreskompass ist ganzjährig buchbar und betrachtet die kommenden zwölf Monate ab dem vereinbarten Leistungsbeginn, unabhängig vom Kalenderjahr. Auch zum Geburtstag oder bei einer persönlichen Neuausrichtung ist er geeignet. Wenn du einen anderen Startzeitpunkt möchtest, sprich mich vor der Buchung an.</p></div></details>
+        <details class="faq-item"><summary>Was unterscheidet den Jahreskompass vom Monatsausblick?</summary><div class="faq-answer"><p>Der Jahreskompass verbindet die übergeordneten Entwicklungsthemen, möglichen äußeren Veränderungen und bedeutenden Zeitfenster deiner kommenden zwölf Monate. Der Monatsausblick betrachtet einen einzelnen Kalendermonat im Detail.</p></div></details>
+        <details class="faq-item"><summary>Wie erhalte ich meinen Jahreskompass?</summary><div class="faq-answer"><p>Ab dem vereinbarten Leistungsbeginn erstelle ich deinen individuellen Jahreskompass innerhalb von 5–7 Tagen. Du erhältst die Ausarbeitung als PDF per E-Mail oder auf deinen Wunsch über WhatsApp.</p></div></details>
+        <details class="faq-item"><summary>Welche Daten benötigst du von mir?</summary><div class="faq-answer"><p>Für deine individuelle Analyse benötige ich deinen vollständigen Geburtsnamen, dein Geburtsdatum, deine genaue Geburtszeit und deinen Geburtsort. Falls für das Solarhoroskop weitere Angaben zum Aufenthaltsort erforderlich sind, klären wir diese persönlich.</p></div></details>
+        <details class="faq-item"><summary>Was ist, wenn ich meine genaue Geburtszeit nicht kenne?</summary><div class="faq-answer"><p>Bitte kläre deine genaue Geburtszeit vor der Buchung, da sie für die zeitabhängigen astrologischen Auswertungen wichtig ist.</p></div></details>
+        <details class="faq-item"><summary>Brauche ich Vorkenntnisse?</summary><div class="faq-answer"><p>Nein. Alle Inhalte werden verständlich vermittelt. Du wirst dort abgeholt, wo du gerade stehst.</p></div></details>
+      </div>
+    </section>
+  </main>
+  <footer>© 2027 ReSoul · Johanna Hamann · <a href="/impressum.html" style="color:inherit;text-decoration:underline">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/agb.html">AGB</a> · <a href="/widerruf.html">Widerruf</a> · <a href="/vertrag-widerrufen" style="font-weight:bold;text-decoration:underline">Vertrag widerrufen</a></footer>
+</body>
+</html>

@@ -1344,6 +1344,18 @@
     .hero-minimal .hero-intro h1 {margin-bottom:13px;}
     .hero-minimal .hero-benefit {max-width:510px;margin:0 auto 25px;color:#d9dce1;font:400 16px/1.58 Arial,Helvetica,sans-serif;text-align:center;text-wrap:pretty;}
     @media(max-width:800px){.hero-minimal .hero-benefit {max-width:38ch;font-size:15px;line-height:1.55;margin-bottom:23px;}}
+
+    .rs-year-art{display:block;width:158px;max-width:100%;height:auto;overflow:visible}
+    .rs-year-track,.rs-year-inner,.rs-year-solar{transform-box:view-box;transform-origin:80px 80px}
+    .rs-year-track{animation:rsYearOrbit 22s linear infinite}
+    .rs-year-inner{animation:rsYearReverse 65s linear infinite}
+    .rs-year-solar{animation:rsYearGlow 5s ease-in-out infinite}
+    @keyframes rsYearOrbit{to{transform:rotate(360deg)}}
+    @keyframes rsYearReverse{to{transform:rotate(-360deg)}}
+    @keyframes rsYearGlow{50%{opacity:.68;transform:scale(.94)}}
+    @media(prefers-reduced-motion:reduce){.rs-year-track,.rs-year-inner,.rs-year-solar{animation:none!important}}
+
+    @media(max-width:800px){#jahreskompass .rs-year-art{width:128px}}
 </style>
 </head>
 
@@ -1381,6 +1393,7 @@
               <a href="monatsausblick.html">Monatsausblick</a>
               <a href="essenz-reading.html">Essenz-Reading</a>
               <a href="vertiefungsreading.html">Vertiefungsreading</a>
+              <a href="jahreskompass.html">Jahreskompass</a>
             </div>
             <a class="menu-main-link" href="session.html">1:1-Session</a>
             <a class="menu-main-link" href="/geburtshoroskop.html">Kostenloses Geburtshoroskop</a>
@@ -1487,6 +1500,23 @@
         </div>
         </div>
       </article>
+      <article class="offer-card has-visual" id="jahreskompass">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><svg class="rs-year-art" viewBox="0 0 160 160" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="rs-year-sun"><stop offset="0" stop-color="#fff5c9"/><stop offset=".35" stop-color="#e5c181"/><stop offset="1" stop-color="#b58c4b" stop-opacity=".2"/></radialGradient></defs><circle cx="80" cy="80" r="73" fill="none" stroke="#bfa268" stroke-width=".7" stroke-dasharray="1 2.5" opacity=".8"/><circle cx="80" cy="80" r="66" fill="none" stroke="#d7b674" stroke-width="1" opacity=".8"/><circle cx="80" cy="80" r="52" fill="none" stroke="#d7b674" stroke-width=".7" opacity=".5"/><g fill="#e0c58f" opacity=".85"><circle cx="80.00" cy="14.00" r="2"/><circle cx="113.00" cy="22.84" r="1.5"/><circle cx="137.16" cy="47.00" r="1.5"/><circle cx="146.00" cy="80.00" r="2"/><circle cx="137.16" cy="113.00" r="1.5"/><circle cx="113.00" cy="137.16" r="1.5"/><circle cx="80.00" cy="146.00" r="2"/><circle cx="47.00" cy="137.16" r="1.5"/><circle cx="22.84" cy="113.00" r="1.5"/><circle cx="14.00" cy="80.00" r="2"/><circle cx="22.84" cy="47.00" r="1.5"/><circle cx="47.00" cy="22.84" r="1.5"/></g><g stroke="#d7b674" stroke-width=".8" opacity=".64"><path d="M80.00 21.00 L80.00 28.00"/><path d="M109.50 28.90 L106.00 34.97"/><path d="M131.10 50.50 L125.03 54.00"/><path d="M139.00 80.00 L132.00 80.00"/><path d="M131.10 109.50 L125.03 106.00"/><path d="M109.50 131.10 L106.00 125.03"/><path d="M80.00 139.00 L80.00 132.00"/><path d="M50.50 131.10 L54.00 125.03"/><path d="M28.90 109.50 L34.97 106.00"/><path d="M21.00 80.00 L28.00 80.00"/><path d="M28.90 50.50 L34.97 54.00"/><path d="M50.50 28.90 L54.00 34.97"/></g><g class="rs-year-inner" fill="none" stroke="#e0c58f"><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(-32 80 80)" stroke-width=".7" opacity=".5"/><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(32 80 80)" stroke-width=".7" opacity=".5"/><circle cx="119" cy="64" r="2" fill="#e6c47b" stroke="none"/></g><g class="rs-year-solar"><circle cx="80" cy="80" r="17" fill="url(#rs-year-sun)" opacity=".8" stroke="#e6c47b" stroke-width=".7"/><path d="M80 55v5 M80 100v5 M55 80h5 M100 80h5 M62.32 62.32l3.54 3.54 M94.14 94.14l3.54 3.54 M62.32 97.68l3.54-3.54 M94.14 65.86l3.54-3.54" stroke="#e6c47b" stroke-width="1" stroke-linecap="round"/></g><g class="rs-year-track"><path d="M47 22.84 A66 66 0 0 1 80 14" stroke="#e8c47e" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="80" cy="14" r="3" fill="#fff2c4" style="filter:drop-shadow(0 0 3px #f4cf90)"/></g></svg></div>
+        <div class="offer-card-body">
+          <div class="offer-type">Ausrichtung · Entwicklung · Zyklen</div>
+          <h3>Jahreskompass</h3>
+          <p class="offer-tagline">Erkenne, welche Lebensthemen dich in deinen kommenden zwölf Monaten begleiten, welche Möglichkeiten sich dir eröffnen und worauf du deinen Fokus richten darfst.</p>
+          <ul class="offer-detail offer-inclusions">
+            <li>Individueller Jahresausblick als PDF</li>
+            <li>Ausblick auf deine kommenden zwölf Monate</li>
+            <li>Ganzjährig buchbar</li>
+          </ul>
+          <div class="offer-bottom">
+            <span class="offer-price">199 €</span>
+            <a href="jahreskompass.html" class="button" aria-label="Mehr über den Jahreskompass erfahren">Mehr erfahren</a>
+          </div>
+        </div>
+      </article>
     </div>
 
     <div class="offer-slider-controls" id="offer-slider-controls" hidden aria-label="Angebote wechseln">
@@ -1496,6 +1526,7 @@
         <button type="button" data-slide="1" aria-label="Essenz-Reading anzeigen"></button>
         <button type="button" data-slide="2" aria-label="Vertiefungsreading anzeigen"></button>
         <button type="button" data-slide="3" aria-label="1:1-Session anzeigen"></button>
+        <button type="button" data-slide="4" aria-label="Jahreskompass anzeigen"></button>
       </div>
       <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
     </div>
