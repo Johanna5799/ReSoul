@@ -11,7 +11,7 @@ export function renderBookingEmail({firstName,offer,receiptNo,manual=false,offer
   const name=String(firstName||"").trim()||"";
   const greeting=name?"Hallo "+name+",":"Hallo,";
   const intro=manual?"danke für dein Vertrauen. Deine Buchung und Zahlung sind bei mir eingegangen.":"danke für dein Vertrauen. Deine Buchung ist bei mir eingegangen und ich freue mich auf unsere Begegnung und die Erkenntnisse, die daraus entstehen dürfen.";
-  const nextBase=manual?"":offer==="session"?"Ich melde mich persönlich bei dir, damit wir unseren Termin vereinbaren können.":"Sobald dein Reading fertiggestellt ist, melde ich mich persönlich bei dir.";
+  const nextBase=manual?"":offer==="session"?"Ich melde mich persönlich bei dir, damit wir unseren Termin vereinbaren können." :offer==="jahreskompass"?"Sobald dein Jahreskompass fertiggestellt ist, melde ich mich persönlich bei dir.":"Sobald dein Reading fertiggestellt ist, melde ich mich persönlich bei dir.";
   const next=(typeof contract?.periodLabel==="string"&&/^[A-Za-zÄÖÜäöüß]+ \d{4}$/.test(contract.periodLabel)?"Dein Monatsausblick gilt für "+contract.periodLabel+". ":"")+nextBase;
   const receipt=contract?.legalHtml?"Deinen Zahlungsbeleg und deine Buchungsunterlagen findest du im Anhang.":"Deinen Zahlungsbeleg findest du im Anhang.";
   const logoSrc=preview?"data:image/jpeg;base64,"+LOGO_BASE64:"cid:resoul-logo";
