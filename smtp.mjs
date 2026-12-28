@@ -7,6 +7,9 @@ export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false
  const snapshot=consent?JSON.parse(consent.snapshot_json):null;
  const contract=!manual&&typeof snapshot?.contract?.legalHtml==="string"?snapshot.contract:null;
  const mail=renderBookingEmail({firstName:first_name,offer,receiptNo:number,manual,offerName:offer_name,contract});
+ const yearTest=!manual&&offer==="jahreskompass";
+ const testSubject=yearTest?"[TEST] ReSoul – Jahreskompass (199 €) · Buchungsbestätigung":"[TEST] "+mail.subject;
+ const testReceipt=yearTest?"ReSoul_TEST_Jahreskompass_Beleg_"+number+".pdf":"ReSoul_TEST_Beleg_"+number+".pdf";
  const esc=s=>String(s??"").replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]));
  let proof="";if(consent&&!contract){const s=snapshot;proof=["Nachweis der Buchungsbestätigungen (TEST)",s.terms,s.choice,s.ack, "Fassung: "+consent.consent_version,"Erfasst: "+consent.recorded_at].filter(Boolean).join("\n");}
  const proofHtml=proof?'<div style="padding:16px;background:#f6f1e8;color:#142338;white-space:pre-wrap">'+esc(proof)+'</div>':"";
@@ -15,7 +18,7 @@ export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false
  const part=(type,body)=>"Content-Type: "+type+"; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+wrap64(utf8b64(body));
  const id="<"+crypto.randomUUID()+"@web.de>";
  const lines=[
- "From: ReSoul <"+sender+">","To: "+sender,"Subject: =?UTF-8?B?"+utf8b64("[TEST] "+mail.subject)+"?=","Date: "+new Date().toUTCString(),"Message-ID: "+id,"MIME-Version: 1.0",'Content-Type: multipart/mixed; boundary="'+mixed+'"',"",
+ "From: ReSoul <"+sender+">","To: "+sender,"Subject: =?UTF-8?B?"+utf8b64(testSubject)+"?=","Date: "+new Date().toUTCString(),"Message-ID: "+id,"MIME-Version: 1.0",'Content-Type: multipart/mixed; boundary="'+mixed+'"',"",
  "--"+mixed,'Content-Type: multipart/related; boundary="'+related+'"',"",
  "--"+related,'Content-Type: multipart/alternative; boundary="'+alt+'"',"",
  "--"+alt,part("text/plain","TESTNACHRICHT – keine echte Buchung.\n\n"+mail.text+(proof?"\n\n"+proof:"")),
@@ -23,7 +26,7 @@ export function makeTestMessage({number,offer,first_name,pdf_base64,manual=false
  "--"+alt+"--",
  "--"+related,'Content-Type: image/jpeg; name="resoul-email-logo.jpg"',"Content-Transfer-Encoding: base64","Content-ID: <resoul-logo>",'Content-Disposition: inline; filename="resoul-email-logo.jpg"',"",wrap64(mail.inlineLogo.base64),
  "--"+related+"--",
- "--"+mixed,'Content-Type: application/pdf; name="ReSoul_TEST_Beleg_'+number+'.pdf"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="ReSoul_TEST_Beleg_'+number+'.pdf"',"",wrap64(pdf_base64),
+ "--"+mixed,'Content-Type: application/pdf; name="'+testReceipt+'"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="'+testReceipt+'"',"",wrap64(pdf_base64),
  ...(contract?["--"+mixed,'Content-Type: text/html; charset=UTF-8; name="ReSoul_TEST_Vertragsunterlagen.html"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="ReSoul_TEST_Vertragsunterlagen.html"',"",wrap64(utf8b64(contract.legalHtml))]:[]),
  "--"+mixed+"--",""];
  return {message:lines.join("\r\n"),id};
