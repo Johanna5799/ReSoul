@@ -1514,6 +1514,23 @@
       .hero.hero-minimal .hero-intro h1 {white-space:nowrap;}
     }
 
+  
+    /* Desktop: Pfeile seitlich auf halber Kartenhöhe, Orientierungspunkte darunter. */
+    @media (min-width:801px) {
+      #angebote .offer-slider-stage {
+        display:grid;grid-template-columns:48px minmax(0,440px) 48px;
+        grid-template-rows:auto auto;justify-content:center;align-items:center;
+        column-gap:clamp(22px,3vw,48px);row-gap:8px;
+      }
+      #angebote .offer-slider-stage .offer-grid {
+        grid-column:2;grid-row:1;width:100%;min-width:0;margin:0;
+      }
+      #angebote .offer-slider-stage .offer-slider-controls:not([hidden]) {display:contents;}
+      #angebote .offer-slider-stage .offer-slider-arrow[data-step="-1"] {grid-column:1;grid-row:1;justify-self:center;align-self:center;}
+      #angebote .offer-slider-stage .offer-slider-arrow[data-step="1"] {grid-column:3;grid-row:1;justify-self:center;align-self:center;}
+      #angebote .offer-slider-stage .offer-slider-dots {grid-column:2;grid-row:2;justify-self:center;}
+    }
+
   </style>
 </head>
 
@@ -1591,6 +1608,7 @@
       <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
     </div>
 
+    <div class="offer-slider-stage">
     <div class="offer-grid" id="offer-slider" role="region" tabindex="0" aria-label="ReSoul-Angebote">
       <article class="offer-card has-visual" id="monatsausblick">
         <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-moon-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-moon-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M66 10C36 5 11 27 11 52S34 95 63 89C43 80 34 62 41 43C45 28 54 17 66 10Z" fill="url(#rs-card-moon-fill)" fill-opacity=".2" stroke="url(#rs-card-moon-gold)" stroke-width="1.45" stroke-linejoin="round"/><path d="M72 25L75 36L86 39L75 42L72 53L69 42L58 39L69 36Z" fill="url(#rs-card-moon-fill)" stroke="url(#rs-card-moon-gold)" stroke-width=".65"/><circle cx="79" cy="66" r="1.5" fill="#f3d9a1"/></svg></span></span></div>
@@ -1688,6 +1706,8 @@
         <button type="button" data-slide="4" aria-label="Jahreskompass anzeigen"></button>
       </div>
       <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
+    </div>
+
     </div>
 
     <div class="offer-help">
