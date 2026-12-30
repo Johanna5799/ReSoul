@@ -1280,6 +1280,11 @@
     .newsletter-form .newsletter-note {font-size:12px;line-height:1.4;margin-top:9px;}
     .newsletter-form a {color:var(--gold-light);text-decoration:underline;}
   
+    #angebote .offer-help {margin:20px auto 0;text-align:center;max-width:100%;}
+    #angebote .offer-help p {font:400 clamp(11px,3.4vw,14px)/1.5 Arial,Helvetica,sans-serif;color:var(--muted);margin:0 auto 2px;white-space:nowrap;}
+    #angebote .offer-help a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 8px;font-size:14px;line-height:1.4;color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;}
+    #angebote .offer-help a:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;border-radius:4px;}
+    @media(max-width:319px){#angebote .offer-help p {white-space:normal;text-wrap:balance;}}
     .free-chart-entry {text-align:center;padding:56px 24px;background:radial-gradient(ellipse at 50% 20%,rgba(17,61,101,.36),transparent 72%),var(--night);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
     .free-chart-entry .section-title{font-size:clamp(28px,4vw,39px);margin:12px auto;}
     .free-chart-entry .section-text{margin:0 auto 22px;max-width:530px;}
@@ -1542,6 +1547,11 @@
         <button type="button" data-slide="4" aria-label="Jahreskompass anzeigen"></button>
       </div>
       <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
+    </div>
+
+    <div class="offer-help">
+      <p>Du bist dir unsicher, welches Angebot zu dir passt?</p>
+      <a href="#kontakt">Ich helfe dir gerne bei deiner Auswahl.</a>
     </div>
 
   </section>
