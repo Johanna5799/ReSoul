@@ -1476,6 +1476,34 @@
       #about .about-story summary {width:100%;max-width:680px;margin-inline:0 auto;}
     }
 
+  
+    /* Desktop: Fragen und persönliche Kontaktaufnahme als gemeinsamer Abschluss. */
+    @media (min-width:1000px) {
+      .closing-layout {
+        display:grid;grid-template-columns:minmax(0,525px) minmax(0,585px);
+        justify-content:center;align-items:start;gap:clamp(35px,4.5vw,75px);
+        padding:clamp(52px,5.8vw,82px) 7%;
+        border-top:1px solid var(--line);
+        background:radial-gradient(ellipse at 68% 45%,rgba(17,48,75,.22),transparent 72%),linear-gradient(180deg,#061321,#020812);
+      }
+      .closing-layout #faq.faq,.closing-layout #kontakt.final.contact-compact {
+        background:transparent;padding:0;border:0;min-width:0;text-align:left;
+      }
+      .closing-layout #kontakt.final.contact-compact {
+        padding-left:clamp(24px,3vw,48px);border-left:1px solid var(--line);
+      }
+      .closing-layout #faq .section-title,.closing-layout #kontakt.final.contact-compact h2 {
+        font-size:clamp(29px,2.4vw,36px);line-height:1.24;text-align:left;margin:0 0 24px;
+      }
+      .closing-layout #faq .faq-list {max-width:none;margin:0;}
+      .closing-layout #faq .faq-item summary {font-size:19px;line-height:1.4;padding:15px 0;}
+      .closing-layout #kontakt.final.contact-compact p:not(.contact-address) {
+        font-size:17px;line-height:1.6;max-width:none;margin:0 0 15px;
+      }
+      .closing-layout #kontakt .contact-actions {justify-content:flex-start;gap:10px 20px;margin-top:22px;}
+      .closing-layout #kontakt.final.contact-compact .contact-address {margin:9px 0 0;text-align:left;}
+    }
+
   </style>
 </head>
 
@@ -1783,6 +1811,7 @@
   </section>
 
   <!-- HÄUFIG GESTELLTE FRAGEN -->
+  <div class="closing-layout">
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
     <div class="faq-list">
@@ -1817,6 +1846,7 @@
     </div>
     <p class="contact-address">Resoul99@web.de</p>
   </section>
+  </div>
 
   </main>
 
