@@ -1375,17 +1375,14 @@
 
     @media(max-width:800px){#jahreskompass .rs-year-art{width:128px}}
 
-    /* Desktop: ein Angebot im Mittelpunkt, mit seitlichem Ausblick auf weitere Readings. */
+    /* Desktop: genau eine vollständig sichtbare, mittig platzierte Angebotskarte. */
     @media (min-width:801px) {
       #angebote .offer-grid {
-        --track-width:min(86vw,1050px);
-        --card-width:min(64vw,620px);
-        --slider-gutter:calc((var(--track-width) - var(--card-width))/2);
-        display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--card-width);
-        width:var(--track-width);max-width:100%;margin-inline:auto;
-        gap:22px;padding:4px var(--slider-gutter) 9px;
+        display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;
+        width:min(86vw,620px);max-width:100%;margin-inline:auto;
+        gap:22px;padding:4px 0 9px;
         overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
-        scroll-padding-inline:var(--slider-gutter);scrollbar-width:none;align-items:stretch;
+        scroll-padding-inline:0;scrollbar-width:none;align-items:stretch;
       }
       #angebote .offer-grid::-webkit-scrollbar {display:none;}
       #angebote .offer-grid > .offer-card.has-visual {
