@@ -1602,33 +1602,16 @@
           linear-gradient(45deg,transparent 28%,#e0c58f 28% 72%,transparent 72%) center/7px 7px no-repeat;
       }
     }
-      /* Desktop: dezente Lichtbahnen im Feedback-Hintergrund. */
+      /* Desktop: atmosphärischer, kosmischer Feedback-Hintergrund statt einzelner Linien. */
     @media (min-width:801px) {
       #kundenstimmen.testimonials {
         position:relative;isolation:isolate;overflow:hidden;
         background:
-          radial-gradient(ellipse at 50% 45%,rgba(17,58,98,.32),transparent 62%),
-          radial-gradient(ellipse at 10% 70%,rgba(17,48,75,.22),transparent 48%),
-          linear-gradient(180deg,#071321,#040c19);
+          linear-gradient(180deg,#071321 0%,rgba(7,19,33,0) 20%,rgba(4,12,25,0) 79%,#040c19 100%),
+          radial-gradient(ellipse at 50% 48%,rgba(4,12,25,.96) 0%,rgba(4,12,25,.86) 32%,rgba(4,12,25,.45) 73%,rgba(4,12,25,.38) 100%),
+          url("images/hero-backround.png") center 58% / cover no-repeat,
+          #040c19;
       }
-      #kundenstimmen.testimonials::before,
-      #kundenstimmen.testimonials::after {
-        content:"";position:absolute;z-index:-1;pointer-events:none;
-        width:clamp(280px,35vw,520px);aspect-ratio:1;
-        background:
-          radial-gradient(circle 3px at 32% 28%,rgba(255,230,177,.86) 0%,rgba(223,189,129,.2) 45%,transparent 100%),
-          radial-gradient(circle 2px at 73% 68%,rgba(255,230,177,.7) 0%,rgba(223,189,129,.12) 55%,transparent 100%),
-          radial-gradient(circle 1.5px at 67% 17%,rgba(235,204,147,.68) 0%,transparent 100%),
-          radial-gradient(circle 1.5px at 17% 66%,rgba(235,204,147,.5) 0%,transparent 100%),
-          radial-gradient(ellipse 66% 33% at 50% 50%,transparent 96.6%,rgba(217,180,118,.2) 97%,transparent 97.8%),
-          radial-gradient(ellipse 66% 27% at 50% 50%,transparent 96.6%,rgba(217,180,118,.14) 97%,transparent 97.8%),
-          radial-gradient(ellipse 40% 61% at 50% 50%,transparent 96.6%,rgba(217,180,118,.12) 97%,transparent 98%),
-          radial-gradient(ellipse at 50% 50%,rgba(43,83,121,.15),transparent 69%);
-        -webkit-mask-image:radial-gradient(ellipse,#000 22%,rgba(0,0,0,.8) 44%,transparent 76%);
-        mask-image:radial-gradient(ellipse,#000 22%,rgba(0,0,0,.8) 44%,transparent 76%);
-      }
-      #kundenstimmen.testimonials::before {left:clamp(-58px,1vw,30px);top:49%;transform:translateY(-50%) rotate(-28deg);opacity:.85;}
-      #kundenstimmen.testimonials::after {right:clamp(-65px,1vw,25px);top:55%;transform:translateY(-50%) rotate(35deg) scale(.93);opacity:.72;}
     }
   </style>
 </head>
