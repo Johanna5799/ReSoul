@@ -465,33 +465,24 @@
     }
 
   
-    /* Desktop: Fragen neben der Buchung statt eines weiteren mittigen Blocks darunter. */
+    /* Desktop: FAQ bleibt als eigener Abschnitt unter der Buchung, linksbündig. */
     @media (min-width:1000px) {
-      main.rs-reading-layout {
-        display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-        grid-template-areas:"hero hero" "details details" "faq booking";
-        align-items:start;
-      }
-      main.rs-reading-layout > .hero.rs-symbol-hero {grid-area:hero;min-width:0;}
-      main.rs-reading-layout > .product-scope,
-      main.rs-reading-layout > .product-scope > .inner {display:contents;}
-      main.rs-reading-layout .reading-details-content {
-        grid-area:details;width:min(86vw,920px);margin:8px auto 0;
-      }
-      main.rs-reading-layout .product-scope .booking-inline {
-        grid-area:booking;min-width:0;margin:0;
-        padding:42px max(7vw,calc((100vw - 1200px)/2)) 64px 26px;
-      }
-      main.rs-reading-layout .product-scope .booking-inline .panel {margin:0 auto;max-width:500px;}
       main.rs-reading-layout > .faq {
-        grid-area:faq;min-width:0;background:transparent;
-        padding:42px 26px 64px max(7vw,calc((100vw - 1200px)/2));
+        padding:42px 7% 52px;
       }
       main.rs-reading-layout > .faq .section-title {
-        text-align:left;margin:0 0 22px;font-size:clamp(28px,2.4vw,36px);
+        max-width:740px;text-align:left;margin:0 0 20px;
+        font-size:clamp(28px,2.4vw,36px);
       }
-      main.rs-reading-layout > .faq .faq-list {max-width:620px;margin:0;}
-      main.rs-reading-layout > .faq .faq-item summary {font-size:18px;line-height:1.4;padding:14px 0;}
+      main.rs-reading-layout > .faq .faq-list {
+        max-width:740px;margin:0;padding:0 20px;
+        border:1px solid var(--line);border-radius:8px;
+        background:rgba(7,23,39,.32);
+      }
+      main.rs-reading-layout > .faq .faq-item summary {
+        font-size:18px;line-height:1.4;padding:14px 0;
+      }
+      main.rs-reading-layout > .faq .faq-item:last-child {border-bottom:0;}
     }
 
   </style>
@@ -527,7 +518,6 @@
     </header>
     <section class="section product-scope" aria-labelledby="scope-title">
       <div class="inner">
-        <div class="reading-details-content">
         <details class="faq-item benefit-disclosure">
           <summary>Was dir das Vertiefungsreading eröffnet</summary>
           <div class="faq-answer reading-answer">
@@ -558,7 +548,6 @@
           <blockquote><p>„Johanna ist eine wahre Seelenleserin, die durch ihre Gabe mit dem Tool Astrologie tiefe Erkenntnisse und wahre Transformation und somit Wachstum schenkt.“</p></blockquote>
           <figcaption>Diana · Individuelle Analyse</figcaption>
         </figure>
-        </div>
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Deine Begegnung mit der Tiefe deiner Seele</h2>
