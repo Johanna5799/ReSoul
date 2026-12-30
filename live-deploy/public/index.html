@@ -1375,31 +1375,47 @@
 
     @media(max-width:800px){#jahreskompass .rs-year-art{width:128px}}
 
-    /* Desktop: luftige Angebotskarten mit zentrierter letzter Reihe. Mobil bleibt der Slider erhalten. */
+    /* Desktop: ein Angebot im Mittelpunkt, mit seitlichem Ausblick auf weitere Readings. */
     @media (min-width:801px) {
       #angebote .offer-grid {
-        display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
-        gap:22px;max-width:1150px;margin-inline:auto;
+        --track-width:min(86vw,1050px);
+        --card-width:min(64vw,620px);
+        --slider-gutter:calc((var(--track-width) - var(--card-width))/2);
+        display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--card-width);
+        width:var(--track-width);max-width:100%;margin-inline:auto;
+        gap:22px;padding:4px var(--slider-gutter) 9px;
+        overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+        scroll-padding-inline:var(--slider-gutter);scrollbar-width:none;align-items:stretch;
       }
+      #angebote .offer-grid::-webkit-scrollbar {display:none;}
       #angebote .offer-grid > .offer-card.has-visual {
-        display:flex;flex-direction:column;align-items:stretch;
-        flex:0 0 calc((100% - 22px)/2);min-width:0;min-height:0;
+        display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;
+        scroll-snap-align:start;scroll-snap-stop:always;
       }
       #angebote .offer-card.has-visual .offer-symbol-art {
-        width:100%;height:166px;min-height:0;aspect-ratio:auto;flex:none;
+        width:100%;height:174px;min-height:0;aspect-ratio:auto;flex:none;
       }
-      #angebote .offer-symbol-art .rs-orbit {width:140px;}
-      #angebote .offer-card-body {display:flex;flex-direction:column;flex:1;padding:22px;}
-      #angebote .offer-card .offer-type {font-size:10px;letter-spacing:.65px;line-height:1.55;margin-bottom:8px;}
-      #angebote .offer-card h3 {font-size:clamp(23px,2.1vw,29px);line-height:1.22;margin-bottom:12px;overflow-wrap:normal;}
-      #angebote .offer-card .offer-tagline {font-size:15px;line-height:1.6;margin-bottom:14px;}
-      #angebote .offer-card .offer-inclusions {font-size:14px;line-height:1.5;margin-bottom:17px;}
-      #angebote .offer-card .offer-bottom {margin-top:auto;gap:8px;padding-top:14px;}
-      #angebote .offer-card .offer-price {font-size:28px;}
-      #angebote .offer-card .offer-bottom .button {padding:12px 16px;font-size:13px;}
-    }
-    @media (min-width:1050px) {
-      #angebote .offer-grid > .offer-card.has-visual {flex-basis:calc((100% - 44px)/3);}
+      #angebote .offer-symbol-art .rs-orbit {width:148px;}
+      #angebote .offer-card-body {display:flex;flex-direction:column;flex:1;padding:24px 30px;}
+      #angebote .offer-card .offer-type {font-size:11px;letter-spacing:.65px;line-height:1.55;margin-bottom:8px;}
+      #angebote .offer-card h3 {font-size:32px;line-height:1.22;margin-bottom:12px;overflow-wrap:normal;}
+      #angebote .offer-card .offer-tagline {font-size:16px;line-height:1.6;margin-bottom:14px;}
+      #angebote .offer-card .offer-inclusions {font-size:15px;line-height:1.5;margin-bottom:17px;}
+      #angebote .offer-card .offer-bottom {margin-top:auto;gap:12px;padding-top:14px;}
+      #angebote .offer-card .offer-price {font-size:30px;}
+      #angebote .offer-card .offer-bottom .button {padding:12px 20px;font-size:14px;}
+      #angebote .offer-slider-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:18px;margin:14px auto 0;}
+      #angebote .offer-slider-arrow,#angebote .offer-slider-dots button {appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--gold-light);border:0;cursor:pointer;padding:0;}
+      #angebote .offer-slider-arrow {width:48px;height:48px;border:1px solid var(--line);border-radius:50%;}
+      #angebote .offer-slider-arrow:hover:not(:disabled) {border-color:var(--gold-light);background:rgba(240,206,130,.08);}
+      #angebote .offer-slider-arrow:disabled {opacity:.3;cursor:default;}
+      #angebote .offer-slider-arrow span {width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+      #angebote .offer-slider-arrow[data-step="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+      #angebote .offer-slider-dots {display:flex;gap:0;align-items:center;}
+      #angebote .offer-slider-dots button {width:30px;height:44px;}
+      #angebote .offer-slider-dots button::after {content:"";width:7px;height:7px;border-radius:50%;background:rgba(240,206,130,.26);}
+      #angebote .offer-slider-dots button[aria-current="true"]::after {background:var(--gold-light);width:9px;height:9px;}
+      #angebote .offer-slider-controls button:focus-visible,#angebote .offer-grid:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
     }
 
   </style>
@@ -1479,7 +1495,7 @@
       <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
     </div>
 
-    <div class="offer-grid" id="offer-slider" aria-label="ReSoul-Angebote">
+    <div class="offer-grid" id="offer-slider" role="region" tabindex="0" aria-label="ReSoul-Angebote">
       <article class="offer-card has-visual" id="monatsausblick">
         <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-moon-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-moon-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M66 10C36 5 11 27 11 52S34 95 63 89C43 80 34 62 41 43C45 28 54 17 66 10Z" fill="url(#rs-card-moon-fill)" fill-opacity=".2" stroke="url(#rs-card-moon-gold)" stroke-width="1.45" stroke-linejoin="round"/><path d="M72 25L75 36L86 39L75 42L72 53L69 42L58 39L69 36Z" fill="url(#rs-card-moon-fill)" stroke="url(#rs-card-moon-gold)" stroke-width=".65"/><circle cx="79" cy="66" r="1.5" fill="#f3d9a1"/></svg></span></span></div>
         <div class="offer-card-body">
@@ -1787,12 +1803,10 @@
       const cards = [...grid.querySelectorAll('.offer-card')];
       const dots = [...controls.querySelectorAll('[data-slide]')];
       const arrows = [...controls.querySelectorAll('[data-step]')];
-      const mobile = matchMedia('(max-width: 800px)');
       let active = 0;
       let target = null;
-      const left = () => grid.getBoundingClientRect().left + (parseFloat(getComputedStyle(grid).scrollPaddingLeft) || 0);
+      const left = () => grid.getBoundingClientRect().left + (parseFloat(getComputedStyle(grid).paddingLeft) || 0);
       function update() {
-        if (!mobile.matches) return;
         const edge = left();
         active = cards.reduce((best, card, i) => Math.abs(card.getBoundingClientRect().left - edge) < Math.abs(cards[best].getBoundingClientRect().left - edge) ? i : best, 0);
         dots.forEach((dot, i) => i === active ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
@@ -1801,7 +1815,6 @@
         if (target === active) target = null;
       }
       function go(i) {
-        if (!mobile.matches) return;
         i = Math.max(0, Math.min(cards.length - 1, i));
         target = i;
         grid.scrollTo({left: grid.scrollLeft + cards[i].getBoundingClientRect().left - left(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
@@ -1810,7 +1823,12 @@
       arrows.forEach(arrow => arrow.addEventListener('click', () => go((target ?? active) + Number(arrow.dataset.step))));
       grid.addEventListener('scroll', update, {passive:true});
       grid.addEventListener('touchstart', () => {target = null;}, {passive:true});
-      mobile.addEventListener('change', update);
+      grid.addEventListener('wheel', () => {target = null;}, {passive:true});
+      grid.addEventListener('keydown', event => {
+        if (event.target !== grid || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        go((target ?? active) + (event.key === 'ArrowRight' ? 1 : -1));
+      });
       window.addEventListener('resize', update);
       controls.hidden = false;
       update();
