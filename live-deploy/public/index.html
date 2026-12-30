@@ -1551,6 +1551,12 @@
       #community .community-content .section-text {font-size:18px;line-height:1.6;margin-bottom:24px;}
     }
 
+    /* Desktop-Navigation: größere Wortmarke und Symbole, mehr seitliche Weite. */
+    @media (min-width:1000px) {
+      .nav .nav-inner {max-width:1360px;padding-inline:clamp(28px,4vw,55px);}
+      .nav .nav-brand {font-size:29px;}
+      .nav .nav-bell-icon,.nav .nav-menu-icon {transform:scale(1.15);}
+    }
   </style>
 </head>
 
