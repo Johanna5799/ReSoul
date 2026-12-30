@@ -1504,6 +1504,16 @@
       .closing-layout #kontakt.final.contact-compact .contact-address {margin:9px 0 0;text-align:left;}
     }
 
+  
+    /* Desktop: der ReSoul-Leitsatz nutzt die vorhandene Breite in einer Zeile. */
+    @media (min-width:801px) {
+      .hero.hero-minimal .hero-intro {max-width:1100px;}
+      .hero.hero-minimal .hero-intro h1 {width:100%;max-width:none;text-wrap:normal;}
+    }
+    @media (min-width:1000px) {
+      .hero.hero-minimal .hero-intro h1 {white-space:nowrap;}
+    }
+
   </style>
 </head>
 
