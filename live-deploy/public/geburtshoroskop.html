@@ -5,7 +5,7 @@
 <title>Kostenloses Geburtshoroskop | ReSoul</title>
 <meta name="description" content="Berechne dein Geburtshoroskop kostenlos und entdecke Sonne, Mond, Aszendent und deine astrologischen Häuser.">
 <link rel="stylesheet" href="/chart/rechner.css?v=resoul-kern">
-<script defer src="/chart/astronomy.js"></script><script defer src="/chart/timezone.js"></script><script defer src="/chart/core.js?v=points1"></script><script defer src="/chart/chiron.js"></script><script defer src="/chart/rechner.js?v=aspekte-klar2"></script>
+<script defer src="/chart/astronomy.js"></script><script defer src="/chart/timezone.js"></script><script defer src="/chart/core.js?v=points1"></script><script defer src="/chart/chiron.js"></script><script defer src="/chart/rechner.js?v=ort-auto1"></script>
 </head>
 <body>
 <header class="header"><div class="header-inner"><a class="brand" href="/">ReSoul</a><a href="/#angebote" class="back">Zu den Readings</a></div></header>
@@ -23,7 +23,7 @@
 <div><label for="birthtime">Geburtsuhrzeit</label><input id="birthtime" type="time" required><label class="check"><input type="checkbox" id="unknown-time"> Uhrzeit nicht bekannt</label></div>
 </div>
 <label for="birthplace">Geburtsort</label>
-<div class="search"><input id="birthplace" type="search" placeholder="z. B. Schwelm" autocomplete="off" maxlength="100"><button type="button" class="secondary" id="search-place">Suchen</button></div>
+<div class="search"><input id="birthplace" type="search" placeholder="z. B. Schwelm" autocomplete="off" maxlength="100" aria-describedby="selected-place" spellcheck="false"></div>
 <div id="place-results" class="place-results" aria-live="polite"></div>
 <p id="selected-place" class="muted" aria-live="polite"></p>
 <details class="manual" id="manual"><summary>Ort nicht gefunden oder Zeitzone anpassen</summary>

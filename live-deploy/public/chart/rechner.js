@@ -8,50 +8,64 @@ const displayCountry=typeof Intl.DisplayNames==="function"?new Intl.DisplayNames
 const country=c=>{try{return displayCountry?.of(c)||c;}catch{return c;}};
 const regionName=s=>({"North Rhine-Westphalia":"Nordrhein-Westfalen","Bavaria":"Bayern","Lower Saxony":"Niedersachsen","Hesse":"Hessen","Saxony":"Sachsen","Thuringia":"Thüringen","Rhineland-Palatinate":"Rheinland-Pfalz","Saxony-Anhalt":"Sachsen-Anhalt","Mecklenburg-Vorpommern":"Mecklenburg-Vorpommern","Baden-Wurttemberg":"Baden-Württemberg"}[s]||s);
 const cache=new Map();
-let place=null,searchId=0,ambiguousKey="";
+let place=null,searchId=0,ambiguousKey="",searchTimer=0;
 const errors=s=>{$("error").textContent=s||"";};
 function clearAmbiguous(){ambiguousKey="";$("ambiguous").hidden=true;$("time-choice").replaceChildren(E("option",null,"Bitte auswählen"));}
 function validZone(zone){try{new Intl.DateTimeFormat("de-DE",{timeZone:zone});return !!zone;}catch{return false;}}
-function selected(p){
- place=p;$("birthplace").value=p.name;$("lat").value=p.lat;$("lon").value=p.lon;$("zone").value=p.zone;
+function selected(p,keepInput=false){
+ clearTimeout(searchTimer);++searchId;
+ place=p;if(!keepInput)$("birthplace").value=p.name;$("lat").value=p.lat;$("lon").value=p.lon;$("zone").value=p.zone;
  $("place-results").replaceChildren();$("selected-place").textContent=p.label+" · "+p.zone;
  clearAmbiguous();errors("");
 }
 async function loadCities(bucket){
  if(cache.has(bucket))return cache.get(bucket);
- const res=await fetch("/chart/cities-"+bucket+".json.gz",{credentials:"same-origin"});
- if(!res.ok)throw Error("Ortsdaten nicht verfügbar.");
- let data;
- // Static hosts may serve the compressed bytes or transparently decompress them.
- const b=await res.arrayBuffer(),bytes=new Uint8Array(b);
- if(bytes[0]===31&&bytes[1]===139){
-  if(typeof DecompressionStream==="undefined")throw Error("Dein Browser unterstützt die Ortsuche nicht. Nutze bitte Koordinaten.");
-  data=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
- }else data=JSON.parse(new TextDecoder().decode(b));
- cache.set(bucket,data);return data;
+ const pending=(async()=>{
+  const res=await fetch("/chart/cities-"+bucket+".json.gz",{credentials:"same-origin"});
+  if(!res.ok)throw Error("Ortsdaten nicht verfügbar.");
+  const b=await res.arrayBuffer(),bytes=new Uint8Array(b);
+  if(bytes[0]===31&&bytes[1]===139){
+   if(typeof DecompressionStream==="undefined")throw Error("Dein Browser unterstützt die Ortsuche nicht. Nutze bitte Koordinaten.");
+   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  }
+  return JSON.parse(new TextDecoder().decode(b));
+ })();
+ cache.set(bucket,pending);
+ try{return await pending;}catch(e){if(cache.get(bucket)===pending)cache.delete(bucket);throw e;}
+}
+function chooseCity(row,keepInput=false){
+ const [name,cc,region,lat,lon]=row;
+ try{selected({name,label:[name,regionName(region),country(cc)].filter(Boolean).join(", "),lat,lon,zone:window.tzlookup(lat,lon)},keepInput);return true;}
+ catch{errors("Die Zeitzone konnte nicht ermittelt werden. Bitte nutze die manuelle Eingabe.");return false;}
 }
 async function search(){
+ clearTimeout(searchTimer);
+ if(place)return;
  const term=normalize($("birthplace").value),id=++searchId;
- errors("");$("place-results").replaceChildren();if(term.length<2){$("place-results").append(E("p","muted","Bitte mindestens zwei Buchstaben eingeben."));return;}
- $("search-place").disabled=true;$("place-results").append(E("p","muted","Orte werden gesucht …"));
+ errors("");$("place-results").replaceChildren();if(term.length<2)return;
+ $("place-results").append(E("p","muted","Orte werden gesucht …"));
  try{
   const bucket=/^[a-z]/.test(term)?term[0]:"other",data=await loadCities(bucket);
   if(id!==searchId)return;
   const matches=data.filter(r=>normalize(r[0]).startsWith(term));
   matches.sort((a,b)=>{const x=normalize(a[0]),y=normalize(b[0]);return Number(y===term)-Number(x===term)||Number(["DE","AT","CH"].includes(b[1]))-Number(["DE","AT","CH"].includes(a[1]))||x.localeCompare(y,"de");});
+  const exact=matches.filter(r=>normalize(r[0])===term);
   $("place-results").replaceChildren();
-  for(const [name,cc,region,lat,lon] of matches.slice(0,30)){
+  if(exact.length===1&&chooseCity(exact[0],true))return;
+  for(const row of matches.slice(0,30)){
+   const [name,cc,region]=row;
    const btn=E("button","place-option");btn.type="button";btn.append(E("span",null,name),E("small",null,[regionName(region),country(cc)].filter(Boolean).join(" · ")));
-   btn.addEventListener("click",()=>{try{selected({name,label:[name,regionName(region),country(cc)].filter(Boolean).join(", "),lat,lon,zone:window.tzlookup(lat,lon)});}catch{errors("Die Zeitzone konnte nicht ermittelt werden. Bitte nutze die manuelle Eingabe.");}});$("place-results").append(btn);
+   btn.addEventListener("click",()=>chooseCity(row));$("place-results").append(btn);
   }
   if(!matches.length)$("place-results").append(E("p","muted","Kein Ort gefunden. Prüfe die Schreibweise oder nutze die Koordinaten."));
   else if(matches.length>30)$("place-results").append(E("p","muted","Weitere Treffer: bitte den Ortsnamen genauer eingeben."));
  }catch(e){if(id===searchId){$("place-results").replaceChildren(E("p","muted",e.message||"Die Ortsuche ist gerade nicht verfügbar."));}}
- finally{$("search-place").disabled=false;}
 }
-$("search-place").addEventListener("click",search);
-$("birthplace").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();search();}});
-$("birthplace").addEventListener("input",()=>{++searchId;place=null;$("selected-place").textContent="";$("place-results").replaceChildren();$("lat").value="";$("lon").value="";$("zone").value="";clearAmbiguous();});
+$("birthplace").addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!place){ev.preventDefault();search();}});
+$("birthplace").addEventListener("input",()=>{
+ clearTimeout(searchTimer);++searchId;place=null;errors("");$("selected-place").textContent="";$("place-results").replaceChildren();$("lat").value="";$("lon").value="";$("zone").value="";clearAmbiguous();
+ if(normalize($("birthplace").value).length>=2)searchTimer=setTimeout(search,280);
+});
 $("manual-place").addEventListener("click",()=>{
  const lat=Number($("lat").value),lon=Number($("lon").value);
  if(!$("lat").value||!$("lon").value||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){errors("Bitte gib gültige Koordinaten ein.");return;}
@@ -366,10 +380,13 @@ function render(r,date,time,zone,unknown,ambigMoon,instant){
  if(a)$("positions").append(row("Aszendent (AC)",C.position(a.asc),"1","↑"),row("Deszendent (DC)",C.position(C.norm(a.asc+180)),"7","↓"),row("MC",C.position(a.mc),"10",""),row("IC",C.position(C.norm(a.mc+180)),"4",""));
  $("results").hidden=false;$("result-title").focus({preventScroll:true});$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
-$("chart-form").addEventListener("submit",ev=>{
+$("chart-form").addEventListener("submit",async ev=>{
  ev.preventDefault();errors("");
+ if($("calculate").disabled)return;
+ $("calculate").disabled=true;
  try{
-  if(!place)throw Error("Bitte wähle einen Geburtsort aus der Suche oder übernimm Koordinaten.");
+  if(!place&&normalize($("birthplace").value).length>=2)await search();
+  if(!place)throw Error("Bitte wähle deinen Geburtsort aus den angezeigten Treffern oder übernimm Koordinaten.");
   const date=$("birthday").value,unknown=$("unknown-time").checked,time=unknown?"12:00":$("birthtime").value,zone=$("zone").value.trim(),lat=Number($("lat").value),lon=Number($("lon").value);
   if(!validZone(zone))throw Error("Bitte prüfe die Zeitzone am Geburtsort.");
   if(lat!==place.lat||lon!==place.lon)throw Error("Bitte übernimm die geänderten Koordinaten zuerst.");
@@ -385,5 +402,6 @@ $("chart-form").addEventListener("submit",ev=>{
   if(unknown){const early=C.utcCandidates(date,"00:00",zone)[0],late=C.utcCandidates(date,"23:59",zone).at(-1);uncertain=!early||!late||label(C.calculate(early,lat,lon,false).planets[1].longitude)!==label(C.calculate(late,lat,lon,false).planets[1].longitude);}
   render(r,date,time,zone,unknown,uncertain,instant);
  }catch(e){errors(e.message||"Die Berechnung konnte nicht abgeschlossen werden.");}
+ finally{$("calculate").disabled=false;}
 });
 })();
