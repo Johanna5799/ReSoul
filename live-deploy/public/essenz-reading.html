@@ -514,71 +514,62 @@
     .product-scope .product-feedback figcaption {font:400 12px/1.4 Arial,Helvetica,sans-serif;color:var(--muted);margin:8px 0 0;}
     @media(max-width:600px){.product-scope .product-feedback{margin-top:22px;padding-left:12px;}.product-scope .product-feedback blockquote p{font-size:14px;}}
   
-    /* ReSoul Desktop: eigene zweispaltige Reading-Ansicht statt gestreckter Mobilansicht. */
+    /* ReSoul Desktop: ein ruhiger, durchgehender Lesefluss mit großzügiger Textbreite. */
     @media (min-width:1000px) {
-      main.rs-reading-layout {
-        display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);
-        max-width:1370px;margin:0 auto;padding:58px clamp(32px,4vw,70px) 0;
-        column-gap:clamp(38px,5vw,84px);row-gap:52px;align-items:start;
-        background:radial-gradient(ellipse at 30% 6%,rgba(8,43,80,.23),transparent 55%);
-      }
-      main.rs-reading-layout > .hero.rs-symbol-hero {
-        min-width:0;background:transparent;
+      main.rs-reading-layout {display:block;}
+      main.rs-reading-layout .hero.rs-symbol-hero {
+        background:radial-gradient(ellipse at 50% 0%,rgba(8,43,80,.34),transparent 65%),var(--night);
       }
       main.rs-reading-layout .hero.rs-symbol-hero .hero-inner {
-        width:100%;max-width:none;padding:0;margin:0;
+        width:min(86vw,920px);max-width:none;padding:42px 0 26px;margin:0 auto;
       }
       main.rs-reading-layout .hero.rs-symbol-hero .rs-symbol-intro {
-        flex-direction:row;text-align:left;align-items:center;
-        gap:24px;margin:0 0 30px;
+        flex-direction:column;text-align:center;align-items:center;
+        gap:18px;margin:0 0 24px;
       }
       main.rs-reading-layout .hero.rs-symbol-hero .rs-symbol-intro .rs-orbit {
-        width:clamp(106px,10vw,148px);
+        width:168px;
       }
       main.rs-reading-layout .hero.rs-symbol-hero .rs-symbol-intro h1 {
-        font-size:clamp(30px,3.2vw,43px);line-height:1.16;overflow-wrap:normal;hyphens:auto;
+        font-size:clamp(36px,3.2vw,45px);line-height:1.16;overflow-wrap:normal;hyphens:auto;
       }
       main.rs-reading-layout .hero.rs-symbol-hero .rs-symbol-intro .lead {
-        margin:0;max-width:none;font-size:20px;line-height:1.45;
+        margin:0 auto;max-width:690px;font-size:21px;line-height:1.5;
       }
       main.rs-reading-layout .rs-editorial-divider {
-        margin:0 0 30px;width:48px;
+        margin:0 auto 34px;width:48px;
       }
+      main.rs-reading-layout .rs-editorial-section + .rs-editorial-section {margin-top:32px;}
       main.rs-reading-layout .hero.rs-symbol-hero .rs-editorial-section h2 {
         font-size:12px;letter-spacing:.13em;margin-bottom:12px;
       }
       main.rs-reading-layout .hero.rs-symbol-hero .rs-editorial-section p {
-        font-size:17px;line-height:1.7;
+        font-size:18px;line-height:1.65;
       }
-      main.rs-reading-layout > .product-scope {
-        min-width:0;padding:16px 0 0;background:transparent;
-      }
-      main.rs-reading-layout .product-scope .inner {max-width:none;margin:0;}
+      main.rs-reading-layout .product-scope {padding:8px 0 64px;}
+      main.rs-reading-layout .product-scope .inner {width:min(86vw,920px);max-width:none;margin:0 auto;}
       main.rs-reading-layout .product-scope .benefit-disclosure,
       main.rs-reading-layout .product-scope .scope-disclosure {margin:0 0 12px;}
       main.rs-reading-layout .product-scope .benefit-disclosure summary,
       main.rs-reading-layout .product-scope .scope-disclosure summary {
-        font-size:17px;line-height:1.4;padding:13px 15px;
+        font-size:18px;line-height:1.4;padding:13px 15px;
       }
       main.rs-reading-layout .product-scope .product-feedback {
         margin:26px 0 0;max-width:none;padding-left:14px;
       }
-      main.rs-reading-layout .product-scope .booking-inline {margin:28px 0 0;}
+      main.rs-reading-layout .product-scope .booking-inline {margin:38px auto 0;}
       main.rs-reading-layout .product-scope .booking-inline .panel {
-        max-width:none;width:100%;padding:25px 22px;
+        max-width:500px;width:100%;margin-inline:auto;padding:28px 30px;
       }
       main.rs-reading-layout .product-scope .booking-inline .panel h2 {
-        font-size:clamp(22px,2vw,28px);line-height:1.23;
+        font-size:27px;line-height:1.23;
       }
       main.rs-reading-layout .product-scope .booking-inline .panel .price {font-size:41px;}
       main.rs-reading-layout .product-scope .booking-inline .panel .included {
-        font-size:15px;line-height:1.5;margin:17px 0 16px;
+        font-size:16px;line-height:1.5;margin:17px auto 16px;
       }
       main.rs-reading-layout .product-scope .booking-inline .panel .button {width:100%;max-width:none;}
-      main.rs-reading-layout > .faq {
-        grid-column:1/-1;padding:38px 0 52px;background:transparent;
-        border-top:1px solid var(--line);
-      }
+      main.rs-reading-layout > .faq {padding:42px 7% 52px;}
       main.rs-reading-layout > .faq .faq-list {max-width:820px;}
     }
 
