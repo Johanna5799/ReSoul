@@ -574,24 +574,30 @@
     }
 
   
-    /* Desktop: FAQ bleibt als eigener Abschnitt unter der Buchung, linksbündig. */
+    /* Desktop: eigenständiger FAQ-Bereich mit klarer Hierarchie zwischen Frage und Antwort. */
     @media (min-width:1000px) {
-      main.rs-reading-layout > .faq {
-        padding:42px 7% 52px;
-      }
-      main.rs-reading-layout > .faq .section-title {
-        max-width:740px;text-align:left;margin:0 0 20px;
+      main.rs-reading-layout > #faq.faq {padding:42px 7% 52px;}
+      main.rs-reading-layout > #faq.faq .section-title {
+        max-width:860px;text-align:left;margin:0 0 20px;
         font-size:clamp(28px,2.4vw,36px);
       }
-      main.rs-reading-layout > .faq .faq-list {
-        max-width:740px;margin:0;padding:0 20px;
+      main.rs-reading-layout > #faq.faq .faq-list {
+        max-width:860px;margin:0;padding:0 24px;
         border:1px solid var(--line);border-radius:8px;
-        background:rgba(7,23,39,.32);
+        background:#071727;
       }
-      main.rs-reading-layout > .faq .faq-item summary {
-        font-size:18px;line-height:1.4;padding:14px 0;
+      main.rs-reading-layout > #faq.faq .faq-item summary {
+        color:var(--gold-light);font-family:Georgia,"Times New Roman",serif;
+        font-size:19px;font-weight:600;line-height:1.4;padding:16px 0;
       }
-      main.rs-reading-layout > .faq .faq-item:last-child {border-bottom:0;}
+      main.rs-reading-layout > #faq.faq .faq-item[open] summary {
+        border-bottom:1px solid rgba(217,168,78,.18);
+      }
+      main.rs-reading-layout > #faq.faq .faq-answer {
+        font:400 16px/1.65 Arial,Helvetica,sans-serif;color:var(--muted);
+        padding:14px 20px 20px 0;
+      }
+      main.rs-reading-layout > #faq.faq .faq-item:last-child {border-bottom:0;}
     }
 
   </style>
