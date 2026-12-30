@@ -1352,15 +1352,16 @@
     .hero-minimal .hero-intro h1 {margin-bottom:13px;}
     .hero-minimal .hero-benefit {max-width:510px;margin:0 auto 23px;color:#d9dce1;font:400 15px/1.55 Arial,Helvetica,sans-serif;text-align:center;text-wrap:pretty;}
     @media(max-width:800px){.hero-minimal .hero-benefit {max-width:42ch;font-size:13.5px;line-height:1.55;margin-bottom:20px;}}
-    .hero-minimal .hero-chart-link {position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;margin:9px auto 0;padding:9px 13px;border:1px solid rgba(222,190,122,.35);border-radius:8px;background:rgba(7,21,35,.48);color:var(--gold-light);font:500 14px/1.35 Arial,Helvetica,sans-serif;text-decoration:none;text-align:center;box-sizing:border-box;}
-    .hero-minimal .hero-chart-link::before {content:"";position:absolute;inset:0 auto 0 -45%;width:40%;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 0%,rgba(245,215,146,.07) 28%,rgba(255,235,180,.33) 50%,rgba(245,215,146,.07) 72%,transparent 100%);transform:skewX(-18deg);animation:rsHeroChartSweep 1.65s 1.2s ease-out 1 both;}
+    .hero-minimal .hero-chart-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;margin:6px auto 0;padding:7px 8px;border:0;background:transparent;color:var(--gold-light);font:500 14px/1.35 Arial,Helvetica,sans-serif;text-decoration:none;text-align:center;box-sizing:border-box;}
     .hero-minimal .hero-chart-arrow {width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:2px;}
-    .hero-minimal .hero-chart-link:hover {background:rgba(217,168,78,.10);border-color:rgba(230,198,130,.75);}
-    .hero-minimal .hero-chart-link:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
-    @keyframes rsHeroChartSweep {0%{left:-45%;opacity:0;}12%{opacity:1;}78%{opacity:1;}100%{left:110%;opacity:0;}}
-    @media(max-width:800px){.hero-minimal .hero-chart-link {font-size:13px;margin-top:8px;padding:8px 11px;}}
-    @media(prefers-reduced-motion:reduce){.hero-minimal .hero-chart-link::before{animation:none;display:none;}}
-
+    .hero-minimal .hero-chart-link:hover {text-decoration:underline;text-underline-offset:4px;}
+    .hero-minimal .hero-chart-link:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;border-radius:4px;}
+    @supports ((background-clip:text) or (-webkit-background-clip:text)){
+      .hero-minimal .hero-chart-link > span:first-child {background-image:linear-gradient(105deg,#e6c982 0%,#e6c982 41%,#fff9dd 50%,#e6c982 59%,#e6c982 100%);background-size:280% 100%;background-position:100% 50%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:rsHeroChartTextShine 1.8s 1.2s ease-in-out 1 both;}
+      @keyframes rsHeroChartTextShine {from{background-position:100% 50%;}to{background-position:0 50%;}}
+      @media(prefers-reduced-motion:reduce){.hero-minimal .hero-chart-link > span:first-child{animation:none;background:none;color:var(--gold-light);-webkit-text-fill-color:currentColor;}}
+    }
+    @media(max-width:800px){.hero-minimal .hero-chart-link {font-size:13px;margin-top:5px;padding:7px 6px;}}
 
     .rs-year-art{display:block;width:158px;max-width:100%;height:auto;overflow:visible}
     .rs-year-track,.rs-year-inner,.rs-year-solar{transform-box:view-box;transform-origin:80px 80px}
