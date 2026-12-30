@@ -1449,13 +1449,13 @@
         display:grid;grid-template-columns:minmax(0,440px) minmax(0,530px);
         grid-template-rows:1fr auto 1fr;justify-content:center;align-items:start;
         column-gap:clamp(35px,6vw,88px);row-gap:16px;
-        min-height:max(540px,calc(100svh - 64px));
-        padding:clamp(45px,5vw,76px) 7%;text-align:left;
+        min-height:clamp(430px,65svh,540px);
+        padding:clamp(34px,4vw,48px) 7%;text-align:left;
         background:radial-gradient(ellipse at 29% 50%,rgba(17,61,101,.36),transparent 58%),var(--night);
       }
       .free-chart-entry .chart-radix-preview {
         grid-column:1;grid-row:1/4;align-self:center;justify-self:center;
-        width:min(100%,385px);max-width:100%;margin:0;
+        width:min(100%,345px);max-width:100%;margin:0;
       }
       .free-chart-entry .section-title {
         grid-column:2;grid-row:1;align-self:end;
