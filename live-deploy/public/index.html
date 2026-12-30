@@ -1628,6 +1628,22 @@
     @media (min-width:801px) {
       #angebote .offers-head .section-text {max-width:760px;text-wrap:normal;}
     }
+      /* Ein kompakter Newsletter-Abschluss für Desktop und mobile Geräte. */
+    #newsletter-bottom {
+      text-align:center;padding:clamp(34px,4vw,48px) 7%;
+      background:radial-gradient(ellipse at 50% 20%,rgba(17,48,75,.26),transparent 75%),#061321;
+      border-top:1px solid rgba(217,168,78,.18);
+    }
+    #newsletter-bottom .section-title {
+      font-size:clamp(25px,3vw,32px);line-height:1.25;color:var(--gold-light);margin:0 auto 10px;
+    }
+    #newsletter-bottom .section-text {max-width:620px;margin:0 auto 20px;font-size:16px;line-height:1.55;}
+    #newsletter-bottom .button {border:0;cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:14px;min-height:44px;padding:12px 24px;}
+    #newsletter-bottom .button:focus-visible {outline:2px solid var(--gold-light);outline-offset:4px;}
+    @media(max-width:600px) {
+      #newsletter-bottom {padding:33px 7% 37px;}
+      #newsletter-bottom .section-text {font-size:15px;}
+    }
   </style>
 </head>
 
@@ -1637,7 +1653,7 @@
     <div class="nav-inner">
       <a class="nav-brand" href="#" aria-label="ReSoul Startseite">ReSoul</a>
       <div class="nav-actions">
-        <details class="nav-popover">
+        <details class="nav-popover" id="newsletter-popover">
           <summary class="nav-control" aria-label="Newsletter"><span class="nav-bell-icon" aria-hidden="true"></span></summary>
           <div class="nav-panel newsletter-panel">
             <h2>ReSoul-Newsletter</h2>
@@ -1994,6 +2010,13 @@
   </section>
   </div>
 
+  <!-- NEWSLETTER -->
+  <section id="newsletter-bottom" aria-labelledby="newsletter-bottom-title">
+    <h2 class="section-title" id="newsletter-bottom-title">Bleib mit ReSoul verbunden.</h2>
+    <p class="section-text">Wöchentliche Impulse für mehr Bewusstsein, astrologische Einblicke und Inspiration für deinen persönlichen Weg.</p>
+    <button class="button" type="button" id="newsletter-bottom-button" aria-controls="newsletter-popover" aria-expanded="false">Kostenlosen Newsletter abonnieren</button>
+  </section>
+
   </main>
 
   <!-- FOOTER -->
@@ -2012,7 +2035,17 @@
   <script>
     (() => {
       const popovers = [...document.querySelectorAll('.nav-popover')];
+      const newsletter = document.getElementById('newsletter-popover');
+      const newsletterButton = document.getElementById('newsletter-bottom-button');
       const close = (item) => { item.open = false; };
+      newsletter.addEventListener('toggle', () => {
+        newsletterButton.setAttribute('aria-expanded', String(newsletter.open));
+      });
+      newsletterButton.addEventListener('click', () => {
+        newsletter.open = true;
+        const email = document.getElementById('newsletter-email');
+        (email.matches(':disabled') ? newsletter.querySelector('summary') : email).focus({preventScroll:true});
+      });
       popovers.forEach(item => {
         item.addEventListener('toggle', () => {
           if (item.open) popovers.filter(other => other !== item).forEach(close);
@@ -2020,7 +2053,7 @@
         item.querySelectorAll('a').forEach(link => link.addEventListener('click', () => close(item)));
       });
       document.addEventListener('click', event => {
-        popovers.filter(item => !item.contains(event.target)).forEach(close);
+        popovers.filter(item => !item.contains(event.target) && !(item === newsletter && newsletterButton.contains(event.target))).forEach(close);
       });
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape') popovers.filter(item => item.open).forEach(item => {
