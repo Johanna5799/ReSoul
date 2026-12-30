@@ -1582,6 +1582,26 @@
       #kundenstimmen .testimonial-controls button[data-direction="-1"] {grid-column:1;grid-row:2;justify-self:center;align-self:center;}
       #kundenstimmen .testimonial-controls button[data-direction="1"] {grid-column:3;grid-row:2;justify-self:center;align-self:center;}
     }
+      /* Desktop: bewusst unterschiedliche Stimmungen und dezenter goldener Abschnittstrenner. */
+    @media (min-width:801px) {
+      .free-chart-entry {
+        background:radial-gradient(ellipse at 73% 48%,rgba(17,61,101,.44),transparent 58%),#040c19;
+        border-bottom-color:transparent;
+      }
+      #community.community {
+        position:relative;
+        background:
+          radial-gradient(ellipse at 27% 44%,rgba(112,67,35,.23),transparent 58%),
+          linear-gradient(180deg,#040c19 0%,#10141e 42%,#071321 100%);
+      }
+      #community.community::before {
+        content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);
+        width:120px;height:12px;pointer-events:none;
+        background:
+          linear-gradient(90deg,transparent 0%,rgba(217,168,78,.75) 43%,transparent 43%,transparent 57%,rgba(217,168,78,.75) 57%,transparent 100%) center/100% 1px no-repeat,
+          linear-gradient(45deg,transparent 28%,#e0c58f 28% 72%,transparent 72%) center/7px 7px no-repeat;
+      }
+    }
   </style>
 </head>
 
