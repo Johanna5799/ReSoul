@@ -1480,7 +1480,7 @@
     /* Desktop: Fragen und persönliche Kontaktaufnahme als gemeinsamer Abschluss. */
     @media (min-width:1000px) {
       .closing-layout {
-        display:grid;grid-template-columns:minmax(0,525px) minmax(0,585px);
+        display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
         justify-content:center;align-items:start;gap:clamp(35px,4.5vw,75px);
         padding:clamp(52px,5.8vw,82px) 7%;
         border-top:1px solid var(--line);
@@ -1495,10 +1495,10 @@
       .closing-layout #faq .section-title,.closing-layout #kontakt.final.contact-compact h2 {
         font-size:clamp(29px,2.4vw,36px);line-height:1.24;text-align:left;margin:0 0 24px;
       }
-      .closing-layout #faq .faq-list {max-width:none;margin:0;}
+      .closing-layout #faq .faq-list {max-width:620px;margin:0;}
       .closing-layout #faq .faq-item summary {font-size:19px;line-height:1.4;padding:15px 0;}
       .closing-layout #kontakt.final.contact-compact p:not(.contact-address) {
-        font-size:17px;line-height:1.6;max-width:none;margin:0 0 15px;
+        font-size:17px;line-height:1.6;max-width:620px;margin:0 0 15px;
       }
       .closing-layout #kontakt .contact-actions {justify-content:flex-start;gap:10px 20px;margin-top:22px;}
       .closing-layout #kontakt.final.contact-compact .contact-address {margin:9px 0 0;text-align:left;}
@@ -1854,7 +1854,6 @@
       <a href="https://wa.me/4917676490249" target="_blank" rel="noopener noreferrer" class="button" aria-label="Individuelle Anfrage über WhatsApp stellen">Individuelle Anfrage stellen</a>
       <a href="mailto:Resoul99@web.de" class="contact-link">Per E-Mail kontaktieren</a>
     </div>
-    <p class="contact-address">Resoul99@web.de</p>
   </section>
   </div>
 
