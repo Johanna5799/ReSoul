@@ -1031,12 +1031,12 @@
 
     .final.contact-compact {padding:clamp(34px,6vw,65px) 7%;background:var(--night);border-top:1px solid var(--line);}
     .final.contact-compact h2 {font-size:clamp(28px,4vw,40px);margin:0 auto 13px;max-width:680px;}
-    .final.contact-compact p {margin:0 auto 21px;line-height:1.6;font-size:16px;max-width:600px;}
+    .final.contact-compact p {margin:0 auto 15px;line-height:1.55;font-size:15px;max-width:600px;}
     .contact-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 20px;}
     .contact-actions .button {min-height:44px;padding:12px 20px;}
     .contact-link {font-size:16px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px;padding:10px 0;}
     .final.contact-compact .contact-address {margin:8px auto 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere;}
-    @media(max-width:600px) {.contact-actions {flex-direction:column;gap:5px;}}
+    @media(max-width:600px) {.final.contact-compact p:not(.contact-address) {font-size:14px;line-height:1.55;margin-bottom:15px;} .contact-actions {flex-direction:column;gap:5px;}}
 
     .nav-panel.main-menu {width:min(330px,90vw);padding:17px 18px;background:linear-gradient(145deg,#102338,#071422);border:1px solid var(--line);border-radius:14px;max-height:calc(100dvh - 100px);overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.42);}
     .main-menu .menu-group h2 {font-size:23px;color:var(--gold-light);padding:4px 10px 6px;}
