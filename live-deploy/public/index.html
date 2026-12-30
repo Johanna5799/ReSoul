@@ -1415,6 +1415,33 @@
       #angebote .offer-slider-controls button:focus-visible,#angebote .offer-grid:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
     }
 
+  
+    /* ReSoul: dezente kosmische Atmosphäre auf der breiten Desktop-Angebotsfläche. */
+    @media (min-width:801px) {
+      #angebote {
+        position:relative;isolation:isolate;overflow:hidden;
+        background:
+          radial-gradient(ellipse at 12% 48%,rgba(16,49,78,.36),transparent 46%),
+          radial-gradient(ellipse at 88% 55%,rgba(17,45,73,.33),transparent 46%),
+          linear-gradient(180deg,#020812 0%,#071525 100%);
+      }
+    }
+    @media (min-width:1100px) {
+      #angebote::before,#angebote::after {
+        content:"";position:absolute;z-index:-1;pointer-events:none;
+        width:clamp(380px,38vw,610px);aspect-ratio:1;top:50%;
+        background:
+          radial-gradient(circle at 78% 24%,rgba(240,206,130,.75) 0 1px,rgba(240,206,130,.15) 2px,transparent 6px),
+          radial-gradient(circle at 83% 65%,rgba(240,206,130,.48) 0 1px,transparent 3px),
+          radial-gradient(circle at 53% 11%,rgba(240,206,130,.42) 0 1px,transparent 3px),
+          radial-gradient(circle closest-side,transparent 42%,rgba(217,168,78,.10) 42.2%,transparent 42.7%,transparent 67%,rgba(217,168,78,.18) 67.2%,transparent 67.7%,transparent 87%,rgba(217,168,78,.15) 87.2%,transparent 87.7%,transparent 99%,rgba(217,168,78,.09) 99.2%,transparent 100%),
+          radial-gradient(circle closest-side,rgba(32,66,100,.18),transparent 95%);
+        opacity:.72;
+      }
+      #angebote::before {left:clamp(-220px,-13vw,-130px);transform:translateY(-46%) rotate(-12deg);}
+      #angebote::after {right:clamp(-220px,-13vw,-130px);transform:translateY(-43%) rotate(168deg);}
+    }
+
   </style>
 </head>
 
