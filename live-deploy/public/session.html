@@ -396,6 +396,14 @@
         font-size:16px;padding:8px 11px;
       }
     }
+  
+    /* Kompakte echte Kundenstimme unmittelbar vor der Buchung. */
+    .product-scope .product-feedback {max-width:680px;margin:26px auto 0;padding:4px 0 4px 14px;border-left:1px solid rgba(217,168,78,.52);text-align:left;}
+    .product-scope .product-feedback .feedback-label {font:500 11px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.55px;color:var(--gold-light);margin:0 0 7px;}
+    .product-scope .product-feedback blockquote {margin:0;}
+    .product-scope .product-feedback blockquote p {font:400 15px/1.5 Arial,Helvetica,sans-serif;color:var(--cream);margin:0;}
+    .product-scope .product-feedback figcaption {font:400 12px/1.4 Arial,Helvetica,sans-serif;color:var(--muted);margin:8px 0 0;}
+    @media(max-width:600px){.product-scope .product-feedback{margin-top:22px;padding-left:12px;}.product-scope .product-feedback blockquote p{font-size:14px;}}
   </style>
 </head>
 <body>
@@ -439,6 +447,11 @@
         </div>
           </div>
         </details>
+        <figure class="product-feedback">
+          <p class="feedback-label">Feedback zu meiner Arbeit</p>
+          <blockquote><p>„Johanna ist eine wahre Seelenleserin, die durch ihre Gabe mit dem Tool Astrologie tiefe Erkenntnisse und wahre Transformation und somit Wachstum schenkt.“</p></blockquote>
+          <figcaption>Diana · Individuelle Analyse</figcaption>
+        </figure>
         <section class="booking booking-inline" id="buchung" aria-labelledby="booking-title">
       <div class="panel">
         <h2 id="booking-title">Dein Raum für Veränderung</h2>
