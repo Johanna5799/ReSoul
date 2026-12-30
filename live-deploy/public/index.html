@@ -1531,6 +1531,21 @@
       #angebote .offer-slider-stage .offer-slider-dots {grid-column:2;grid-row:2;justify-self:center;}
     }
 
+  
+    /* Desktop: ausgewogene Community-Bildfläche und besser lesbarer Beschreibungstext. */
+    @media (min-width:801px) {
+      #community.community {
+        min-height:0;padding:52px 7%;
+        grid-template-columns:minmax(0,510px) minmax(0,580px);
+        justify-content:center;align-items:center;gap:clamp(32px,5vw,76px);
+      }
+      #community .community-image {
+        width:100%;min-height:0;height:auto;aspect-ratio:4/3;
+      }
+      #community .community-content {min-width:0;padding:0;}
+      #community .community-content .section-text {font-size:18px;line-height:1.6;margin-bottom:24px;}
+    }
+
   </style>
 </head>
 
