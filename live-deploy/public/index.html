@@ -1532,7 +1532,7 @@
     /* Community: Desktop-only, weiches Panoramabild als Gegenpol zum Porträt. */
     @media (min-width:801px) {
       #community.community {
-        min-height:0;padding:56px 7% 66px;
+        min-height:clamp(450px,60svh,510px);padding:76px 7% 86px;
         grid-template-columns:minmax(0,560px) minmax(0,550px);
         justify-content:center;align-items:center;gap:clamp(30px,5vw,76px);
       }
