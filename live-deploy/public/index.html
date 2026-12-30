@@ -1819,6 +1819,26 @@
     </div>
   </section>
 
+  <script>
+    /* Desktop: Kundenstimmen trennen die Community vom persönlichen Porträt.
+       Die ursprüngliche mobile Reihenfolge bleibt unverändert. */
+    (() => {
+      const desktop = window.matchMedia('(min-width: 801px)');
+      const community = document.getElementById('community');
+      const feedback = document.getElementById('kundenstimmen');
+      if (!community || !feedback) return;
+      function arrangeSections() {
+        if (desktop.matches) {
+          if (community.nextElementSibling !== feedback) community.after(feedback);
+        } else {
+          if (feedback.nextElementSibling !== community) community.before(feedback);
+        }
+      }
+      arrangeSections();
+      desktop.addEventListener('change', arrangeSections);
+    })();
+  </script>
+
   <!-- ÜBER MICH -->
   <section class="about" id="about">
     <div class="about-image-wrap">
