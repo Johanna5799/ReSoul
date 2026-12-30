@@ -1374,7 +1374,35 @@
     @media(prefers-reduced-motion:reduce){.rs-year-track,.rs-year-inner,.rs-year-solar{animation:none!important}}
 
     @media(max-width:800px){#jahreskompass .rs-year-art{width:128px}}
-</style>
+
+    /* Desktop: luftige Angebotskarten mit zentrierter letzter Reihe. Mobil bleibt der Slider erhalten. */
+    @media (min-width:801px) {
+      #angebote .offer-grid {
+        display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+        gap:22px;max-width:1150px;margin-inline:auto;
+      }
+      #angebote .offer-grid > .offer-card.has-visual {
+        display:flex;flex-direction:column;align-items:stretch;
+        flex:0 0 calc((100% - 22px)/2);min-width:0;min-height:0;
+      }
+      #angebote .offer-card.has-visual .offer-symbol-art {
+        width:100%;height:166px;min-height:0;aspect-ratio:auto;flex:none;
+      }
+      #angebote .offer-symbol-art .rs-orbit {width:140px;}
+      #angebote .offer-card-body {display:flex;flex-direction:column;flex:1;padding:22px;}
+      #angebote .offer-card .offer-type {font-size:10px;letter-spacing:.65px;line-height:1.55;margin-bottom:8px;}
+      #angebote .offer-card h3 {font-size:clamp(23px,2.1vw,29px);line-height:1.22;margin-bottom:12px;overflow-wrap:normal;}
+      #angebote .offer-card .offer-tagline {font-size:15px;line-height:1.6;margin-bottom:14px;}
+      #angebote .offer-card .offer-inclusions {font-size:14px;line-height:1.5;margin-bottom:17px;}
+      #angebote .offer-card .offer-bottom {margin-top:auto;gap:8px;padding-top:14px;}
+      #angebote .offer-card .offer-price {font-size:28px;}
+      #angebote .offer-card .offer-bottom .button {padding:12px 16px;font-size:13px;}
+    }
+    @media (min-width:1050px) {
+      #angebote .offer-grid > .offer-card.has-visual {flex-basis:calc((100% - 44px)/3);}
+    }
+
+  </style>
 </head>
 
 <body>
