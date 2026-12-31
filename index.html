@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ReSoul | Transformation · Wahrheit · Bewusstsein</title>
+  <title>ReSoul | Astrologische Readings &amp; Bewusstseinsarbeit</title>
+  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde Vier Wochen · Orientierung. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
 
   <style>
     :root {
@@ -408,17 +409,17 @@
       max-width: 1150px;
       margin: auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
     }
 
     .offer-card {
-      min-height: 370px;
+      min-height: 385px;
       padding: 38px 30px;
 
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: flex-start;
 
       border: 1px solid var(--line);
       background: linear-gradient(145deg, rgba(11,42,72,.72), rgba(3,13,25,.92));
@@ -431,30 +432,98 @@
       border-color: rgba(240,206,130,.65);
     }
 
-    .offer-number {
-      margin-bottom: auto;
-      color: var(--gold);
-      font-size: 11px;
-      letter-spacing: 3px;
-    }
-
-    .offer-card h3 {
-      margin-bottom: 15px;
-      font-size: 30px;
-    }
-
-    .offer-card p {
-      margin-bottom: 22px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .text-link {
+    .offer-type {
       color: var(--gold-light);
       font-size: 11px;
       letter-spacing: 2px;
       text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .offer-card h3 {
+      font-size: clamp(26px, 3vw, 34px);
+      margin-bottom: 14px;
+    }
+
+    .offer-card p {
+      margin-bottom: 18px;
+      color: var(--cream);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .offer-card .offer-tagline {
+      color: var(--gold-light);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .offer-card .offer-detail {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .offer-inclusions {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .offer-inclusions li {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .offer-inclusions li::before {
+      content: "✓";
+      color: var(--gold-light);
+      flex: none;
+    }
+
+    .offer-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .offer-price {
+      font-family: Georgia, serif;
+      color: var(--gold-light);
+      font-size: 31px;
+      white-space: nowrap;
+    }
+
+    .button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 4px;
+    }
+
+    .offer-bottom .button { text-align: center; }
+    .booking-note {
+      max-width: 700px;
+      margin: 35px auto 0;
+      text-align: center;
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .booking-note a {
+      color: var(--gold-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* =========================
@@ -510,6 +579,7 @@
 
     .about-image {
       width: 100%;
+      height: auto;
       display: block;
       border: 1px solid rgba(217,168,78,.38);
     }
@@ -550,6 +620,9 @@
       color: var(--muted);
       line-height: 1.8;
     }
+
+    .final .contact-email { margin: 20px auto 0; color: var(--gold-light); }
+    .contact-email a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
 
     /* =========================
        FOOTER
@@ -720,206 +793,426 @@
         padding: 70px 8%;
       }
     }
+    /* Protected launch draft: retain ReSoul palette and imagery, simplify mobile journey. */
+    .hero {grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); min-height: min(720px, 85vh); gap: clamp(24px, 6vw, 90px); padding: 70px max(6%, calc((100% - 1180px)/2));}
+    .hero h1 {max-width: 640px; font-size: clamp(38px,4.2vw,62px); line-height: 1.1; text-wrap: balance;}
+    .hero-overlay {background: linear-gradient(90deg,rgba(1,7,15,.9),rgba(1,7,15,.54) 56%,rgba(1,7,15,.2));}
+    .hero-lead {max-width: 540px; font-size: clamp(20px,2.4vw,27px);}
+    .hero-copy {max-width: 540px;}
+    .hero-center {min-height: 0;}
+    .journey-grid {grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px;}
+    .journey-step {padding: 25px 12px 8px;}
+    .journey-step h3 {font-size: 24px;}
+    .journey-step p {font-size: 15px;}
+    .journey .section-text {margin-bottom: 36px;}
+    .booking-steps {text-align: center; background: #041426;}
+    .booking-steps .section-title {max-width: 800px; margin: 0 auto 32px;}
+    .offer-card {min-height: 340px;}
+    .offer-card:first-child {border-color: rgba(240,206,130,.65); background: linear-gradient(145deg,rgba(12,48,82,.83),rgba(3,13,25,.94));}
+    .offer-type {letter-spacing: 1.2px;}
+    .button {letter-spacing: .8px; font-size: 13px; text-transform: none; min-height: 44px;}
+    @media (max-width: 800px) {
+      .nav-inner {gap: 12px; padding: 14px 5%;}
+      .brand {font-size: 29px; width: auto; margin:0 auto 0 0;}
+      .nav-menu {order:3; gap: 10px 24px; width:100%; padding: 8px 0 0; justify-content: center;}
+      .nav-menu a {font-size: 11px;}
+      .nav-button {font-size:10px; padding:10px 12px;}
+      .hero {grid-template-columns:1fr; min-height: auto; gap:26px; padding:44px 7% 36px;}
+      .hero h1 {font-size:clamp(32px,7vw,50px); margin-bottom:18px;}
+      .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
+      .hero .eyebrow {letter-spacing:1.6px; font-size:10px;}
+      .hero-center {min-height:0;}
+      .logo-wrap {width:min(190px,55%);}
+      .journey-grid {grid-template-columns:1fr; gap:14px;}
+      section {padding:58px 7%;}
+      .offer-card {min-height:0; padding:28px 22px;}
+      .offer-card p {font-size:15px;}
+      .offer-bottom {padding-top:17px;}
+      .offers-head {margin-bottom:30px;}
+      .community-image {min-height:320px;}
+      .final {padding:65px 7%;}
+    }
+    /* Offer artwork: show the supplied portrait in its original proportions. */
+    .offer-card.has-visual {gap: 24px; align-items: start;}
+    .offer-visual {display: block; width: min(100%, 220px); height: auto; margin: 0 auto; border: 1px solid var(--line);}
+    .offer-card-body {display:flex; flex-direction:column; min-width:0; flex:1; width:100%;}
+    @media (min-width:1100px) {
+      .offer-card.has-visual {display:grid; grid-template-columns:minmax(0, 35%) minmax(0, 1fr); align-items:stretch; gap:22px; padding:28px 24px;}
+      .offer-visual {width:100%; align-self:center;}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
+    /* Ruhiger erster Eindruck, klare visuelle Hierarchie */
+    .hero {gap:clamp(38px,6vw,90px);padding-top:78px;padding-bottom:78px;}
+    .hero h1 {font-weight:400;font-size:clamp(36px,3.8vw,54px);line-height:1.16;margin-bottom:24px;}
+    .hero-lead {font-size:clamp(19px,2vw,24px);line-height:1.5;margin-bottom:18px;}
+    .hero-copy {color:#bfc9d5;font-size:16px;line-height:1.68;margin-bottom:28px;}
+    .logo-wrap {width:min(490px,100%);}
+    .logo-image {width:86%;}
+    @media (max-width:800px) {
+      .hero {grid-template-columns:1fr;gap:26px;padding:34px 5% 48px;text-align:center;}
+      .hero-center {grid-row:1;min-height:0;}
+      .hero-left {grid-row:2;max-width:540px;width:100%;margin:auto;}
+      .logo-wrap {width:min(245px,72%);}
+      .logo-image {width:90%;}
+      .hero h1 {font-size:clamp(19px,6vw,35px);font-weight:400;letter-spacing:-.025em;line-height:1.26;margin:0 auto 22px;width:100%;max-width:none;text-wrap:normal;}
+      .hero-title-line {display:block;white-space:nowrap;}
+      @media (max-width:320px) {.hero-title-line{white-space:normal;}}
+      .hero-lead {font-size:clamp(16px,3.8vw,19px);font-weight:400;line-height:1.55;margin:0 auto 18px;max-width:34ch;}
+      .hero-copy {font-size:16px;line-height:1.65;margin:0 auto 24px;max-width:38ch;color:#bfc9d5;}
+      .hero-left .button {min-height:44px;padding:13px 24px;}
+    }
+    /* Kompakte, dauerhaft sichtbare ReSoul-Navigation */
+    html {scroll-padding-top:82px;}
+    body {overflow-x:clip;}
+    .nav {position:sticky;top:0;z-index:100;background:#061322;border-bottom:1px solid rgba(217,168,78,.28);}
+    .nav .nav-inner {display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px;padding:8px 5%;}
+    .nav-brand {display:inline-flex;align-items:center;gap:7px;flex-shrink:0;color:var(--gold-light);font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1;white-space:nowrap;}
+    .nav-actions {display:flex;align-items:center;gap:8px;margin-left:auto;position:relative;}
+    .nav-control {display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid transparent;border-radius:9px;cursor:pointer;list-style:none;color:var(--gold-light);transition:background .2s,border-color .2s;}
+    .nav-control::-webkit-details-marker {display:none;}
+    .nav-control:hover,.nav-popover[open] .nav-control {background:rgba(217,168,78,.09);border-color:rgba(217,168,78,.3);}
+    .nav-control:focus-visible,.nav-brand:focus-visible,.nav-panel a:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .nav-bell-icon {display:block;width:15px;height:16px;border:1.6px solid currentColor;border-radius:9px 9px 3px 3px;position:relative;margin-top:-5px;}
+    .nav-bell-icon::before {content:"";position:absolute;bottom:-3px;left:-4px;right:-4px;height:1.6px;background:currentColor;border-radius:3px;}
+    .nav-bell-icon::after {content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;border-radius:0 0 50% 50%;background:currentColor;transform:translateX(-50%);}
+    .nav-menu-icon {display:grid;gap:5px;width:21px;}
+    .nav-menu-icon span {display:block;height:1.6px;background:currentColor;border-radius:2px;}
+    .nav-panel {position:absolute;top:calc(100% + 10px);right:0;width:min(280px,calc(100vw - 32px));padding:8px;background:#0a1a2c;border:1px solid rgba(217,168,78,.3);border-radius:12px;box-shadow:0 16px 42px rgba(0,0,0,.4);}
+    .nav-panel a {display:block;padding:13px 15px;color:var(--cream);font-size:15px;line-height:1.4;border-radius:6px;}
+    .nav-panel a + a {border-top:1px solid rgba(217,168,78,.12);}
+    .nav-panel a:hover {color:var(--gold-light);background:rgba(217,168,78,.08);}
+    .newsletter-panel {padding:20px;}
+    .newsletter-panel h2 {font-size:22px;color:var(--gold-light);margin-bottom:10px;}
+    .newsletter-panel p {font-size:14px;line-height:1.6;color:var(--muted);}
+    @media (max-width:480px) {
+      .nav .nav-inner {min-height:60px;padding:7px 5%;}
+      .nav-brand {font-size:24px;}
+      .nav-actions {gap:4px;}
+    }
+    /* Reduzierter Markeneinstieg – die emotionale Einleitung folgt darunter. */
+    .hero.hero-minimal {display:flex;align-items:center;justify-content:center;min-height: min(720px, calc(100svh - 64px));padding:42px 6% 52px;text-align:center;gap:0;}
+    .hero-minimal .hero-background {object-position:center center;}
+    .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.78),rgba(1,7,15,.60));}
+    .hero-intro {position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%;margin:auto;}
+    .hero-minimal .logo-wrap {width:min(310px,80%);aspect-ratio:auto;margin:0 auto 24px;}
+    .hero-minimal .logo-wrap::before {width:86%;height:auto;aspect-ratio:1;top:3%;box-shadow:0 0 42px rgba(13,89,160,.15);}
+    .hero-minimal .logo-image {display:block;width:100%;height:auto;max-height:none;filter:drop-shadow(0 0 18px rgba(217,168,78,.16));}
+    .hero-disciplines {font-size:13px;letter-spacing:.25px;line-height:1.6;text-transform:none;color:var(--gold-light);margin:0 0 20px;font-weight:400;text-align:center;text-wrap:balance;}
+    .hero-minimal h1 {font-size:clamp(23px,3vw,34px);line-height:1.25;color:#fff;font-weight:400;letter-spacing:0;max-width:none;width:auto;margin:0 0 28px;}
+    .hero-minimal .button {font-size:14px;padding:15px 26px;letter-spacing:.65px;}
+    @media (max-width:800px) {
+      .hero.hero-minimal {min-height:0;padding:40px 5% 48px;}
+      .hero-minimal .logo-wrap {width:min(250px,75%);margin-bottom:24px;}
+      .hero-disciplines {font-size:clamp(11px,3.15vw,12px);letter-spacing:0;margin-bottom:19px;}
+      .hero-minimal h1 {font-size:clamp(22px,6.1vw,28px);margin-bottom:26px;}
+      .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
+    }
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Angebotskarten: randfüllende Motive und mobiler, wischbarer Slider */
+    .offer-card.has-visual {position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:14px;background:#071727;min-width:0;}
+    .offer-card.has-visual:first-child {background:#071727;border-color:var(--line);}
+    .offer-card.has-visual:hover {transform:none;}
+    .offer-art {position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;flex:none;background:#071727;}
+    .offer-art .offer-visual {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;margin:0;border:0;}
+    .offer-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 95%,rgba(7,23,39,.32));}
+    .offer-card-body {padding:24px;flex:1;min-width:0;width:100%;background:linear-gradient(155deg,#0b2034,#071320);}
+    .offer-card .offer-type {line-height:1.55;margin-bottom:12px;}
+    .offer-card .offer-bottom {margin-top:auto;}
+    .offer-slider-controls {display:none;}
+    @media(min-width:1100px) {
+      .offer-card.has-visual {display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);}
+      .offer-art {height:100%;aspect-ratio:auto;}
+      .offer-art .offer-visual {object-position:right bottom;}
+      .offer-art::after {background:linear-gradient(90deg,transparent 95%,rgba(7,23,39,.3));}
+      .offer-card-body {padding:25px 22px;}
+    }
+    @media(max-width:800px) {
+      .offer-grid {display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82vw,440px);gap:14px;max-width:none;margin-inline:-7vw;padding:4px max(7vw,calc(93vw - min(82vw,440px))) 9px 7vw;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none;align-items:stretch;}
+      .offer-grid::-webkit-scrollbar {display:none;}
+      .offer-card.has-visual {scroll-snap-align:start;scroll-snap-stop:always;}
+      .offer-card-body {padding:22px 19px;}
+      .offer-card .offer-type {letter-spacing:1px;}
+      .offer-card h3 {font-size:clamp(23px,6.6vw,30px);}
+      .offer-card .offer-tagline {font-size:18px;}
+      .offer-card .offer-bottom {gap:10px;}
+      .offer-card .offer-price {font-size:28px;}
+      .offer-card .offer-bottom .button {padding:12px 15px;}
+      .offer-slider-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0;}
+      .offer-slider-arrow,.offer-slider-dots button {appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--gold-light);border:0;cursor:pointer;padding:0;}
+      .offer-slider-arrow {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;}
+      .offer-slider-arrow:disabled {opacity:.3;cursor:default;}
+      .offer-slider-arrow span {width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+      .offer-slider-arrow[data-step="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+      .offer-slider-dots {display:flex;gap:0;align-items:center;}
+      .offer-slider-dots button {width:27px;height:44px;}
+      .offer-slider-dots button::after {content:"";width:7px;height:7px;border-radius:50%;background:rgba(240,206,130,.26);}
+      .offer-slider-dots button[aria-current="true"]::after {background:var(--gold-light);width:9px;height:9px;}
+      .offer-slider-controls button:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    }
+    /* Kompakte Angebotsvorschau: Details stehen auf der jeweiligen Unterseite. */
+    .offer-card.has-visual {min-height:0;}
+    .offer-art {aspect-ratio:16/10;}
+    .offer-art .offer-visual {object-position:center 42%;}
+    .offer-card .offer-type {margin-bottom:7px;line-height:1.45;font-size:10px;letter-spacing:.55px;}
+    .offer-card h3 {margin-bottom:9px;font-size:clamp(26px,3vw,34px);color:var(--cream);overflow-wrap:anywhere;}
+    .offer-card .offer-tagline {margin-bottom:12px;font-size:17px;line-height:1.45;}
+    .offer-card .offer-bottom {padding-top:12px;gap:12px;}
+    .offer-card-body {padding:20px;}
+    @media(min-width:1100px) {
+      .offer-art {min-height:215px;aspect-ratio:auto;}
+    }
+    @media(max-width:800px) {
+      .offer-art {height:clamp(125px,29svh,200px);aspect-ratio:auto;}
+      .offer-card-body {padding:16px 17px;}
+      .offer-card h3 {font-size:clamp(25px,7vw,31px);}
+      .offer-card .offer-tagline {font-size:16px;margin-bottom:10px;}
+      .offer-card .offer-bottom {padding-top:10px;gap:8px;}
+      .offer-card .offer-price {font-size:27px;}
+      .offer-card .offer-bottom .button {padding:11px 14px;min-height:44px;}
+      .offer-slider-controls:not([hidden]) {margin-top:5px;}
+    }
+    .offer-card .offer-inclusions {border-top:1px solid var(--line);padding:11px 0 0;margin:0 0 13px;font-size:14px;line-height:1.45;gap:5px;color:var(--cream);}
+    .offer-card .offer-inclusions li {gap:8px;}
+    .offer-card .offer-inclusions li::before {color:var(--gold-light);}
+    @media(max-width:800px) {
+      .offer-card .offer-inclusions {padding-top:10px;margin-bottom:11px;font-size:13px;}
+    }
+
+    /* Kundenstimmen */
+    .testimonials {background:linear-gradient(180deg,#061321,#020812);text-align:center;}
+    .testimonials .section-title {margin:0 auto 30px;}
+    .testimonial-track {display:flex;gap:18px;max-width:1180px;margin:0 auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;text-align:left;padding:2px 2px 12px;}
+    .testimonial-card {flex:0 0 calc((100% - 36px)/3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:linear-gradient(145deg,#102a42,#071422);border:1px solid var(--line);border-radius:14px;padding:24px;overflow-wrap:anywhere;}
+    .testimonial-quote {font-family:Georgia,"Times New Roman",serif;font-size:58px;line-height:.75;color:var(--gold-light);margin:7px 0 17px;}
+    .testimonial-card blockquote {color:var(--cream);font-size:16px;line-height:1.75;margin:0 0 20px;flex:1;}
+    .testimonial-card blockquote p+p {margin-top:12px;}
+    .testimonial-person {border-top:1px solid var(--line);padding-top:15px;}
+    .testimonial-name {display:block;font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--gold-light);}
+    .testimonial-offer {display:block;color:var(--muted);font-size:14px;margin-top:5px;}
+    .testimonial-controls {display:flex;justify-content:center;gap:14px;margin-top:15px;}
+    .testimonial-controls[hidden] {display:none;}
+    .testimonial-controls button {width:44px;height:44px;display:grid;place-items:center;appearance:none;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold-light);cursor:pointer;}
+    .testimonial-controls button:disabled {opacity:.3;cursor:default;}
+    .testimonial-controls button:focus-visible,.testimonial-track:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .testimonial-controls button span {display:block;width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+    .testimonial-controls button[data-direction="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+    @media(max-width:1050px) {.testimonial-card {flex-basis:calc((100% - 18px)/2);}}
+    @media(max-width:650px) {
+      .testimonials .section-title {margin-bottom:20px;}
+      .testimonial-track {gap:12px;scroll-padding-left:2px;}
+      .testimonial-card {flex-basis:100%;padding:22px;scroll-snap-stop:always;}
+    }
+
+    .final.contact-compact {padding:clamp(34px,6vw,65px) 7%;background:var(--night);border-top:1px solid var(--line);}
+    .final.contact-compact h2 {font-size:clamp(28px,4vw,40px);margin:0 auto 13px;max-width:680px;}
+    .final.contact-compact p {margin:0 auto 21px;line-height:1.6;font-size:16px;max-width:600px;}
+    .contact-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 20px;}
+    .contact-actions .button {min-height:44px;padding:12px 20px;}
+    .contact-link {font-size:16px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px;padding:10px 0;}
+    .final.contact-compact .contact-address {margin:8px auto 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere;}
+    @media(max-width:600px) {.contact-actions {flex-direction:column;gap:5px;}}
+
+    .nav-panel.main-menu {width:min(330px,90vw);padding:17px 18px;background:linear-gradient(145deg,#102338,#071422);border:1px solid var(--line);border-radius:14px;max-height:calc(100dvh - 100px);overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.42);}
+    .main-menu .menu-group h2 {font-size:23px;color:var(--gold-light);padding:4px 10px 6px;}
+    .main-menu a {font-size:16px;padding:12px 10px;min-height:44px;display:flex;align-items:center;}
+    .main-menu .menu-group a {padding-left:22px;border-top:0;}
+    .main-menu .menu-main-link {font-family:Georgia,"Times New Roman",serif;color:var(--gold-light);font-size:23px;border-top:1px solid var(--line);border-radius:0;margin-top:8px;padding:14px 10px;}
+    .main-menu .menu-secondary {border-top:1px solid var(--line);padding-top:6px;}
+    .main-menu .menu-secondary a + a {border-top:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(1) {transform:translateY(6.6px) rotate(45deg);}
+    .nav-popover[open] .nav-menu-icon span:nth-child(2) {opacity:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(3) {transform:translateY(-6.6px) rotate(-45deg);}
+    .nav-menu-icon span {transition:transform .2s,opacity .2s;}
   </style>
 </head>
 
 <body>
 
-  <!-- NAVIGATION -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Hauptnavigation">
     <div class="nav-inner">
-      <a class="brand" href="#">ReSoul</a>
-
-      <div class="nav-menu">
-        <a href="#">Home</a>
-        <a href="#angebote">Readings</a>
-        <a href="#angebote">1:1 Session</a>
-        <a href="#community">Community</a>
-        <a href="#about">Über mich</a>
-        <a href="#kontakt">Kontakt</a>
+      <a class="nav-brand" href="#" aria-label="ReSoul Startseite">ReSoul</a>
+      <div class="nav-actions">
+        <details class="nav-popover">
+          <summary class="nav-control" aria-label="Newsletter"><span class="nav-bell-icon" aria-hidden="true"></span></summary>
+          <div class="nav-panel newsletter-panel">
+            <h2>ReSoul-Newsletter</h2>
+            <p>Der Newsletter ist in Vorbereitung. Bald kannst du dich hier anmelden.</p>
+          </div>
+        </details>
+        <details class="nav-popover">
+          <summary class="nav-control" aria-label="Menü"><span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+          <div class="nav-panel main-menu" aria-label="Menünavigation">
+            <div class="menu-group">
+              <h2>Readings</h2>
+              <a href="monatsausblick.html">Monatsausblick</a>
+              <a href="essenz-reading.html">Essenz-Reading</a>
+              <a href="vertiefungsreading.html">Vertiefungsreading</a>
+            </div>
+            <a class="menu-main-link" href="session.html">1:1-Session</a>
+            <div class="menu-secondary">
+              <a href="#about">Über mich</a>
+              <a href="#faq">FAQ</a>
+              <a href="#kontakt">Kontakt</a>
+            </div>
+          </div>
+        </details>
       </div>
-
-      <a class="nav-button" href="#weg">Deinen Weg beginnen →</a>
     </div>
   </nav>
 
-  <!-- HERO -->
-  <header class="hero">
-    <img
-      class="hero-background"
-      src="images/hero-background.png"
-      alt=""
-      aria-hidden="true"
-    >
-
+  <header class="hero hero-minimal">
+    <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
     <div class="hero-overlay"></div>
-
-    <div class="hero-left">
-      <div class="eyebrow">
-        Transformation · Wahrheit · Bewusstsein
-      </div>
-
-      <h1>
-        Du weißt längst,<br>
-        dass sich etwas<br>
-        verändern muss.
-      </h1>
-
-      <div class="gold-line"></div>
-
-      <p class="hero-lead">
-        Aber Verstehen allein verändert noch nichts.
-      </p>
-
-      <p class="hero-copy">
-        ReSoul ist ein Raum für tiefe Transformation –
-        für die Muster, Blockaden und inneren Dynamiken,
-        die dich immer wieder an denselben Punkt zurückbringen.
-      </p>
-
-      <a href="#weg" class="button">
-        Deinen Weg beginnen
-      </a>
-    </div>
-
-    <div class="hero-center">
+    <div class="hero-intro">
       <div class="logo-wrap">
-        <img
-          src="images/resoul-logo-neu.png"
-          alt="ReSoul"
-          class="logo-image"
-        >
+        <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
       </div>
-    </div>
-
-    <div class="hero-right">
-      <div class="identity">
-        Tiefer<br>
-        Klarer<br>
-        Echter<br>
-        Du
-      </div>
-
-      <p class="hero-quote">
-        Transformation ist kein Ende.
-        Sondern ein Zurück zu dir.
-      </p>
+      <p class="hero-disciplines">Astrologie · Numerologie · Psychologie · Bewusstseinsarbeit</p>
+      <h1>Alles beginnt in der Begegnung mit dir selbst.</h1>
+      <a href="#angebote" class="button">Deine Reise beginnt hier</a>
     </div>
   </header>
 
-  <!-- DER RESOUL WEG -->
-  <section class="journey" id="weg">
-    <div class="section-label">
-      Der ReSoul Weg
-    </div>
-
-    <h2 class="section-title">
-      Veränderung beginnt dort,<br>
-      wo du bereit bist hinzusehen.
-    </h2>
-
-    <p class="section-text">
-      Nicht noch mehr Wissen. Nicht noch mehr Selbstoptimierung.
-      Sondern ein Weg zurück zu dem, was unter deinen Mustern,
-      Schutzmechanismen und alten Geschichten längst da ist.
-    </p>
-
-    <div class="journey-grid">
-      <div class="journey-step">
-        <div class="journey-symbol">◌</div>
-        <h3>Erkennen</h3>
-        <p>Wahrnehmen, was sich in deinem Leben immer wieder zeigt.</p>
-      </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">𓂀</div>
-        <h3>Verstehen</h3>
-        <p>Die tieferen Dynamiken hinter deinen Erfahrungen erkennen.</p>
-      </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">𓋹</div>
-        <h3>Lösen</h3>
-        <p>Alte Bindungen, Muster und Blockaden nicht länger festhalten.</p>
-      </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">◇</div>
-        <h3>Verkörpern</h3>
-        <p>Erkenntnis nicht nur verstehen, sondern wirklich leben.</p>
-      </div>
-
-      <div class="journey-step">
-        <div class="journey-symbol">∞</div>
-        <h3>Verbinden</h3>
-        <p>Dir selbst und anderen aus einem neuen Raum begegnen.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TRANSFORMATION -->
-  <section class="transformation">
-    <div class="section-label">ReSoul</div>
-
-    <h2 class="section-title">
-      Ein Raum für deine Transformation.
-    </h2>
-
-    <p class="section-text">
-      Es geht nicht darum, eine neue Version von dir zu erschaffen.
-      Es geht darum, Schicht für Schicht zu erkennen,
-      was nicht mehr zu dir gehört.
-    </p>
-
-    <div class="transformation-quote">
-      „Remember who you were before the world told you who to be.“
-    </div>
-  </section>
-
+  <main>
   <!-- ANGEBOTE -->
   <section class="offers" id="angebote">
     <div class="offers-head">
-      <div class="section-label">Deine Möglichkeiten</div>
-
-      <h2 class="section-title">
-        Wo möchtest du tiefer gehen?
-      </h2>
-
-      <p class="section-text">
-        Unterschiedliche Räume für unterschiedliche Punkte auf deinem Weg.
-      </p>
+      <h2 class="section-title">Dein Raum für Selbsterkenntnis.</h2>
+      <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
     </div>
 
-    <div class="offer-grid">
-      <article class="offer-card">
-        <div class="offer-number">01 · READING</div>
-        <h3>Grundenergien</h3>
-        <p>
-          Ein tiefer Blick auf deine energetischen Grundstrukturen
-          und die Dynamiken, die dich prägen.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+    <div class="offer-grid" id="offer-slider" aria-label="ReSoul-Angebote">
+      <article class="offer-card has-visual" id="monatsausblick">
+        <div class="offer-art"><img class="offer-visual" src="images/monatsausblick.webp" alt="Goldene astrologische Karte, Feder und mystisches Sternenlicht mit ReSoul-Logo" width="1100" height="1555" loading="lazy" decoding="async"></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Orientierung · Klarheit · Entwicklung</div>
+        <h3>Monatsausblick</h3>
+        <p class="offer-tagline">Die Energien, die dich begleiten, und die Möglichkeiten, die sich dir eröffnen.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Individueller Monatsausblick als PDF</li>
+          <li>Vier Wochen Orientierung</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">55 €</span>
+          <a href="monatsausblick.html" class="button" aria-label="Mehr über den Monatsausblick erfahren">Mehr erfahren</a>
+        </div>
+        </div>
       </article>
 
-      <article class="offer-card">
-        <div class="offer-number">02 · READING</div>
-        <h3>Essence Reading</h3>
-        <p>
-          Für einen tieferen Blick auf deine Essenz,
-          deine inneren Themen und deine Entwicklung.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+      <article class="offer-card has-visual" id="essenz">
+        <div class="offer-art"><img class="offer-visual" src="images/essenz-reading.webp" alt="Ein tiefblaues Auge mit goldenem Sternenlicht und ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Dein innerer Kern · Selbsterkenntnis · Verkörperung</div>
+        <h3>Essenz-Reading</h3>
+        <p class="offer-tagline">Dein innerer Kern, deine einzigartige Energie und dein individuelles Potenzial.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Individuelles Reading als PDF</li>
+          <li>30 Min. persönliches 1:1</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">177 €</span>
+          <a href="essenz-reading.html" class="button" aria-label="Mehr über das Essenz-Reading erfahren">Mehr erfahren</a>
+        </div>
+        </div>
       </article>
 
-      <article class="offer-card">
-        <div class="offer-number">03 · VERBINDUNG</div>
-        <h3>Paardynamik</h3>
-        <p>
-          Verstehe, was zwischen zwei Menschen wirkt –
-          jenseits dessen, was an der Oberfläche sichtbar ist.
-        </p>
-        <a href="#" class="text-link">Mehr erfahren →</a>
+      <article class="offer-card has-visual" id="vertiefung">
+        <div class="offer-art"><img class="offer-visual" src="images/vertiefungsreading.webp" alt="Kosmische Silhouette mit leuchtenden blauen und goldenen Sternen und ReSoul-Logo" width="1014" height="1521" loading="lazy" decoding="async"></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
+        <h3>Vertiefungsreading</h3>
+        <p class="offer-tagline">Die verborgene Struktur deiner Seele und deine tieferliegenden Kräfte.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Weiterführende Tiefenanalyse als PDF</li>
+          <li>30 Min. persönliches 1:1</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">204 €</span>
+          <a href="vertiefungsreading.html" class="button" aria-label="Mehr über das Vertiefungsreading erfahren">Mehr erfahren</a>
+        </div>
+        </div>
       </article>
+
+      <article class="offer-card has-visual" id="session">
+        <div class="offer-art"><img class="offer-visual" src="images/session.webp" alt="Zwei leuchtende menschliche Silhouetten begegnen sich im Sternenlicht, mit ReSoul-Logo" width="1024" height="1536" loading="lazy" decoding="async"></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Bewusstsein · Verbindung · Transformation</div>
+        <h3>1:1-Session</h3>
+        <p class="offer-tagline">Eine Begegnung auf Augenhöhe. Ein Raum für tiefgreifende Veränderung.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>60 Min. persönlicher 1:1-Austausch</li>
+          <li>Individuelle Begleitung</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">188 €</span>
+          <a href="session.html" class="button" aria-label="Mehr über die 1:1-Session erfahren">Mehr erfahren</a>
+        </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="offer-slider-controls" id="offer-slider-controls" hidden aria-label="Angebote wechseln">
+      <button type="button" class="offer-slider-arrow" data-step="-1" aria-label="Vorheriges Angebot"><span aria-hidden="true"></span></button>
+      <div class="offer-slider-dots">
+        <button type="button" data-slide="0" aria-label="Monatsausblick anzeigen" aria-current="true"></button>
+        <button type="button" data-slide="1" aria-label="Essenz-Reading anzeigen"></button>
+        <button type="button" data-slide="2" aria-label="Vertiefungsreading anzeigen"></button>
+        <button type="button" data-slide="3" aria-label="1:1-Session anzeigen"></button>
+      </div>
+      <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
+    </div>
+
+  </section>
+
+
+  <!-- KUNDENSTIMMEN -->
+  <section class="testimonials" id="kundenstimmen" aria-labelledby="testimonials-title">
+    <h2 class="section-title" id="testimonials-title">Stimmen zu ReSoul</h2>
+    <div class="testimonial-track" id="testimonial-track" tabindex="0" aria-label="Kundenstimmen">
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Johanna ist eine wahre Seelenleserin, die durch ihre Gabe mit dem Tool Astrologie tiefe Erkenntnisse und wahre Transformation und somit Wachstum schenkt.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Diana</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Das Reading hat mir geholfen. Es tat so gut zu lesen, verstehen, fühlen. Vieles hat mir noch keiner gesagt und es erklärt mir so viel.</p><p>Mein Umfeld ist verblüfft und verhält sich anders mir gegenüber. Mit mehr Respekt. Grenzen setzen ist noch nicht so leicht. Doch ich setze jetzt welche und es tut einfach so gut.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Denise</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Ich bin überwältigt von Erkenntnis, Wahrheit und Klarheit.</p><p>Es fallen jetzt noch Groschen, wenn ich mich wieder dem Reading hingebe.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Adnan</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Habe die letzten Tage zurückreflektiert, auch das mit den Angeboten, die mir zukommen werden. Einfach nur krass, einfach nur crazy. Jetzt gilt es bei mir einfach nur, zu- oder abzusagen.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Jermaine</span><span class="testimonial-offer">Monatsausblick</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Heftig, wirklich! Habe zu Ende gelesen und die Asteroiden haben erkannt, was ich nicht mal hätte ausdrücken können. Genauso fühle ich mich immer.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Sarah</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+    </div>
+    <div class="testimonial-controls" id="testimonial-controls" hidden aria-label="Kundenstimmen wechseln">
+      <button type="button" data-direction="-1" aria-label="Vorherige Kundenstimme"><span aria-hidden="true"></span></button>
+      <button type="button" data-direction="1" aria-label="Nächste Kundenstimme"><span aria-hidden="true"></span></button>
     </div>
   </section>
 
@@ -941,8 +1234,8 @@
       </p>
 
       <div>
-        <a href="#" class="button">
-          Zur Community
+        <a href="https://www.instagram.com/johanna8hamann/" target="_blank" rel="noopener noreferrer" class="button">
+          Auf Instagram verbinden
         </a>
       </div>
     </div>
@@ -952,8 +1245,10 @@
   <section class="about" id="about">
     <div class="about-image-wrap">
       <img
-        src="images/johanna.jpg"
+        src="images/johanna.webp"
         alt="Johanna von ReSoul"
+        width="1148" height="1536"
+        loading="lazy" decoding="async"
         class="about-image"
       >
     </div>
@@ -986,35 +1281,136 @@
     </div>
   </section>
 
-  <!-- ABSCHLUSS / KONTAKT -->
-  <section class="final" id="kontakt">
-    <div class="section-label">Dein Weg</div>
-
-    <h2>
-      Vielleicht beginnt Veränderung<br>
-      genau hier.
-    </h2>
-
-    <p>
-      Nicht indem du jemand anderes wirst.
-      Sondern indem du beginnst, dir selbst wieder wirklich zu begegnen.
-    </p>
-
-    <a href="#angebote" class="button">
-      ReSoul entdecken
-    </a>
+  <!-- HÄUFIG GESTELLTE FRAGEN -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Wie arbeitest du bei ReSoul?</summary>
+        <div class="faq-answer"><p>Ich verbinde Astrologie, Numerologie, chinesische Astrologie, Psychologie und Bewusstseinsarbeit – je nach Angebot auf unterschiedliche Weise. Dabei mache ich tiefere Zusammenhänge, Muster und Dynamiken sichtbar und eröffne dir einen bewussteren Zugang zu dir selbst.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Was ist ein Reading?</summary>
+        <div class="faq-answer"><p>Ein Reading ist eine individuelle Analyse auf Grundlage deiner persönlichen Geburtsdaten, die dir hilft, deine Energien und inneren Zusammenhänge bewusster zu verstehen.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Brauche ich Vorkenntnisse?</summary>
+        <div class="faq-answer"><p>Nein. Alle Inhalte werden verständlich vermittelt. Du wirst dort abgeholt, wo du gerade stehst.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Wie funktioniert die Buchung?</summary>
+        <div class="faq-answer"><p>Du wählst dein Angebot, hinterlegst deine Buchungsdaten und bezahlst sicher über Stripe. Informationen zum jeweiligen Ablauf und zu den benötigten Angaben findest du direkt auf der Angebotsseite.</p></div>
+      </details>
+    </div>
   </section>
+
+  <!-- KONTAKT -->
+  <section class="final contact-compact" id="kontakt" aria-labelledby="contact-title">
+    <h2 id="contact-title">Lass uns in Verbindung treten.</h2>
+    <p>Du bist dir unsicher, welches Angebot zu dir passt, oder hast ein persönliches Anliegen, das über meine bestehenden Angebote hinausgeht?</p>
+    <p>Auch individuelle astrologische Analysen, Beziehungsdynamiken, karmische Zusammenhänge und die Betrachtung besonderer Zeitpunkte sind auf Anfrage möglich.</p>
+    <p>Ich freue mich, von dir zu erfahren, was dich bewegt.</p>
+    <div class="contact-actions">
+      <a href="https://wa.me/4917676490249" target="_blank" rel="noopener noreferrer" class="button" aria-label="Individuelle Anfrage über WhatsApp stellen">Individuelle Anfrage stellen</a>
+      <a href="mailto:Resoul99@web.de" class="contact-link">Per E-Mail kontaktieren</a>
+    </div>
+    <p class="contact-address">Resoul99@web.de</p>
+  </section>
+
+  </main>
 
   <!-- FOOTER -->
   <footer>
-    <div>© 2026 ReSoul · Johanna Hamann</div>
+    <div>© 2027 ReSoul · Johanna Hamann</div>
 
     <div class="footer-links">
-      <a href="#">Impressum</a>
-      <a href="#">Datenschutz</a>
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="/agb.html">AGB</a>
+      <a href="/widerruf.html">Widerruf</a>
+      <a href="/vertrag-widerrufen" style="font-weight:bold;text-decoration:underline">Vertrag widerrufen</a>
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const popovers = [...document.querySelectorAll('.nav-popover')];
+      const close = (item) => { item.open = false; };
+      popovers.forEach(item => {
+        item.addEventListener('toggle', () => {
+          if (item.open) popovers.filter(other => other !== item).forEach(close);
+        });
+        item.querySelectorAll('a').forEach(link => link.addEventListener('click', () => close(item)));
+      });
+      document.addEventListener('click', event => {
+        popovers.filter(item => !item.contains(event.target)).forEach(close);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') popovers.filter(item => item.open).forEach(item => {
+          close(item);
+          item.querySelector('summary').focus();
+        });
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const grid = document.getElementById('offer-slider');
+      const controls = document.getElementById('offer-slider-controls');
+      const cards = [...grid.querySelectorAll('.offer-card')];
+      const dots = [...controls.querySelectorAll('[data-slide]')];
+      const arrows = [...controls.querySelectorAll('[data-step]')];
+      const mobile = matchMedia('(max-width: 800px)');
+      let active = 0;
+      let target = null;
+      const left = () => grid.getBoundingClientRect().left + (parseFloat(getComputedStyle(grid).scrollPaddingLeft) || 0);
+      function update() {
+        if (!mobile.matches) return;
+        const edge = left();
+        active = cards.reduce((best, card, i) => Math.abs(card.getBoundingClientRect().left - edge) < Math.abs(cards[best].getBoundingClientRect().left - edge) ? i : best, 0);
+        dots.forEach((dot, i) => i === active ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
+        arrows[0].disabled = active === 0;
+        arrows[1].disabled = active === cards.length - 1;
+        if (target === active) target = null;
+      }
+      function go(i) {
+        if (!mobile.matches) return;
+        i = Math.max(0, Math.min(cards.length - 1, i));
+        target = i;
+        grid.scrollTo({left: grid.scrollLeft + cards[i].getBoundingClientRect().left - left(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+      dots.forEach(dot => dot.addEventListener('click', () => go(Number(dot.dataset.slide))));
+      arrows.forEach(arrow => arrow.addEventListener('click', () => go((target ?? active) + Number(arrow.dataset.step))));
+      grid.addEventListener('scroll', update, {passive:true});
+      grid.addEventListener('touchstart', () => {target = null;}, {passive:true});
+      mobile.addEventListener('change', update);
+      window.addEventListener('resize', update);
+      controls.hidden = false;
+      update();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const track = document.getElementById('testimonial-track');
+      const controls = document.getElementById('testimonial-controls');
+      const buttons = [...controls.querySelectorAll('button')];
+      const cards = [...track.querySelectorAll('.testimonial-card')];
+      function update() {
+        const max = track.scrollWidth - track.clientWidth;
+        controls.hidden = max < 3;
+        buttons[0].disabled = track.scrollLeft < 3;
+        buttons[1].disabled = track.scrollLeft >= max - 3;
+      }
+      buttons.forEach(button => button.addEventListener('click', () => {
+        const step = cards[1].offsetLeft - cards[0].offsetLeft;
+        track.scrollBy({left: Number(button.dataset.direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }));
+      track.addEventListener('scroll', update, {passive:true});
+      window.addEventListener('resize', update);
+      update();
+    })();
+  </script>
 </body>
 </html>
 

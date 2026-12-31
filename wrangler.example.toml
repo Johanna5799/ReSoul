@@ -1,0 +1,22 @@
+# Template only. Do not deploy until the database, secrets, legal text and test flow are configured.
+name = "resoul"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+[assets]
+directory = "./"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+[vars]
+BOOKING_ENABLED = "false"
+APP_ORIGIN = "https://www.re-soul.de"
+# Price IDs supplied by Johanna for launch; verify live/test mode before use.
+STRIPE_PRICE_ESSENZ = "price_1Uo7OvFtA8TMFWHHMlTkKy7u"
+STRIPE_PRICE_VERTIEFUNG = "price_1Uo7hOFtA8TMFWHHyk8IsfyD"
+STRIPE_PRICE_SESSION = "price_1Uo7jtFtA8TMFWHH4O4VV4Y3"
+STRIPE_PRICE_MONAT = "price_1Uo7iWFtA8TMFWHHuToLQpyW"
+# Set LEGAL_VERSION after legal review; use separate test price IDs and secrets for testing.
+# D1 database configured; keep this template inactive until approved for deployment.
+[[d1_databases]]
+binding = "BOOKINGS"
+database_name = "resoul-bookings"
+database_id = "5c82641b-41b7-4d29-9755-51630693b49b"

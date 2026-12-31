@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReSoul | Astrologische Readings &amp; Bewusstseinsarbeit</title>
+  <meta name="description" content="Entdecke deine Essenz, verstehe deine inneren Muster und finde persönliche Orientierung. Individuelle astrologische Readings und 1:1-Sessions mit Johanna.">
+
+  <style>
+    :root {
+      --night: #020812;
+      --night-2: #041426;
+      --blue: #082b50;
+      --gold: #d9a84e;
+      --gold-light: #f0ce82;
+      --cream: #f5ecdc;
+      --muted: #b8c0ca;
+      --line: rgba(217,168,78,.28);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--night);
+      color: var(--cream);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: normal;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* =========================
+       NAVIGATION
+    ========================= */
+
+    .nav {
+      position: relative;
+      z-index: 50;
+      background: rgba(2, 8, 18, .97);
+      border-bottom: 1px solid rgba(217,168,78,.18);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      min-height: 76px;
+      margin: 0 auto;
+      padding: 0 28px;
+
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .brand {
+      color: var(--gold-light);
+      font-size: 29px;
+      line-height: 1;
+      white-space: nowrap;
+      margin-right: auto;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .nav-menu a {
+      color: #e1e4e8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: .2s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--gold-light);
+    }
+
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+
+      border: 1px solid rgba(240,206,130,.62);
+      border-radius: 999px;
+
+      color: var(--cream);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+
+      transition: .2s ease;
+    }
+
+    .nav-button:hover {
+      background: var(--gold-light);
+      color: #07101b;
+    }
+
+    /* =========================
+       HERO
+    ========================= */
+
+    .hero {
+      min-height: 720px;
+      position: relative;
+      overflow: hidden;
+
+      display: grid;
+      grid-template-columns: 1fr 1.12fr .9fr;
+      align-items: center;
+      gap: 38px;
+
+      padding: 68px 6%;
+      background: #020812;
+    }
+
+    /* ECHTES BILD: nicht mehr als CSS-Hintergrund */
+    .hero-background {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(1,7,15,.68) 0%,
+          rgba(1,7,15,.16) 48%,
+          rgba(1,7,15,.55) 100%
+        );
+      pointer-events: none;
+    }
+
+    .hero-left,
+    .hero-center,
+    .hero-right {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      color: var(--gold-light);
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      max-width: 470px;
+      margin-bottom: 22px;
+      font-size: clamp(42px, 4vw, 60px);
+      line-height: 1.04;
+    }
+
+    .gold-line {
+      width: 56px;
+      height: 1px;
+      margin-bottom: 20px;
+      background: var(--gold);
+    }
+
+    .hero-lead {
+      max-width: 470px;
+      margin-bottom: 12px;
+      color: var(--gold-light);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      line-height: 1.42;
+    }
+
+    .hero-copy {
+      max-width: 480px;
+      margin-bottom: 28px;
+      color: #eef0f3;
+      font-size: 17px;
+      line-height: 1.66;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 14px 25px;
+      border-radius: 999px;
+
+      background: linear-gradient(135deg, #f0d18a, #c6943f);
+      color: #07101b;
+
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+
+      transition: .2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-center {
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrap {
+      width: min(450px, 100%);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .logo-wrap::before {
+      content: "";
+      position: absolute;
+      width: 86%;
+      height: 86%;
+      border: 1px solid rgba(217,168,78,.34);
+      border-radius: 50%;
+      box-shadow:
+        0 0 55px rgba(13,89,160,.24),
+        inset 0 0 50px rgba(13,89,160,.12);
+    }
+
+    .logo-image {
+      width: 80%;
+      max-height: 450px;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 0 24px rgba(217,168,78,.26));
+    }
+
+    .hero-right {
+      justify-self: end;
+      max-width: 280px;
+      padding-left: 28px;
+      border-left: 1px solid var(--gold);
+    }
+
+    .identity {
+      margin-bottom: 22px;
+      font-size: 14px;
+      letter-spacing: 5px;
+      line-height: 2.12;
+      text-transform: uppercase;
+    }
+
+    .hero-quote {
+      color: var(--gold-light);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* =========================
+       ALLGEMEIN
+    ========================= */
+
+    section {
+      padding: 100px 7%;
+    }
+
+    .section-label {
+      margin-bottom: 17px;
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin-bottom: 22px;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: 1.1;
+    }
+
+    .section-text {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    /* =========================
+       DER RESOUL WEG
+    ========================= */
+
+    .journey {
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(8,58,108,.55), transparent 58%),
+        var(--night);
+    }
+
+    .journey .section-text {
+      margin: 0 auto 60px;
+    }
+
+    .journey-grid {
+      max-width: 1150px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+    }
+
+    .journey-step {
+      padding: 34px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .journey-symbol {
+      min-height: 45px;
+      margin-bottom: 15px;
+      color: var(--gold-light);
+      font-family: Georgia, serif;
+      font-size: 31px;
+    }
+
+    .journey-step h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .journey-step p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* =========================
+       TRANSFORMATION
+    ========================= */
+
+    .transformation {
+      background: #030c18;
+      text-align: center;
+    }
+
+    .transformation .section-text {
+      margin: auto;
+    }
+
+    .transformation-quote {
+      max-width: 850px;
+      margin: 55px auto 0;
+
+      color: var(--gold-light);
+      font-family: Georgia, serif;
+      font-size: clamp(25px, 3vw, 38px);
+      line-height: 1.4;
+    }
+
+    /* =========================
+       ANGEBOTE
+    ========================= */
+
+    .offers {
+      background: linear-gradient(180deg, #020812, #06172a);
+    }
+
+    .offers-head {
+      margin-bottom: 55px;
+      text-align: center;
+    }
+
+    .offers-head .section-text {
+      margin: auto;
+    }
+
+    .offer-grid {
+      max-width: 1150px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .offer-card {
+      min-height: 385px;
+      padding: 38px 30px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(11,42,72,.72), rgba(3,13,25,.92));
+
+      transition: .25s ease;
+    }
+
+    .offer-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(240,206,130,.65);
+    }
+
+    .offer-type {
+      color: var(--gold-light);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .offer-card h3 {
+      font-size: clamp(26px, 3vw, 34px);
+      margin-bottom: 14px;
+    }
+
+    .offer-card p {
+      margin-bottom: 18px;
+      color: var(--cream);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .offer-card .offer-tagline {
+      color: var(--gold-light);
+      font-family: Arial, Helvetica, sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 15.5px;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .offer-card .offer-detail {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .offer-inclusions {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .offer-inclusions li {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .offer-inclusions li::before {
+      content: "✓";
+      color: var(--gold-light);
+      flex: none;
+    }
+
+    .offer-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .offer-price {
+      font-family: Georgia, serif;
+      color: var(--gold-light);
+      font-size: 31px;
+      white-space: nowrap;
+    }
+
+    .button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 4px;
+    }
+
+    .offer-bottom .button { text-align: center; }
+    .booking-note {
+      max-width: 700px;
+      margin: 35px auto 0;
+      text-align: center;
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .booking-note a {
+      color: var(--gold-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* =========================
+       COMMUNITY
+    ========================= */
+
+    .community {
+      min-height: 650px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #030b15;
+    }
+
+    .community-image {
+      min-height: 650px;
+      background:
+        linear-gradient(90deg, rgba(2,8,18,.04), rgba(2,8,18,.48)),
+        url("images/community.png") center / cover no-repeat;
+    }
+
+    .community-content {
+      padding: 80px 10%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    #community .community-content .section-title {
+      font-size:clamp(26px,3vw,37px);
+      line-height:1.2;
+      margin-bottom:15px;
+    }
+    #community .community-content .section-text {
+      font-size:14px;
+      line-height:1.65;
+      margin-bottom:24px;
+    }
+    #community .community-pending {cursor:default;opacity:.8}
+    #community .community-pending:hover {transform:none}
+    #community .community-status {font-size:12px;line-height:1.4;color:var(--muted);margin:9px 0 0}
+
+    /* =========================
+       ÜBER MICH
+    ========================= */
+
+    .about {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 80px;
+      align-items: center;
+
+      background:
+        radial-gradient(circle at 20% 50%, rgba(10,57,101,.35), transparent 42%),
+        #020812;
+    }
+
+    .about-image-wrap {
+      max-width: 450px;
+      margin: auto;
+      position: relative;
+    }
+
+    .about-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid rgba(217,168,78,.38);
+    }
+
+    .about-image-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 18px -18px -18px 18px;
+      border: 1px solid rgba(217,168,78,.22);
+      z-index: -1;
+    }
+
+    .about-content .section-text {
+      margin-bottom: 20px;
+    }
+
+    /* =========================
+       ABSCHLUSS
+    ========================= */
+
+    .final {
+      padding: 120px 7%;
+      text-align: center;
+
+      background:
+        radial-gradient(circle at 50% 50%, rgba(9,63,113,.45), transparent 48%),
+        #020812;
+    }
+
+    .final h2 {
+      margin-bottom: 20px;
+      font-size: clamp(38px, 5vw, 64px);
+    }
+
+    .final p {
+      max-width: 650px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .final .contact-email { margin: 20px auto 0; color: var(--gold-light); }
+    .contact-email a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    footer {
+      padding: 35px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+
+      border-top: 1px solid rgba(217,168,78,.18);
+      color: #87919d;
+      font-size: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 25px;
+    }
+
+    /* =========================
+       TABLET
+    ========================= */
+
+    @media (max-width: 1050px) {
+      .nav-inner {
+        gap: 18px;
+        padding: 0 20px;
+      }
+
+      .nav-menu {
+        gap: 15px;
+      }
+
+      .nav-menu a {
+        font-size: 10px;
+      }
+
+      .nav-button {
+        padding: 10px 13px;
+        font-size: 9px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-right {
+        grid-column: 1 / -1;
+        justify-self: center;
+        max-width: 520px;
+        padding: 25px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--gold);
+        text-align: center;
+      }
+    }
+
+    /* =========================
+       HANDY
+    ========================= */
+
+    @media (max-width: 800px) {
+      .nav-inner {
+        padding: 18px 5%;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .brand {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        font-size: 32px;
+      }
+
+      .nav-menu {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 13px 18px;
+      }
+
+      .nav-button {
+        margin-top: 2px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 68px 7%;
+        text-align: center;
+      }
+
+      .hero-left {
+        max-width: 650px;
+        margin: auto;
+      }
+
+      .hero h1,
+      .hero-lead,
+      .hero-copy {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .gold-line {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-center {
+        min-height: 360px;
+      }
+
+      .hero-right {
+        grid-column: auto;
+      }
+
+      .journey-grid,
+      .offer-grid,
+      .community,
+      .about {
+        grid-template-columns: 1fr;
+      }
+
+      .community-image {
+        min-height: 450px;
+      }
+
+      .about {
+        gap: 55px;
+      }
+
+      footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .hero {
+        padding: 58px 6%;
+      }
+
+      .hero h1 {
+        font-size: 40px;
+      }
+
+      .hero-lead {
+        font-size: 21px;
+      }
+
+      .hero-copy {
+        font-size: 16px;
+      }
+
+      .hero-center {
+        min-height: 310px;
+      }
+
+      section {
+        padding: 75px 7%;
+      }
+
+      .community-content {
+        padding: 70px 8%;
+      }
+    }
+    /* Protected launch draft: retain ReSoul palette and imagery, simplify mobile journey. */
+    .hero {grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); min-height: min(720px, 85vh); gap: clamp(24px, 6vw, 90px); padding: 70px max(6%, calc((100% - 1180px)/2));}
+    .hero h1 {max-width: 640px; font-size: clamp(38px,4.2vw,62px); line-height: 1.1; text-wrap: balance;}
+    .hero-overlay {background: linear-gradient(90deg,rgba(1,7,15,.9),rgba(1,7,15,.54) 56%,rgba(1,7,15,.2));}
+    .hero-lead {max-width: 540px; font-size: clamp(20px,2.4vw,27px);}
+    .hero-copy {max-width: 540px;}
+    .hero-center {min-height: 0;}
+    .journey-grid {grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px;}
+    .journey-step {padding: 25px 12px 8px;}
+    .journey-step h3 {font-size: 24px;}
+    .journey-step p {font-size: 15px;}
+    .journey .section-text {margin-bottom: 36px;}
+    .booking-steps {text-align: center; background: #041426;}
+    .booking-steps .section-title {max-width: 800px; margin: 0 auto 32px;}
+    .offer-card {min-height: 340px;}
+    .offer-card:first-child {border-color: rgba(240,206,130,.65); background: linear-gradient(145deg,rgba(12,48,82,.83),rgba(3,13,25,.94));}
+    .offer-type {letter-spacing: 1.2px;}
+    .button {letter-spacing: .8px; font-size: 13px; text-transform: none; min-height: 44px;}
+    @media (max-width: 800px) {
+      .nav-inner {gap: 12px; padding: 14px 5%;}
+      .brand {font-size: 29px; width: auto; margin:0 auto 0 0;}
+      .nav-menu {order:3; gap: 10px 24px; width:100%; padding: 8px 0 0; justify-content: center;}
+      .nav-menu a {font-size: 11px;}
+      .nav-button {font-size:10px; padding:10px 12px;}
+      .hero {grid-template-columns:1fr; min-height: auto; gap:26px; padding:44px 7% 36px;}
+      .hero h1 {font-size:clamp(32px,7vw,50px); margin-bottom:18px;}
+      .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
+      .hero .eyebrow {letter-spacing:1.6px; font-size:10px;}
+      .hero-center {min-height:0;}
+      .logo-wrap {width:min(190px,55%);}
+      .journey-grid {grid-template-columns:1fr; gap:14px;}
+      section {padding:58px 7%;}
+      .offer-card {min-height:0; padding:28px 22px;}
+      .offer-card p {font-size:15px;}
+      .offer-bottom {padding-top:17px;}
+      .offers-head {margin-bottom:30px;}
+      .community-image {min-height:320px;}
+      .final {padding:65px 7%;}
+    }
+    /* Offer artwork: show the supplied portrait in its original proportions. */
+    .offer-card.has-visual {gap: 24px; align-items: start;}
+    .offer-visual {display: block; width: min(100%, 220px); height: auto; margin: 0 auto; border: 1px solid var(--line);}
+    .offer-card-body {display:flex; flex-direction:column; min-width:0; flex:1; width:100%;}
+    @media (min-width:1100px) {
+      .offer-card.has-visual {display:grid; grid-template-columns:minmax(0, 35%) minmax(0, 1fr); align-items:stretch; gap:22px; padding:28px 24px;}
+      .offer-visual {width:100%; align-self:center;}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.offer-card{transition:none}}
+    /* Ruhiger erster Eindruck, klare visuelle Hierarchie */
+    .hero {gap:clamp(38px,6vw,90px);padding-top:78px;padding-bottom:78px;}
+    .hero h1 {font-weight:400;font-size:clamp(36px,3.8vw,54px);line-height:1.16;margin-bottom:24px;}
+    .hero-lead {font-size:clamp(19px,2vw,24px);line-height:1.5;margin-bottom:18px;}
+    .hero-copy {color:#bfc9d5;font-size:16px;line-height:1.68;margin-bottom:28px;}
+    .logo-wrap {width:min(490px,100%);}
+    .logo-image {width:86%;}
+    @media (max-width:800px) {
+      .hero {grid-template-columns:1fr;gap:26px;padding:34px 5% 48px;text-align:center;}
+      .hero-center {grid-row:1;min-height:0;}
+      .hero-left {grid-row:2;max-width:540px;width:100%;margin:auto;}
+      .logo-wrap {width:min(245px,72%);}
+      .logo-image {width:90%;}
+      .hero h1 {font-size:clamp(19px,6vw,35px);font-weight:400;letter-spacing:-.025em;line-height:1.26;margin:0 auto 22px;width:100%;max-width:none;text-wrap:normal;}
+      .hero-title-line {display:block;white-space:nowrap;}
+      @media (max-width:320px) {.hero-title-line{white-space:normal;}}
+      .hero-lead {font-size:clamp(16px,3.8vw,19px);font-weight:400;line-height:1.55;margin:0 auto 18px;max-width:34ch;}
+      .hero-copy {font-size:16px;line-height:1.65;margin:0 auto 24px;max-width:38ch;color:#bfc9d5;}
+      .hero-left .button {min-height:44px;padding:13px 24px;}
+    }
+    /* Kompakte, dauerhaft sichtbare ReSoul-Navigation */
+    html {scroll-padding-top:82px;}
+    body {overflow-x:clip;}
+    .nav {position:sticky;top:0;z-index:100;background:#061322;border-bottom:1px solid rgba(217,168,78,.28);}
+    .nav .nav-inner {display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px;padding:8px 5%;}
+    .nav-brand {display:inline-flex;align-items:center;gap:7px;flex-shrink:0;color:var(--gold-light);font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1;white-space:nowrap;}
+    .nav-actions {display:flex;align-items:center;gap:8px;margin-left:auto;position:relative;}
+    .nav-control {display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid transparent;border-radius:9px;cursor:pointer;list-style:none;color:var(--gold-light);transition:background .2s,border-color .2s;}
+    .nav-control::-webkit-details-marker {display:none;}
+    .nav-control:hover,.nav-popover[open] .nav-control {background:rgba(217,168,78,.09);border-color:rgba(217,168,78,.3);}
+    .nav-control:focus-visible,.nav-brand:focus-visible,.nav-panel a:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .nav-bell-icon {display:block;width:15px;height:16px;border:1.6px solid currentColor;border-radius:9px 9px 3px 3px;position:relative;margin-top:-5px;}
+    .nav-bell-icon::before {content:"";position:absolute;bottom:-3px;left:-4px;right:-4px;height:1.6px;background:currentColor;border-radius:3px;}
+    .nav-bell-icon::after {content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;border-radius:0 0 50% 50%;background:currentColor;transform:translateX(-50%);}
+    .nav-menu-icon {display:grid;gap:5px;width:21px;}
+    .nav-menu-icon span {display:block;height:1.6px;background:currentColor;border-radius:2px;}
+    .nav-panel {position:absolute;top:calc(100% + 10px);right:0;width:min(280px,calc(100vw - 32px));padding:8px;background:#0a1a2c;border:1px solid rgba(217,168,78,.3);border-radius:12px;box-shadow:0 16px 42px rgba(0,0,0,.4);}
+    .nav-panel a {display:block;padding:13px 15px;color:var(--cream);font-size:15px;line-height:1.4;border-radius:6px;}
+    .nav-panel a + a {border-top:1px solid rgba(217,168,78,.12);}
+    .nav-panel a:hover {color:var(--gold-light);background:rgba(217,168,78,.08);}
+    .newsletter-panel {padding:20px;}
+    .newsletter-panel h2 {font-size:22px;color:var(--gold-light);margin-bottom:10px;}
+    .newsletter-panel p {font-size:14px;line-height:1.6;color:var(--muted);}
+    @media (max-width:480px) {
+      .nav .nav-inner {min-height:60px;padding:7px 5%;}
+      .nav-brand {font-size:24px;}
+      .nav-actions {gap:4px;}
+    }
+    /* Reduzierter Markeneinstieg – die emotionale Einleitung folgt darunter. */
+    .hero.hero-minimal {display:flex;align-items:center;justify-content:center;min-height: min(720px, calc(100svh - 64px));padding:42px 6% 52px;text-align:center;gap:0;}
+    .hero-minimal .hero-background {object-position:center center;}
+    .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.78),rgba(1,7,15,.60));}
+    .hero-intro {position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%;margin:auto;}
+    .hero-minimal .logo-wrap {width:min(280px,76%);aspect-ratio:auto;margin:0 auto 24px;}
+    .hero-minimal .logo-wrap::before {width:86%;height:auto;aspect-ratio:1;top:3%;box-shadow:0 0 42px rgba(13,89,160,.15);}
+    .hero-minimal .logo-image {display:block;width:100%;height:auto;max-height:none;filter:drop-shadow(0 0 18px rgba(217,168,78,.16));}
+    .hero-disciplines {font-size:13px;letter-spacing:.25px;line-height:1.6;text-transform:none;color:var(--gold-light);margin:0 0 20px;font-weight:400;text-align:center;text-wrap:balance;}
+    .hero-minimal h1 {font-size:clamp(23px,3vw,34px);line-height:1.25;color:#fff;font-weight:400;letter-spacing:0;max-width:none;width:auto;margin:0 0 28px;}
+    .hero-minimal .button {font-size:14px;padding:15px 26px;letter-spacing:.65px;}
+    @media (max-width:800px) {
+      .hero.hero-minimal {min-height:0;padding:40px 5% 48px;}
+      .hero-minimal .logo-wrap {width:min(220px,70%);margin-bottom:22px;}
+      .hero-disciplines {font-size:clamp(11px,3.15vw,12px);letter-spacing:0;margin-bottom:19px;}
+      .hero-minimal h1 {font-size:clamp(22px,6.1vw,28px);margin-bottom:26px;}
+      .hero-minimal .hero-overlay {background:linear-gradient(180deg,rgba(1,7,15,.83),rgba(1,7,15,.65));}
+    }
+    /* FAQ: native, einzeln aufklappbare Antworten */
+    .faq {background:var(--night-2);padding:clamp(54px,8vw,95px) 7%;}
+    .faq .section-title {text-align:center;max-width:780px;margin:0 auto 34px;font-size:clamp(30px,5vw,46px);}
+    .faq-list {max-width:820px;margin:0 auto;border-top:1px solid var(--line);}
+    .faq-item {border-bottom:1px solid var(--line);}
+    .faq-item summary {display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:21px 0;cursor:pointer;color:var(--cream);font:400 clamp(18px,2.1vw,22px)/1.4 Georgia,"Times New Roman",serif;}
+    .faq-item summary::-webkit-details-marker {display:none;}
+    .faq-item summary::after {content:"";display:block;width:10px;height:10px;flex:none;border-right:1.5px solid var(--gold-light);border-bottom:1.5px solid var(--gold-light);transform:rotate(45deg);margin:0 6px 5px 0;}
+    .faq-item[open] summary::after {transform:rotate(225deg);margin-top:7px;}
+    .faq-item summary:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .faq-answer {font-size:16px;line-height:1.7;color:var(--muted);padding:0 28px 22px 0;}
+    .faq-answer p + p {margin-top:14px;}
+    .faq-answer ul {padding-left:20px;}
+    .faq-answer li + li {margin-top:10px;}
+    .faq-answer strong {color:var(--cream);}
+    @media(max-width:600px) {.faq-answer {padding-right:7px;}.faq-item summary {padding:19px 0;}}
+    /* Angebotskarten: randfüllende Motive und mobiler, wischbarer Slider */
+    .offer-card.has-visual {position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:14px;background:#071727;min-width:0;}
+    .offer-card.has-visual:first-child {background:#071727;border-color:var(--line);}
+    .offer-card.has-visual:hover {transform:none;}
+    .offer-art {position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;flex:none;background:#071727;}
+    .offer-art .offer-visual {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;margin:0;border:0;}
+    .offer-art::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 95%,rgba(7,23,39,.32));}
+    .offer-card-body {padding:24px;flex:1;min-width:0;width:100%;background:linear-gradient(155deg,#0b2034,#071320);}
+    .offer-card .offer-type {line-height:1.55;margin-bottom:12px;}
+    .offer-card .offer-bottom {margin-top:auto;}
+    .offer-slider-controls {display:none;}
+    @media(min-width:1100px) {
+      .offer-card.has-visual {display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);}
+      .offer-art {height:100%;aspect-ratio:auto;}
+      .offer-art .offer-visual {object-position:right bottom;}
+      .offer-art::after {background:linear-gradient(90deg,transparent 95%,rgba(7,23,39,.3));}
+      .offer-card-body {padding:25px 22px;}
+    }
+    @media(max-width:800px) {
+      .offer-grid {display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82vw,440px);gap:14px;max-width:none;margin-inline:-7vw;padding:4px max(7vw,calc(93vw - min(82vw,440px))) 9px 7vw;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none;align-items:stretch;}
+      .offer-grid::-webkit-scrollbar {display:none;}
+      .offer-card.has-visual {scroll-snap-align:start;scroll-snap-stop:always;}
+      .offer-card-body {padding:22px 19px;}
+      .offer-card .offer-type {letter-spacing:1px;}
+      .offer-card h3 {font-size:clamp(23px,6.6vw,30px);}
+      .offer-card .offer-tagline {font-size:15px;}
+      .offer-card .offer-bottom {gap:10px;}
+      .offer-card .offer-price {font-size:28px;}
+      .offer-card .offer-bottom .button {padding:12px 15px;}
+      .offer-slider-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0;}
+      .offer-slider-arrow,.offer-slider-dots button {appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--gold-light);border:0;cursor:pointer;padding:0;}
+      .offer-slider-arrow {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;}
+      .offer-slider-arrow:disabled {opacity:.3;cursor:default;}
+      .offer-slider-arrow span {width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+      .offer-slider-arrow[data-step="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+      .offer-slider-dots {display:flex;gap:0;align-items:center;}
+      .offer-slider-dots button {width:27px;height:44px;}
+      .offer-slider-dots button::after {content:"";width:7px;height:7px;border-radius:50%;background:rgba(240,206,130,.26);}
+      .offer-slider-dots button[aria-current="true"]::after {background:var(--gold-light);width:9px;height:9px;}
+      .offer-slider-controls button:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    }
+    /* Kompakte Angebotsvorschau: Details stehen auf der jeweiligen Unterseite. */
+    .offer-card.has-visual {min-height:0;}
+    .offer-art {aspect-ratio:16/10;}
+    .offer-art .offer-visual {object-position:center 42%;}
+    .offer-card .offer-type {margin-bottom:7px;line-height:1.45;font-size:10px;letter-spacing:.55px;}
+    .offer-card h3 {margin-bottom:9px;font-size:clamp(26px,3vw,34px);color:var(--cream);overflow-wrap:anywhere;}
+    .offer-card .offer-tagline {margin-bottom:12px;font-size:15.5px;line-height:1.55;}
+    .offer-card .offer-bottom {padding-top:12px;gap:12px;}
+    .offer-card-body {padding:20px;}
+    @media(min-width:1100px) {
+      .offer-art {min-height:215px;aspect-ratio:auto;}
+    }
+    @media(max-width:800px) {
+      .offer-art {height:clamp(125px,29svh,200px);aspect-ratio:auto;}
+      .offer-card-body {padding:16px 17px;}
+      .offer-card h3 {font-size:clamp(25px,7vw,31px);}
+      .offer-card .offer-tagline {font-size:15px;margin-bottom:10px;}
+      .offer-card .offer-bottom {padding-top:10px;gap:8px;}
+      .offer-card .offer-price {font-size:27px;}
+      .offer-card .offer-bottom .button {padding:11px 14px;min-height:44px;}
+      .offer-slider-controls:not([hidden]) {margin-top:5px;}
+    }
+    .offer-card .offer-inclusions {border-top:1px solid var(--line);padding:11px 0 0;margin:0 0 13px;font-size:14px;line-height:1.45;gap:5px;color:var(--cream);}
+    .offer-card .offer-inclusions li {gap:8px;}
+    .offer-card .offer-inclusions li::before {color:var(--gold-light);}
+    @media(max-width:800px) {
+      .offer-card .offer-inclusions {padding-top:10px;margin-bottom:11px;font-size:13px;}
+    }
+
+    /* Kundenstimmen */
+    .testimonials {background:linear-gradient(180deg,#061321,#020812);text-align:center;}
+    .testimonials .section-title {margin:0 auto 30px;}
+    .testimonial-track {display:flex;gap:18px;max-width:1180px;margin:0 auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;text-align:left;padding:2px 2px 12px;}
+    .testimonial-card {flex:0 0 calc((100% - 36px)/3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:linear-gradient(145deg,#102a42,#071422);border:1px solid var(--line);border-radius:14px;padding:24px;overflow-wrap:anywhere;}
+    .testimonial-quote {font-family:Georgia,"Times New Roman",serif;font-size:58px;line-height:.75;color:var(--gold-light);margin:7px 0 17px;}
+    .testimonial-card blockquote {color:var(--cream);font-size:16px;line-height:1.75;margin:0 0 20px;flex:1;}
+    .testimonial-card blockquote p+p {margin-top:12px;}
+    .testimonial-person {border-top:1px solid var(--line);padding-top:15px;}
+    .testimonial-name {display:block;font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--gold-light);}
+    .testimonial-offer {display:block;color:var(--muted);font-size:14px;margin-top:5px;}
+    .testimonial-controls {display:flex;justify-content:center;gap:14px;margin-top:15px;}
+    .testimonial-controls[hidden] {display:none;}
+    .testimonial-controls button {width:44px;height:44px;display:grid;place-items:center;appearance:none;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--gold-light);cursor:pointer;}
+    .testimonial-controls button:disabled {opacity:.3;cursor:default;}
+    .testimonial-controls button:focus-visible,.testimonial-track:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    .testimonial-controls button span {display:block;width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+    .testimonial-controls button[data-direction="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+    @media(max-width:1050px) {.testimonial-card {flex-basis:calc((100% - 18px)/2);}}
+    @media(max-width:650px) {
+      .testimonials .section-title {margin-bottom:20px;}
+      .testimonial-track {gap:12px;scroll-padding-left:2px;}
+      .testimonial-card {flex-basis:100%;padding:22px;scroll-snap-stop:always;}
+    }
+
+    .final.contact-compact {padding:clamp(34px,6vw,65px) 7%;background:var(--night);border-top:1px solid var(--line);}
+    .final.contact-compact h2 {font-size:clamp(28px,4vw,40px);margin:0 auto 13px;max-width:680px;}
+    .final.contact-compact p {margin:0 auto 15px;line-height:1.55;font-size:15px;max-width:600px;}
+    .contact-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 20px;}
+    .contact-actions .button {min-height:44px;padding:12px 20px;}
+    .contact-link {font-size:16px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px;padding:10px 0;}
+    .final.contact-compact .contact-address {margin:8px auto 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere;}
+    @media(max-width:600px) {.final.contact-compact p:not(.contact-address) {font-size:14px;line-height:1.55;margin-bottom:15px;} .contact-actions {flex-direction:column;gap:5px;}}
+
+    .nav-panel.main-menu {width:min(330px,90vw);padding:12px 14px;background:linear-gradient(145deg,#102338,#071422);border:1px solid var(--line);border-radius:14px;max-height:calc(100dvh - 100px);overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.42);}
+    .main-menu .menu-group h2 {font-size:20px;line-height:1.3;color:var(--gold-light);padding:3px 9px 4px;margin:0;}
+    .main-menu a {font-size:15px;line-height:1.4;padding:7px 9px;min-height:44px;display:flex;align-items:center;box-sizing:border-box;}
+    .main-menu .menu-group a {padding-left:16px;border-top:0;}
+    .main-menu .menu-main-link {font-family:Georgia,"Times New Roman",serif;color:var(--gold-light);font-size:18px;border-top:1px solid var(--line);border-radius:0;margin-top:4px;padding:8px 9px;}
+    .main-menu .menu-chart {font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;line-height:1.35;color:var(--gold-light);background:rgba(217,168,78,.09);border:1px solid rgba(217,168,78,.48);border-radius:8px;margin:5px 0 9px;padding:9px 10px;gap:8px;justify-content:space-between;}
+    .main-menu .menu-chart::after {content:"";width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:2px;}
+    .main-menu .menu-chart:hover {background:rgba(217,168,78,.16);}
+    @media(max-width:350px){.main-menu .menu-chart {font-size:13px;padding:8px;gap:6px;}}
+    .main-menu .menu-secondary {border-top:1px solid var(--line);padding-top:3px;}
+    .main-menu .menu-secondary a + a {border-top:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(1) {transform:translateY(6.6px) rotate(45deg);}
+    .nav-popover[open] .nav-menu-icon span:nth-child(2) {opacity:0;}
+    .nav-popover[open] .nav-menu-icon span:nth-child(3) {transform:translateY(-6.6px) rotate(-45deg);}
+    .nav-menu-icon span {transition:transform .2s,opacity .2s;}
+  
+    /* ReSoul: dezente, rein dekorative Symbolwelt. Keine zusätzliche Bildfläche. */
+    .rs-orbit-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:20px;}
+    .rs-orbit-heading h1,.offer-card .rs-orbit-heading h3 {min-width:0;margin:0;overflow-wrap:anywhere;hyphens:auto;}
+    .rs-orbit {position:relative;display:grid;place-items:center;isolation:isolate;width:clamp(54px,7vw,72px);aspect-ratio:1;flex:none;color:var(--gold-light,#f0ce82);pointer-events:none;}
+    .rs-orbit-ring,.rs-orbit-track,.rs-orbit-inner {position:absolute;border:1px solid rgba(217,168,78,.52);border-radius:50%;box-sizing:border-box;}
+    .rs-orbit-ring {inset:5%;animation:rsOrbitSpin 27s linear infinite;}
+    .rs-orbit-ring::before,.rs-orbit-track::after {content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe5ad;box-shadow:0 0 7px 2px rgba(240,206,130,.65);}
+    .rs-orbit-ring::before {top:-2px;left:50%;}
+    .rs-orbit-track {inset:15% 0;border-color:rgba(217,168,78,.34);animation:rsOrbitReverse 35s linear infinite;}
+    .rs-orbit-track::after {right:-2px;top:50%;width:3px;height:3px;}
+    .rs-orbit-inner {inset:23%;border-color:rgba(217,168,78,.28);}
+    .rs-orbit-mark {position:relative;font:400 clamp(29px,4vw,36px)/1 Georgia,"Times New Roman",serif;color:var(--gold-light,#f0ce82);text-shadow:0 0 9px rgba(240,206,130,.6);animation:rsOrbitBreath 6s ease-in-out infinite;}
+    .rs-orbit-moon .rs-orbit-mark {font-size:clamp(33px,4.5vw,41px);}
+    .rs-orbit-depth .rs-orbit-mark {width:48%;aspect-ratio:1;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;animation:rsOrbitSpin 18s linear infinite;}
+    .rs-orbit-depth .rs-orbit-mark::before,.rs-orbit-depth .rs-orbit-mark::after {content:"";position:absolute;border:1px solid currentColor;border-left-color:transparent;border-radius:50%;}
+    .rs-orbit-depth .rs-orbit-mark::before {inset:16%;transform:rotate(54deg);}
+    .rs-orbit-depth .rs-orbit-mark::after {inset:34%;transform:rotate(108deg);}
+    .rs-orbit-meeting .rs-orbit-mark {width:49%;aspect-ratio:1;}
+    .rs-orbit-meeting .rs-orbit-mark::before,.rs-orbit-meeting .rs-orbit-mark::after {content:"";position:absolute;top:12%;width:65%;height:76%;border:1px solid currentColor;border-radius:50%;}
+    .rs-orbit-meeting .rs-orbit-mark::before {left:0;transform:rotate(22deg);}
+    .rs-orbit-meeting .rs-orbit-mark::after {right:0;transform:rotate(-22deg);}
+    @keyframes rsOrbitSpin {to {transform:rotate(360deg);}}
+    @keyframes rsOrbitReverse {from {transform:rotate(-30deg);}to {transform:rotate(-390deg);}}
+    @keyframes rsOrbitBreath {0%,100% {opacity:.72;transform:scale(.94);}50% {opacity:1;transform:scale(1.05);}}
+    @media(max-width:650px) {
+      .rs-orbit-heading {gap:8px;margin-bottom:16px;}
+      .rs-orbit-heading h1 {font-size:clamp(27px,7vw,39px);line-height:1.15;}
+      .rs-orbit {width:54px;}
+      .rs-orbit-mark {font-size:30px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.rs-orbit,.rs-orbit * {animation:none!important;}}
+
+    .hero-minimal .logo-wrap {isolation:isolate;}
+    .hero-minimal .rs-orbit-logo {position:absolute;left:50%;top:3%;transform:translateX(-50%);width:86%;height:auto;aspect-ratio:1;z-index:3;overflow:visible;}
+    .rs-orbit-logo .rs-orbit-ring {inset:-1%;border-style:dashed;border-color:rgba(217,168,78,.64);animation-duration:52s;}
+    .rs-orbit-logo .rs-orbit-track {inset:9% -8%;border-color:rgba(217,168,78,.41);animation-duration:46s;}
+    .rs-orbit-logo .rs-orbit-inner {inset:6%;border-color:rgba(217,168,78,.18);}
+    .rs-orbit-logo .rs-orbit-ring::before {width:5px;height:5px;box-shadow:0 0 11px 3px rgba(240,206,130,.7);}
+    .offer-card .rs-orbit-heading {margin-bottom:9px;gap:8px;}
+    .offer-card .rs-orbit {width:clamp(40px,6vw,47px);}
+    .offer-card .rs-orbit-mark {font-size:24px;}
+    .offer-card .rs-orbit-moon .rs-orbit-mark {font-size:29px;}
+    @media(max-width:650px) {
+      .offer-card .rs-orbit-heading {gap:5px;}
+      .offer-card .rs-orbit-heading h3 {font-size:clamp(22px,6.1vw,29px);}
+      .offer-card .rs-orbit {width:39px;}
+    }
+
+  
+    /* Bewegtes Sternenlicht entlang der großen, bereits vorhandenen Hintergrundbahn. */
+    .hero-minimal .rs-celestial-orbit {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden;}
+    .rs-celestial-orbit .rs-celestial-runner {transform-box:view-box;transform-origin:768px 425px;animation:rsOrbitSpin 42s linear infinite;}
+    .rs-celestial-orbit .rs-celestial-trail {fill:none;stroke:#e9bd73;stroke-width:1.75;stroke-linecap:round;opacity:.72;}
+    .rs-celestial-orbit .rs-celestial-head {fill:#fff0c8;filter:drop-shadow(0 0 4px #f4cd85) drop-shadow(0 0 9px #edba58);}
+    @media(prefers-reduced-motion:reduce) {.rs-celestial-orbit .rs-celestial-runner {animation:none!important;}}
+
+  
+    /* Die Sternschnuppe läuft ausschließlich über die obere Himmelshalbkugel. */
+    .rs-celestial-orbit .rs-celestial-runner {animation:rsCelestialHalf 21s linear infinite;transform:rotate(-90deg);}
+    @keyframes rsCelestialHalf {
+      0% {transform:rotate(-180deg);opacity:0;}
+      10% {opacity:1;}
+      85% {opacity:1;}
+      100% {transform:rotate(0deg);opacity:0;}
+    }
+    /* Auch der kleinere Logo-Orbit bleibt oberhalb der ReSoul-Wortmarke. */
+    .hero-minimal .rs-orbit-logo {width:78%;top:1.5%;}
+    @media(prefers-reduced-motion:reduce) {.rs-celestial-orbit .rs-celestial-runner {animation:none!important;opacity:.85;}}
+
+  
+    /* Einheitliche, kompakte FAQ – als Informationsliste, nicht als große Inhaltsbühne. */
+    #faq.faq {padding:clamp(28px,4vw,48px) 7%;}
+    #faq .section-title {font-size:clamp(22px,3vw,30px);line-height:1.2;font-weight:400;margin:0 auto 17px;}
+    #faq .faq-list {max-width:740px;}
+    #faq .faq-item summary {font-size:17px;line-height:1.35;gap:12px;padding:12px 0;min-height:44px;box-sizing:border-box;}
+    #faq .faq-item summary::after {width:8px;height:8px;margin-right:5px;border-width:1.25px;}
+    #faq .faq-answer {font-size:16px;line-height:1.55;padding:0 16px 14px 0;}
+    #faq .faq-answer p + p {margin-top:10px;}
+    #faq .faq-answer li + li {margin-top:7px;}
+    @media(max-width:600px) {
+      #faq.faq {padding:26px 7% 29px;}
+      #faq .section-title {font-size:22px;margin-bottom:15px;}
+      #faq .faq-item summary {font-size:16px;line-height:1.35;gap:10px;padding:11px 0;}
+      #faq .faq-answer {padding-right:7px;}
+    }
+
+  
+    /* ReSoul: dieselben hochwertigen Symbole wie auf den Reading-Detailseiten. */
+    #angebote .offer-symbol-art {
+      display:grid;place-items:center;min-height:0;height:176px;aspect-ratio:auto;
+      background:radial-gradient(ellipse at 50% 48%,rgba(19,54,83,.58),transparent 72%),#081828;
+    }
+    #angebote .offer-symbol-art::after {display:none;}
+    #angebote .offer-symbol-art .rs-orbit {
+      width:clamp(128px,15vw,150px);max-width:85%;margin:0;
+    }
+    #angebote .offer-symbol-art .rs-orbit::before {
+      content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle,rgba(232,180,83,.09),transparent 70%);
+    }
+    #angebote .offer-symbol-art .rs-orbit-outer {
+      position:absolute;inset:0;border:1px dotted rgba(231,188,109,.42);border-radius:50%;box-sizing:border-box;
+    }
+    #angebote .offer-symbol-art .rs-orbit-outer::before,
+    #angebote .offer-symbol-art .rs-orbit-outer::after {
+      content:"";position:absolute;top:50%;width:4px;height:4px;background:#d9b879;
+      box-shadow:0 0 5px rgba(240,206,130,.5);transform:translateY(-50%) rotate(45deg);
+    }
+    #angebote .offer-symbol-art .rs-orbit-outer::before {left:-2px;}
+    #angebote .offer-symbol-art .rs-orbit-outer::after {right:-2px;}
+    #angebote .offer-symbol-art .rs-orbit-ring {
+      inset:5%;border-color:rgba(232,193,118,.72);box-shadow:0 0 14px rgba(217,168,78,.10),inset 0 0 14px rgba(217,168,78,.06);animation-duration:32s;
+    }
+    #angebote .offer-symbol-art .rs-orbit-ring::before {
+      width:5px;height:5px;background:#fff0c8;box-shadow:0 0 9px 3px rgba(240,206,130,.65);
+    }
+    #angebote .offer-symbol-art .rs-orbit-ring::after {
+      content:"";position:absolute;bottom:-2px;left:50%;width:3px;height:3px;border-radius:50%;background:#dfbd82;box-shadow:0 0 6px rgba(240,206,130,.5);
+    }
+    #angebote .offer-symbol-art .rs-orbit-track {inset:15% 2%;border-color:rgba(232,193,118,.43);animation-duration:43s;}
+    #angebote .offer-symbol-art .rs-orbit-inner {inset:23%;border-color:rgba(232,193,118,.28);}
+    #angebote .offer-symbol-art .rs-premium-mark {
+      position:relative;display:block;width:52%;aspect-ratio:1;filter:drop-shadow(0 0 7px rgba(231,188,109,.35));animation:rsOrbitBreath 7s ease-in-out infinite;
+    }
+    #angebote .offer-symbol-art .rs-premium-mark svg {display:block;width:100%;height:100%;overflow:visible;}
+    #angebote .offer-symbol-art .rs-orbit-depth .rs-premium-mark {animation:rsOrbitSpin 36s linear infinite;}
+    @media(min-width:1100px) {
+      #angebote .offer-symbol-art {height:100%;min-height:176px;}
+      #angebote .offer-symbol-art .rs-orbit {width:clamp(132px,13vw,162px);}
+    }
+    @media(max-width:800px) {
+      #angebote .offer-symbol-art {height:154px;}
+      #angebote .offer-symbol-art .rs-orbit {width:126px;}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #angebote .offer-symbol-art .rs-orbit *,#angebote .offer-symbol-art .rs-premium-mark {animation:none!important;}
+    }
+  
+    /* Kundenstimmen: großzügige, fein gerahmte ReSoul-Karten. */
+    #kundenstimmen.testimonials {
+      padding:clamp(48px,7vw,88px) 7%;
+      background:radial-gradient(ellipse at 50% 20%,rgba(17,48,75,.38),transparent 72%),linear-gradient(180deg,#061321,#020812);
+    }
+    #kundenstimmen .section-title {margin:0 auto 34px;}
+    #kundenstimmen .section-title::before {
+      content:"";display:block;width:76px;height:12px;margin:0 auto 16px;
+      background:linear-gradient(90deg,transparent,#c3a16b 35%,transparent 35%,transparent 65%,#c3a16b 65%,transparent) center/100% 1px no-repeat,
+        linear-gradient(45deg,transparent 30%,#e0c58f 30% 70%,transparent 70%) center/9px 9px no-repeat;
+    }
+    #kundenstimmen .testimonial-track {max-width:1000px;gap:20px;padding:4px 3px 14px;scrollbar-width:none;}
+    #kundenstimmen .testimonial-track::-webkit-scrollbar {display:none;}
+    #kundenstimmen .testimonial-card {
+      position:relative;flex-basis:calc((100% - 20px)/2);min-height:320px;
+      padding:32px 32px 28px;border-color:rgba(217,168,78,.44);border-radius:16px;
+      text-align:center;
+      background:radial-gradient(ellipse at 50% 0%,rgba(35,65,91,.38),transparent 63%),linear-gradient(155deg,#0b2034,#071320);
+    }
+    #kundenstimmen .testimonial-card::before,#kundenstimmen .testimonial-card::after {
+      content:"";position:absolute;width:24px;height:24px;pointer-events:none;border-color:rgba(230,197,137,.72);border-style:solid;border-width:0;
+    }
+    #kundenstimmen .testimonial-card::before {top:11px;left:11px;border-top-width:1px;border-left-width:1px;border-top-left-radius:7px;}
+    #kundenstimmen .testimonial-card::after {right:11px;bottom:11px;border-bottom-width:1px;border-right-width:1px;border-bottom-right-radius:7px;}
+    #kundenstimmen .testimonial-quote {
+      display:grid;place-items:center;align-self:center;flex:none;width:52px;height:52px;
+      border:1px solid rgba(217,168,78,.45);border-radius:50%;
+      margin:0 auto 20px;padding-bottom:10px;font-size:52px;line-height:1;
+      color:#e0c58f;box-shadow:0 0 18px rgba(217,168,78,.09),inset 0 0 12px rgba(217,168,78,.06);
+    }
+    #kundenstimmen .testimonial-card blockquote {
+      display:flex;flex-direction:column;justify-content:center;
+      font-size:17px;line-height:1.75;color:#f5ecdc;margin:0 0 25px;
+    }
+    #kundenstimmen .testimonial-person {position:relative;padding-top:20px;border-top:0;}
+    #kundenstimmen .testimonial-person::before {
+      content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:80px;height:1px;
+      background:linear-gradient(90deg,transparent,#c5a36d,transparent);
+    }
+    #kundenstimmen .testimonial-person::after {
+      content:"";position:absolute;top:-2px;left:50%;width:5px;height:5px;
+      transform:translateX(-50%) rotate(45deg);background:#d9bd81;
+    }
+    #kundenstimmen .testimonial-name {font-size:23px;line-height:1.3;}
+    #kundenstimmen .testimonial-offer {font-size:13px;letter-spacing:.025em;margin-top:6px;color:#c5cbd2;}
+    #kundenstimmen .testimonial-controls {margin-top:19px;gap:18px;}
+    #kundenstimmen .testimonial-controls button {width:46px;height:46px;border-color:rgba(217,168,78,.45);background:#0b1c2d;}
+    @media(max-width:650px) {
+      #kundenstimmen.testimonials {padding:48px 6% 52px;}
+      #kundenstimmen .section-title {margin-bottom:26px;}
+      #kundenstimmen .testimonial-track {gap:14px;}
+      #kundenstimmen .testimonial-card {flex-basis:100%;min-height:340px;padding:27px 24px 25px;}
+      #kundenstimmen .testimonial-quote {margin-bottom:16px;}
+      #kundenstimmen .testimonial-card blockquote {font-size:16px;line-height:1.7;margin-bottom:23px;}
+      #kundenstimmen .testimonial-name {font-size:22px;}
+    }
+  
+    /* Kundenstimmen: klare Leseführung und unveränderte Originalaussagen. */
+    #kundenstimmen .testimonial-card blockquote {
+      text-align:left;justify-content:flex-start;font-size:16px;line-height:1.68;color:#cbd2dc;
+    }
+    #kundenstimmen .testimonial-card blockquote p+p {margin-top:12px;}
+    #kundenstimmen .testimonial-card blockquote strong {font-weight:600;color:#f5ecdc;}
+    @media(max-width:650px) {
+      #kundenstimmen .testimonial-card blockquote {font-size:15px;line-height:1.65;}
+      #kundenstimmen .testimonial-card {padding-inline:25px;}
+    }
+      /* Dezente Überschrift der Angebotsübersicht. */
+    #angebote .offers-head .section-title {font-size:clamp(27px,3.4vw,37px);line-height:1.32;letter-spacing:.015em;font-weight:400;margin-bottom:14px;}
+    #angebote .offers-head .section-text {font-size:15px;line-height:1.55;max-width:480px;}
+    @media(max-width:650px) {
+      #angebote .offers-head .section-title {font-size:27px;line-height:1.32;}
+      #angebote .offers-head .section-text {font-size:14px;line-height:1.55;}
+    }
+  
+    /* ReSoul-Newsletter in der vorhandenen goldenen Glocke. */
+    .newsletter-panel {width:min(350px,90vw);max-height:calc(100dvh - 100px);overflow-y:auto;}
+    .newsletter-form {margin-top:14px;}
+    .newsletter-form fieldset {border:0;padding:0;margin:0;min-width:0;}
+    .newsletter-form label {display:block;font-size:13px;color:var(--cream);margin:0 0 6px;}
+    .newsletter-form input[type=email], .newsletter-form input[type=text] {width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#071321;color:var(--cream);font:inherit;font-size:15px;margin-bottom:12px;}
+    .newsletter-form .newsletter-consent {display:flex;align-items:flex-start;gap:8px;line-height:1.45;margin-bottom:14px;font-size:12px;color:var(--muted);}
+    .newsletter-form input[type=checkbox] {flex:none;accent-color:var(--gold-light);width:16px;height:16px;margin:2px 0 0;}
+    .newsletter-form .button {width:100%;font-size:14px;min-height:44px;padding:10px 12px;}
+    .newsletter-form fieldset:disabled .button {opacity:.5;cursor:default;}
+    .newsletter-form .newsletter-note {font-size:12px;line-height:1.4;margin-top:9px;}
+    .newsletter-form a {color:var(--gold-light);text-decoration:underline;}
+  
+    #angebote .offer-help {margin:20px auto 0;text-align:center;max-width:100%;}
+    #angebote .offer-help p {font:400 clamp(11px,3.4vw,14px)/1.5 Arial,Helvetica,sans-serif;color:var(--muted);margin:0 auto 2px;white-space:nowrap;}
+    #angebote .offer-help a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 8px;font-size:14px;line-height:1.4;color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;}
+    #angebote .offer-help a:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;border-radius:4px;}
+    @media(max-width:319px){#angebote .offer-help p {white-space:normal;text-wrap:balance;}}
+    .free-chart-entry {text-align:center;padding:56px 24px;background:radial-gradient(ellipse at 50% 20%,rgba(17,61,101,.36),transparent 72%),var(--night);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+    .free-chart-entry .section-title{font-size:clamp(28px,4vw,39px);margin:12px auto;}
+    .free-chart-entry .section-text{margin:0 auto 22px;max-width:530px;}
+    .free-chart-entry .chart-radix-preview{margin:12px auto 17px;width:clamp(170px,25vw,220px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:7px;}
+    .chart-radix-preview svg{width:100%;height:auto;display:block;overflow:visible}
+    .chart-radix-preview .radix-ring{fill:none;stroke:#c6a463;stroke-width:.7;opacity:.72}
+    .chart-radix-preview .ring-0{stroke-dasharray:1.2 2.8;opacity:.58}
+    .chart-radix-preview .ring-2{stroke-width:1}
+    .chart-radix-preview .ring-3{opacity:.55}
+    .chart-radix-preview .radix-sector,.chart-radix-preview .radix-house,.chart-radix-preview .radix-tick{stroke:#d9b675;stroke-width:.55;opacity:.58}
+    .chart-radix-preview .radix-house{opacity:.31}
+    .chart-radix-preview .radix-sign,.chart-radix-preview .radix-planet{font-family:Georgia,"Times New Roman",serif;fill:#e9c982;text-anchor:middle;dominant-baseline:central;font-size:12px}
+    .chart-radix-preview .radix-sign path{fill:none;stroke:#e9c982;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}\n    .chart-radix-preview .radix-planet{font-size:11px;fill:#f4dfac}
+    .chart-radix-preview .radix-planet-dot{fill:#e5c788;opacity:.85}
+    .chart-radix-preview .radix-opposition{stroke:#df9a8b}
+    .chart-radix-preview .radix-sextile{stroke:#8fc0e2}
+    .chart-radix-preview .radix-link{stroke-width:1;opacity:.32}
+    .chart-radix-preview .radix-trace{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:radix-trace 9s ease-in-out infinite}
+    .chart-radix-preview .trace-1{animation-delay:2.5s}
+    .chart-radix-preview .trace-2{animation-delay:5s}
+    .chart-radix-preview .radix-orbit-point{transform-origin:120px 120px;animation:radix-orbit 22s linear infinite;filter:drop-shadow(0 0 4px #f0ce82)}
+    @keyframes radix-trace{0%{stroke-dashoffset:1;opacity:0}8%{opacity:1}24%,43%{stroke-dashoffset:0;opacity:1}53%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes radix-orbit{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.chart-radix-preview .radix-orbit-point,.chart-radix-preview .radix-trace{animation:none;stroke-dashoffset:0;opacity:.9}}
+    @media(max-width:600px){.free-chart-entry{padding:42px 25px}.free-chart-entry .section-title{font-size:27px}.free-chart-entry .section-text{font-size:14px;line-height:1.6}.free-chart-entry .button{font-size:14px}}
+
+    /* ReSoul: Johannas Geschichte – kompakte Vorschau, filigranes Unendlichkeitszeichen. */
+    #about .about-image-wrap {align-self:start;margin:0 auto;}
+    #about .about-image-wrap::after {content:none;display:none;}
+    #about .about-image {border:1px solid rgba(217,168,78,.28);box-shadow:0 12px 30px rgba(0,0,0,.18);}
+    #about .about-content {min-width:0;}
+    #about .section-label {text-align:left;margin-bottom:12px;}
+    #about .section-title {font-size:clamp(24px,3vw,30px);line-height:1.25;margin-bottom:16px;text-align:left;}
+    #about .about-content .section-text {font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#d9dce1;margin:0 0 15px;}
+    #about .about-content .about-lead {color:#e0c58f;}
+    #about .about-story {margin-top:22px;}
+    #about .about-story summary {display:flex;flex-direction:column;align-items:center;gap:8px;list-style:none;cursor:pointer;text-align:center;padding:0 6px 12px;min-height:44px;color:#edcf89;font:400 16px/1.35 Georgia,"Times New Roman",serif;}
+    #about .about-story summary::-webkit-details-marker {display:none;}
+    #about .about-story summary::marker {content:"";}
+    #about .about-story summary:focus-visible {outline:2px solid #e8c87e;outline-offset:4px;border-radius:4px;}
+    #about .about-infinity {display:block;width:78px;height:78px;overflow:visible;background:none;filter:none;}
+    #about .about-orbit-light {transform-origin:42px 42px;animation:aboutOrbit 12s linear infinite;filter:drop-shadow(0 0 2px #e9c78e);}
+    #about .about-eight-light {filter:drop-shadow(0 0 2px #ffe4a3);}
+    #about .about-eight-shimmer {animation:aboutShimmer 6s linear infinite;opacity:.65;}
+    @keyframes aboutOrbit {to{transform:rotate(360deg);}}
+    @keyframes aboutShimmer {to{stroke-dashoffset:-100;}}
+    #about .about-story-chevron {width:8px;height:8px;border-right:1px solid #e0c58f;border-bottom:1px solid #e0c58f;transform:rotate(45deg);margin:0 0 3px;transition:transform .25s ease;}
+    #about .about-story[open] .about-story-chevron {transform:rotate(225deg);margin-top:4px;}
+    #about .about-story[open] .about-story-open,#about .about-story:not([open]) .about-story-close {display:none;}
+    #about .about-story-copy {padding-top:22px;margin-top:8px;border-top:1px solid rgba(217,168,78,.22);}
+    #about .about-story[open] .about-story-copy {animation:aboutReveal .45s ease both;}
+    #about .about-story-copy p:last-child {margin-bottom:0;}
+    @keyframes aboutReveal {from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+    @media(max-width:650px) {
+      #about .about-content .section-text {font-size:15px;line-height:1.56;}
+      #about .section-title {font-size:24px;}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #about .about-orbit-light,#about .about-eight-shimmer,#about .about-story[open] .about-story-copy {animation:none!important;}
+      #about .about-eight-light {display:none;}
+      #about .about-story-chevron {transition:none;}
+    }
+
+    /* Kundennutzen direkt unter dem ReSoul-Leitsatz. */
+    .hero-minimal .hero-intro h1 {margin-bottom:13px;}
+    .hero-minimal .hero-benefit {max-width:510px;margin:0 auto 23px;color:#d9dce1;font:400 15px/1.55 Arial,Helvetica,sans-serif;text-align:center;text-wrap:pretty;}
+    @media(max-width:800px){.hero-minimal .hero-benefit {max-width:42ch;font-size:13.5px;line-height:1.55;margin-bottom:20px;}}
+    .hero-minimal .hero-chart-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;margin:6px auto 0;padding:7px 8px;border:0;background:transparent;color:var(--gold-light);font:500 14px/1.35 Arial,Helvetica,sans-serif;text-decoration:none;text-align:center;box-sizing:border-box;}
+    .hero-minimal .hero-chart-arrow {width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:2px;}
+    .hero-minimal .hero-chart-link:hover {text-decoration:underline;text-underline-offset:4px;}
+    .hero-minimal .hero-chart-link:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;border-radius:4px;}
+    @supports ((background-clip:text) or (-webkit-background-clip:text)){
+      .hero-minimal .hero-chart-link > span:first-child {background-image:linear-gradient(105deg,#e6c982 0%,#e6c982 41%,#fff9dd 50%,#e6c982 59%,#e6c982 100%);background-size:280% 100%;background-position:100% 50%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:rsHeroChartTextShine 1.8s 1.2s ease-in-out 1 both;}
+      @keyframes rsHeroChartTextShine {from{background-position:100% 50%;}to{background-position:0 50%;}}
+      @media(prefers-reduced-motion:reduce){.hero-minimal .hero-chart-link > span:first-child{animation:none;background:none;color:var(--gold-light);-webkit-text-fill-color:currentColor;}}
+    }
+    @media(max-width:800px){.hero-minimal .hero-chart-link {font-size:13px;margin-top:5px;padding:7px 6px;}}
+
+    .rs-year-art{display:block;width:158px;max-width:100%;height:auto;overflow:visible}
+    .rs-year-track,.rs-year-inner,.rs-year-solar{transform-box:view-box;transform-origin:80px 80px}
+    .rs-year-track{animation:rsYearOrbit 22s linear infinite}
+    .rs-year-inner{animation:rsYearReverse 65s linear infinite}
+    .rs-year-solar{animation:rsYearGlow 5s ease-in-out infinite}
+    @keyframes rsYearOrbit{to{transform:rotate(360deg)}}
+    @keyframes rsYearReverse{to{transform:rotate(-360deg)}}
+    @keyframes rsYearGlow{50%{opacity:.68;transform:scale(.94)}}
+    @media(prefers-reduced-motion:reduce){.rs-year-track,.rs-year-inner,.rs-year-solar{animation:none!important}}
+
+    @media(max-width:800px){#jahreskompass .rs-year-art{width:128px}}
+
+    /* Desktop: genau eine vollständig sichtbare, mittig platzierte Angebotskarte. */
+    @media (min-width:801px) {
+      #angebote .offer-grid {
+        display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;
+        width:min(86vw,440px);max-width:100%;margin-inline:auto;
+        gap:22px;padding:4px 0 9px;
+        overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+        scroll-padding-inline:0;scrollbar-width:none;align-items:stretch;
+      }
+      #angebote .offer-grid::-webkit-scrollbar {display:none;}
+      #angebote .offer-grid > .offer-card.has-visual {
+        display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;
+        scroll-snap-align:start;scroll-snap-stop:always;
+      }
+      #angebote .offer-card.has-visual .offer-symbol-art {
+        width:100%;height:190px;min-height:0;aspect-ratio:auto;flex:none;
+      }
+      #angebote .offer-symbol-art .rs-orbit {width:155px;}
+      #angebote .offer-card-body {display:flex;flex-direction:column;flex:1;padding:24px 25px;}
+      #angebote .offer-card .offer-type {font-size:11px;letter-spacing:.65px;line-height:1.55;margin-bottom:8px;}
+      #angebote .offer-card h3 {font-size:30px;line-height:1.22;margin-bottom:12px;overflow-wrap:normal;}
+      #angebote .offer-card .offer-tagline {font-size:16px;line-height:1.6;margin-bottom:14px;}
+      #angebote .offer-card .offer-inclusions {font-size:15px;line-height:1.5;margin-bottom:17px;}
+      #angebote .offer-card .offer-bottom {margin-top:auto;gap:12px;padding-top:14px;}
+      #angebote .offer-card .offer-price {font-size:30px;}
+      #angebote .offer-card .offer-bottom .button {padding:12px 20px;font-size:14px;}
+      #angebote .offer-slider-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:18px;margin:14px auto 0;}
+      #angebote .offer-slider-arrow,#angebote .offer-slider-dots button {appearance:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--gold-light);border:0;cursor:pointer;padding:0;}
+      #angebote .offer-slider-arrow {width:48px;height:48px;border:1px solid var(--line);border-radius:50%;}
+      #angebote .offer-slider-arrow:hover:not(:disabled) {border-color:var(--gold-light);background:rgba(240,206,130,.08);}
+      #angebote .offer-slider-arrow:disabled {opacity:.3;cursor:default;}
+      #angebote .offer-slider-arrow span {width:10px;height:10px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;}
+      #angebote .offer-slider-arrow[data-step="-1"] span {transform:rotate(225deg);margin-right:0;margin-left:3px;}
+      #angebote .offer-slider-dots {display:flex;gap:0;align-items:center;}
+      #angebote .offer-slider-dots button {width:30px;height:44px;}
+      #angebote .offer-slider-dots button::after {content:"";width:7px;height:7px;border-radius:50%;background:rgba(240,206,130,.26);}
+      #angebote .offer-slider-dots button[aria-current="true"]::after {background:var(--gold-light);width:9px;height:9px;}
+      #angebote .offer-slider-controls button:focus-visible,#angebote .offer-grid:focus-visible {outline:2px solid var(--gold-light);outline-offset:3px;}
+    }
+
+  
+    /* ReSoul: dezente kosmische Atmosphäre auf der breiten Desktop-Angebotsfläche. */
+    @media (min-width:801px) {
+      #angebote {
+        position:relative;isolation:isolate;overflow:hidden;
+        background:
+          radial-gradient(ellipse at 12% 48%,rgba(16,49,78,.36),transparent 46%),
+          radial-gradient(ellipse at 88% 55%,rgba(17,45,73,.33),transparent 46%),
+          linear-gradient(180deg,#020812 0%,#071525 100%);
+      }
+    }
+    @media (min-width:1100px) {
+      #angebote::before,#angebote::after {
+        content:"";position:absolute;z-index:-1;pointer-events:none;
+        width:clamp(380px,38vw,610px);aspect-ratio:1;top:50%;
+        background:
+          radial-gradient(circle at 78% 24%,rgba(240,206,130,.75) 0 1px,rgba(240,206,130,.15) 2px,transparent 6px),
+          radial-gradient(circle at 83% 65%,rgba(240,206,130,.48) 0 1px,transparent 3px),
+          radial-gradient(circle at 53% 11%,rgba(240,206,130,.42) 0 1px,transparent 3px),
+          radial-gradient(circle closest-side,transparent 42%,rgba(217,168,78,.10) 42.2%,transparent 42.7%,transparent 67%,rgba(217,168,78,.18) 67.2%,transparent 67.7%,transparent 87%,rgba(217,168,78,.15) 87.2%,transparent 87.7%,transparent 99%,rgba(217,168,78,.09) 99.2%,transparent 100%),
+          radial-gradient(circle closest-side,rgba(32,66,100,.18),transparent 95%);
+        opacity:.72;
+      }
+      #angebote::before {left:clamp(-220px,-13vw,-130px);transform:translateY(-46%) rotate(-12deg);}
+      #angebote::after {right:clamp(-220px,-13vw,-130px);transform:translateY(-43%) rotate(168deg);}
+    }
+
+  
+    /* Desktop: eigenständige Horoskop-Bühne mit Radix links und Text rechts. */
+    @media (min-width:801px) {
+      .free-chart-entry {
+        display:grid;grid-template-columns:minmax(0,440px) minmax(0,530px);
+        grid-template-rows:1fr auto 1fr;justify-content:center;align-items:start;
+        column-gap:clamp(35px,6vw,88px);row-gap:16px;
+        min-height:clamp(430px,65svh,540px);
+        padding:clamp(34px,4vw,48px) 7%;text-align:left;
+        background:radial-gradient(ellipse at 29% 50%,rgba(17,61,101,.36),transparent 58%),var(--night);
+      }
+      .free-chart-entry .chart-radix-preview {
+        grid-column:1;grid-row:1/4;align-self:center;justify-self:center;
+        width:min(100%,345px);max-width:100%;margin:0;
+      }
+      .free-chart-entry .section-title {
+        grid-column:2;grid-row:1;align-self:end;
+        max-width:530px;margin:0;font-size:clamp(34px,3.3vw,45px);line-height:1.2;
+      }
+      .free-chart-entry .section-text {
+        grid-column:2;grid-row:2;max-width:510px;margin:0;font-size:18px;line-height:1.65;
+      }
+      .free-chart-entry .button {grid-column:2;grid-row:3;justify-self:start;align-self:start;margin:4px 0 0;font-size:15px;}
+    }
+
+  
+    /* Desktop: den Geschichten-Aufklapper mittig zur tatsächlichen Textbreite ausrichten. */
+    @media (min-width:801px) {
+      #about .about-story summary {width:100%;max-width:680px;margin-inline:0 auto;}
+    }
+
+  
+    /* Desktop: Fragen und persönliche Kontaktaufnahme als gemeinsamer Abschluss. */
+    @media (min-width:1000px) {
+      .closing-layout {
+        display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        justify-content:center;align-items:start;gap:clamp(35px,4.5vw,75px);
+        padding:clamp(52px,5.8vw,82px) 7%;
+        border-top:1px solid var(--line);
+        background:radial-gradient(ellipse at 68% 45%,rgba(17,48,75,.22),transparent 72%),linear-gradient(180deg,#061321,#020812);
+      }
+      .closing-layout #faq.faq,.closing-layout #kontakt.final.contact-compact {
+        background:transparent;padding:0;border:0;min-width:0;text-align:left;
+      }
+      .closing-layout #kontakt.final.contact-compact {
+        padding-left:clamp(24px,3vw,48px);border-left:1px solid var(--line);
+      }
+      .closing-layout #faq .section-title,.closing-layout #kontakt.final.contact-compact h2 {
+        font-size:clamp(29px,2.4vw,36px);line-height:1.24;text-align:left;margin:0 0 24px;
+      }
+      .closing-layout #faq .faq-list {max-width:620px;margin:0;}
+      .closing-layout #faq .faq-item summary {font-size:19px;line-height:1.4;padding:15px 0;}
+      .closing-layout #kontakt.final.contact-compact p:not(.contact-address) {
+        font-size:17px;line-height:1.6;max-width:620px;margin:0 0 15px;
+      }
+      .closing-layout #kontakt .contact-actions {justify-content:flex-start;gap:10px 20px;margin-top:22px;}
+      .closing-layout #kontakt.final.contact-compact .contact-address {margin:9px 0 0;text-align:left;}
+    }
+
+  
+    /* Desktop: der ReSoul-Leitsatz nutzt die vorhandene Breite in einer Zeile. */
+    @media (min-width:801px) {
+      .hero.hero-minimal .hero-intro {max-width:1100px;}
+      .hero.hero-minimal .hero-intro h1 {width:100%;max-width:none;text-wrap:normal;}
+    }
+    @media (min-width:1000px) {
+      .hero.hero-minimal .hero-intro h1 {white-space:nowrap;}
+    }
+
+  
+    /* Desktop: Pfeile seitlich auf halber Kartenhöhe, Orientierungspunkte darunter. */
+    @media (min-width:801px) {
+      #angebote .offer-slider-stage {
+        display:grid;grid-template-columns:48px minmax(0,440px) 48px;
+        grid-template-rows:auto auto;justify-content:center;align-items:center;
+        column-gap:clamp(22px,3vw,48px);row-gap:8px;
+      }
+      #angebote .offer-slider-stage .offer-grid {
+        grid-column:2;grid-row:1;width:100%;min-width:0;margin:0;
+      }
+      #angebote .offer-slider-stage .offer-slider-controls:not([hidden]) {display:contents;}
+      #angebote .offer-slider-stage .offer-slider-arrow[data-step="-1"] {grid-column:1;grid-row:1;justify-self:center;align-self:center;}
+      #angebote .offer-slider-stage .offer-slider-arrow[data-step="1"] {grid-column:3;grid-row:1;justify-self:center;align-self:center;}
+      #angebote .offer-slider-stage .offer-slider-dots {grid-column:2;grid-row:2;justify-self:center;}
+    }
+
+  
+    /* Community: Desktop-only, weiches Panoramabild als Gegenpol zum Porträt. */
+    @media (min-width:801px) {
+      #community.community {
+        min-height:clamp(450px,60svh,510px);padding:76px 7% 86px;
+        grid-template-columns:minmax(0,560px) minmax(0,550px);
+        justify-content:center;align-items:center;gap:clamp(30px,5vw,76px);
+      }
+      #community .community-image {
+        grid-column:1;grid-row:1;
+        width:100%;min-height:0;height:auto;aspect-ratio:16/10;
+        background:linear-gradient(100deg,rgba(2,8,18,.12),rgba(2,8,18,.02)),
+          url("images/community.png") center 56% / cover no-repeat;
+        -webkit-mask-image:radial-gradient(ellipse 75% 82% at 52% 50%,#000 46%,rgba(0,0,0,.92) 61%,transparent 100%);
+        mask-image:radial-gradient(ellipse 75% 82% at 52% 50%,#000 46%,rgba(0,0,0,.92) 61%,transparent 100%);
+      }
+      #community .community-content {grid-column:2;grid-row:1;min-width:0;padding:0;}
+      #community .community-content .section-text {font-size:18px;line-height:1.6;margin-bottom:24px;}
+    }
+
+    /* Desktop-Navigation: größere Wortmarke und Symbole, mehr seitliche Weite. */
+    @media (min-width:1000px) {
+      .nav .nav-inner {max-width:1360px;padding-inline:clamp(28px,4vw,55px);}
+      .nav .nav-brand {font-size:29px;}
+      .nav .nav-bell-icon,.nav .nav-menu-icon {transform:scale(1.15);}
+    }
+      /* Desktop: eine Kundenstimme im Fokus, Navigation seitlich auf Kartenmitte. */
+    @media (min-width:801px) {
+      #kundenstimmen.testimonials {
+        display:grid;grid-template-columns:46px minmax(0,410px) 46px;
+        grid-template-rows:auto auto;justify-content:center;align-items:center;
+        column-gap:clamp(16px,3vw,42px);row-gap:0;
+        padding:60px 7% 64px;
+      }
+      #kundenstimmen .section-title {
+        grid-column:1/-1;grid-row:1;margin:0 auto 24px;
+        font-size:clamp(28px,3vw,36px);
+      }
+      #kundenstimmen .testimonial-track {
+        grid-column:2;grid-row:2;width:100%;min-width:0;max-width:none;
+        margin:0;padding:2px;gap:20px;scroll-padding-inline:2px;
+      }
+      #kundenstimmen .testimonial-card {
+        flex-basis:100%;min-height:460px;padding:32px clamp(25px,3vw,38px) 30px;
+      }
+      #kundenstimmen .testimonial-quote {width:48px;height:48px;font-size:48px;padding-bottom:8px;margin-bottom:20px;}
+      #kundenstimmen .testimonial-card blockquote {
+        text-align:center;justify-content:center;font-size:17px;line-height:1.55;margin-bottom:18px;
+      }
+      #kundenstimmen .testimonial-person {padding-top:14px;}
+      #kundenstimmen .testimonial-name {font-size:21px;}
+      #kundenstimmen .testimonial-controls:not([hidden]) {display:contents;}
+      #kundenstimmen .testimonial-controls button[data-direction="-1"] {grid-column:1;grid-row:2;justify-self:center;align-self:center;}
+      #kundenstimmen .testimonial-controls button[data-direction="1"] {grid-column:3;grid-row:2;justify-self:center;align-self:center;}
+    }
+      /* Desktop: bewusst unterschiedliche Stimmungen und dezenter goldener Abschnittstrenner. */
+    @media (min-width:801px) {
+      .free-chart-entry {
+        background:radial-gradient(ellipse at 27% 48%,rgba(17,61,101,.44),transparent 58%),#040c19;
+        border-bottom-color:transparent;
+      }
+      #community.community {
+        position:relative;
+        background:
+          radial-gradient(ellipse at 27% 44%,rgba(112,67,35,.23),transparent 58%),
+          linear-gradient(180deg,#040c19 0%,#10141e 42%,#071321 100%);
+      }
+      #community.community::before {
+        content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);
+        width:120px;height:12px;pointer-events:none;
+        background:
+          linear-gradient(90deg,transparent 0%,rgba(217,168,78,.75) 43%,transparent 43%,transparent 57%,rgba(217,168,78,.75) 57%,transparent 100%) center/100% 1px no-repeat,
+          linear-gradient(45deg,transparent 28%,#e0c58f 28% 72%,transparent 72%) center/7px 7px no-repeat;
+      }
+    }
+      /* Desktop: atmosphärischer, kosmischer Feedback-Hintergrund statt einzelner Linien. */
+    @media (min-width:801px) {
+      #kundenstimmen.testimonials {
+        position:relative;isolation:isolate;overflow:hidden;
+        background:
+          linear-gradient(180deg,#071321 0%,rgba(7,19,33,0) 20%,rgba(4,12,25,0) 79%,#040c19 100%),
+          radial-gradient(ellipse at 50% 48%,rgba(4,12,25,.96) 0%,rgba(4,12,25,.86) 32%,rgba(4,12,25,.45) 73%,rgba(4,12,25,.38) 100%),
+          url("images/hero-backround.png") center 58% / cover no-repeat,
+          #040c19;
+      }
+    }
+      /* Mobile und Tablet: derselbe kosmische Feedback-Hintergrund, unveränderte Karten und Bedienung. */
+    @media (max-width:800px) {
+      #kundenstimmen.testimonials {
+        background:
+          linear-gradient(180deg,#071321 0%,rgba(7,19,33,0) 20%,rgba(4,12,25,0) 79%,#040c19 100%),
+          radial-gradient(ellipse at 50% 48%,rgba(4,12,25,.96) 0%,rgba(4,12,25,.86) 32%,rgba(4,12,25,.45) 73%,rgba(4,12,25,.38) 100%),
+          url("images/hero-backround.png") center 58% / cover no-repeat,
+          #040c19;
+      }
+    }
+      /* Desktop: die Unterzeile der Angebotsübersicht in voller Breite. */
+    @media (min-width:801px) {
+      #angebote .offers-head .section-text {max-width:760px;text-wrap:normal;}
+    }
+      /* Ein kompakter Newsletter-Abschluss für Desktop und mobile Geräte. */
+    #newsletter-bottom {
+      text-align:center;padding:clamp(34px,4vw,48px) 7%;
+      background:radial-gradient(ellipse at 50% 20%,rgba(17,48,75,.26),transparent 75%),#061321;
+      border-top:1px solid rgba(217,168,78,.18);
+    }
+    #newsletter-bottom .section-title {
+      font-size:clamp(25px,3vw,32px);line-height:1.25;color:var(--gold-light);margin:0 auto 10px;
+    }
+    #newsletter-bottom .section-text {max-width:620px;margin:0 auto 20px;font-size:16px;line-height:1.55;}
+    #newsletter-bottom .button {border:0;cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-size:14px;min-height:44px;padding:12px 24px;}
+    #newsletter-bottom .button:focus-visible {outline:2px solid var(--gold-light);outline-offset:4px;}
+    @media(max-width:600px) {
+      #newsletter-bottom {padding:33px 7% 37px;}
+      #newsletter-bottom .section-text {font-size:15px;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#" aria-label="ReSoul Startseite">ReSoul</a>
+      <div class="nav-actions">
+        <details class="nav-popover" id="newsletter-popover">
+          <summary class="nav-control" aria-label="Newsletter"><span class="nav-bell-icon" aria-hidden="true"></span></summary>
+          <div class="nav-panel newsletter-panel">
+            <h2>ReSoul-Newsletter</h2>
+            <p>Wöchentliche Impulse für mehr Bewusstsein, astrologische Themen und Neuigkeiten von ReSoul.</p>
+            <form method="post" action="/newsletter/anmelden" class="newsletter-form">
+              <fieldset id="newsletter-fields" disabled>
+                <label for="newsletter-first-name">Dein Vorname (optional)</label>
+                <input id="newsletter-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="Dein Vorname">
+                <label for="newsletter-email">Deine E-Mail-Adresse</label>
+                <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="deine@email.de">
+                <label class="newsletter-consent"><input type="checkbox" name="consent" value="yes" required><span>Ich möchte den wöchentlichen ReSoul-Newsletter mit Bewusstseinsimpulsen, astrologischen Themen, Neuigkeiten und Angeboten per E-Mail erhalten. Ich kann mich jederzeit abmelden.</span></label>
+                <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <button class="button" type="submit">Newsletter abonnieren</button>
+              </fieldset>
+              <p class="newsletter-note" id="newsletter-status" aria-live="polite">Die Anmeldung ist noch nicht freigeschaltet.</p>
+              <p class="newsletter-note">Weitere Informationen im <a href="/datenschutz.html">Datenschutz</a>.</p>
+            </form>
+          </div>
+        </details>
+        <details class="nav-popover">
+          <summary class="nav-control" aria-label="Menü"><span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+          <div class="nav-panel main-menu" aria-label="Menünavigation">
+            <div class="menu-group">
+              <h2>Readings</h2>
+              <a href="monatsausblick.html">Monatsausblick</a>
+              <a href="essenz-reading.html">Essenz-Reading</a>
+              <a href="vertiefungsreading.html">Vertiefungsreading</a>
+              <a href="jahreskompass.html">Jahreskompass</a>
+            </div>
+            <a class="menu-main-link" href="session.html">1:1-Session</a>
+            <a class="menu-chart" href="/geburtshoroskop.html">Kostenloses Geburtshoroskop</a>
+            <div class="menu-secondary">
+              <a href="#about">Über mich</a>
+              <a href="#faq">FAQ</a>
+              <a href="#kontakt">Kontakt</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero hero-minimal">
+    <img class="hero-background" src="images/hero-backround.png" alt="" aria-hidden="true">
+    <div class="hero-overlay"></div>
+    <svg class="rs-celestial-orbit" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="resoul-orbit-upper"><rect x="0" y="0" width="1536" height="425"/></clipPath></defs><g clip-path="url(#resoul-orbit-upper)"><g class="rs-celestial-runner"><path class="rs-celestial-trail" d="M1115 270 A380 380 0 0 1 1148 425"/><circle class="rs-celestial-head" cx="1148" cy="425" r="4.3"/><circle cx="1148" cy="425" r="1.75" fill="#fffdf3"/></g></g></svg>
+    <div class="hero-intro">
+      <div class="logo-wrap">
+        <img src="images/resoul-logo-neu.png" alt="ReSoul – Remember who you were before the world told you who to be" class="logo-image" width="1162" height="1354">
+        <span class="rs-orbit rs-orbit-logo" aria-hidden="true"><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span></span>
+      </div>
+      <p class="hero-disciplines">Bewusstsein · Astrologie · Numerologie · Psychologie</p>
+      <h1>Alles beginnt in der Begegnung mit dir selbst.</h1>
+      <p class="hero-benefit">Verstehe deine inneren Muster und gestalte dein Leben bewusst.</p>
+      <a href="#angebote" class="button">Deine Reise beginnt hier</a>
+      <a href="/geburtshoroskop.html" class="hero-chart-link"><span>Kostenloses Geburtshoroskop berechnen</span><span class="hero-chart-arrow" aria-hidden="true"></span></a>
+    </div>
+  </header>
+
+  <main>
+  <!-- ANGEBOTE -->
+  <section class="offers" id="angebote">
+    <div class="offers-head">
+      <h2 class="section-title">Dein Raum für Selbsterkenntnis</h2>
+      <p class="section-text">Wähle die Begleitung, die sich für deinen nächsten Schritt stimmig anfühlt.</p>
+    </div>
+
+    <div class="offer-slider-stage">
+    <div class="offer-grid" id="offer-slider" role="region" tabindex="0" aria-label="ReSoul-Angebote">
+      <article class="offer-card has-visual" id="monatsausblick">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-moon" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-moon-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-moon-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M66 10C36 5 11 27 11 52S34 95 63 89C43 80 34 62 41 43C45 28 54 17 66 10Z" fill="url(#rs-card-moon-fill)" fill-opacity=".2" stroke="url(#rs-card-moon-gold)" stroke-width="1.45" stroke-linejoin="round"/><path d="M72 25L75 36L86 39L75 42L72 53L69 42L58 39L69 36Z" fill="url(#rs-card-moon-fill)" stroke="url(#rs-card-moon-gold)" stroke-width=".65"/><circle cx="79" cy="66" r="1.5" fill="#f3d9a1"/></svg></span></span></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Orientierung · Klarheit · Entwicklung</div>
+        <h3>Monatsausblick</h3>
+        <p class="offer-tagline">Verstehe, was dich in deiner aktuellen Lebensphase bewegt, welche Möglichkeiten sich dir eröffnen und worauf du deinen Fokus in den kommenden Wochen richten darfst.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Individueller Monatsausblick als PDF</li><li id="monthly-offer-label" hidden></li>
+          <li>Orientierung für einen Kalendermonat</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">55 €</span>
+          <a href="monatsausblick.html" class="button" aria-label="Mehr über den Monatsausblick erfahren">Mehr erfahren</a>
+        </div>
+        </div>
+      </article>
+
+      <article class="offer-card has-visual" id="essenz">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-essence" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-essence-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-essence-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M50 6C52 35 65 48 94 50C65 52 52 65 50 94C48 65 35 52 6 50C35 48 48 35 50 6Z" fill="url(#rs-card-essence-fill)" fill-opacity=".12" stroke="url(#rs-card-essence-gold)" stroke-width="1.25"/><path d="M50 29L54 46L71 50L54 54L50 71L46 54L29 50L46 46Z" fill="url(#rs-card-essence-fill)" stroke="url(#rs-card-essence-gold)" stroke-width=".75"/><circle cx="50" cy="50" r="2.5" fill="#fff0ca"/></svg></span></span></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Identität · Selbstwert · Selbsterkenntnis</div>
+        <h3>Essenz-Reading</h3>
+        <p class="offer-tagline">Erkenne, was dich im Kern ausmacht, verstehe deine Bedürfnisse, Beziehungsmuster und entdecke deine individuellen Stärken und Potenziale.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Individuelles Reading als PDF</li>
+          <li>30 Min. persönliches 1:1</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">177 €</span>
+          <a href="essenz-reading.html" class="button" aria-label="Mehr über das Essenz-Reading erfahren">Mehr erfahren</a>
+        </div>
+        </div>
+      </article>
+
+      <article class="offer-card has-visual" id="vertiefung">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-depth" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-depth-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-depth-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><path d="M50.00 47.00 L50.33 46.76 L50.71 46.56 L51.13 46.40 L51.59 46.30 L52.08 46.25 L52.60 46.27 L53.13 46.36 L53.67 46.52 L54.20 46.75 L54.73 47.06 L55.23 47.44 L55.71 47.89 L56.14 48.42 L56.52 49.01 L56.85 49.66 L57.10 50.37 L57.28 51.13 L57.38 51.93 L57.39 52.75 L57.30 53.60 L57.12 54.46 L56.83 55.31 L56.44 56.15 L55.95 56.97 L55.36 57.75 L54.67 58.48 L53.89 59.14 L53.02 59.74 L52.07 60.24 L51.05 60.66 L49.96 60.97 L48.83 61.16 L47.65 61.24 L46.45 61.19 L45.23 61.00 L44.01 60.69 L42.82 60.24 L41.65 59.65 L40.53 58.93 L39.47 58.08 L38.48 57.11 L37.59 56.02 L36.80 54.82 L36.13 53.52 L35.60 52.14 L35.20 50.68 L34.95 49.16 L34.86 47.60 L34.93 46.01 L35.17 44.42 L35.58 42.83 L36.16 41.27 L36.92 39.75 L37.84 38.30 L38.92 36.94 L40.15 35.67 L41.53 34.52 L43.04 33.51 L44.67 32.64 L46.41 31.94 L48.23 31.41 L50.12 31.07 L52.07 30.92 L54.04 30.98 L56.03 31.24 L58.00 31.71 L59.94 32.39 L61.82 33.28 L63.62 34.37 L65.32 35.65 L66.90 37.12 L68.33 38.77 L69.61 40.57 L70.70 42.52 L71.60 44.59 L72.29 46.77 L72.76 49.03 L73.00 51.36 L73.00 53.72 L72.75 56.10 L72.26 58.46 L71.52 60.79 L70.53 63.05 L69.31 65.22 L67.85 67.27 L66.17 69.19 L64.29 70.94 L62.22 72.51 L59.98 73.87 L57.58 75.00 L55.06 75.89 L52.44 76.53 L49.74 76.89 L46.99 76.98 L44.21 76.79 L41.45 76.31 L38.73 75.55 L36.07 74.50 L33.51 73.17 L31.08 71.57 L28.80 69.72 L26.71 67.63 L24.83 65.31 L23.17 62.80 L21.77 60.10 L20.65 57.25 L19.81 54.28 L19.27 51.21 L19.05 48.07 L19.15 44.91 L19.58 41.74 L20.33 38.61 L21.41 35.55 L22.80 32.59 L24.51 29.77 L26.50 27.11 L28.78 24.65 L31.31 22.42 L34.08 20.44 L37.05 18.74 L40.21 17.35 L43.52 16.27 L46.95 15.53 L50.46 15.14 L54.01 15.11 L57.58 15.45 L61.12 16.15 L64.60 17.21 L67.97 18.64 L71.20 20.41 L74.26 22.52 L77.11 24.94 L79.71 27.66 L82.04 30.65 L84.07 33.89 L85.77 37.33 L87.12 40.96 L88.10 44.73 L88.69 48.61 L88.89 52.55 L88.68 56.52 L88.07 60.47 L87.06 64.36 L85.64 68.16" fill="none" stroke="url(#rs-card-depth-gold)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="47" r="2.5" fill="#fff0ca"/></svg></span></span></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Innere Kräfte · Seelenentwicklung · Transformation</div>
+        <h3>Vertiefungsreading</h3>
+        <p class="offer-tagline">Erkenne die tieferen Zusammenhänge hinter wiederkehrenden Lebensthemen, inneren Konflikten und deiner spirituellen Entwicklung.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>Weiterführende Tiefenanalyse als PDF</li>
+          <li>30 Min. persönliches 1:1</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">204 €</span>
+          <a href="vertiefungsreading.html" class="button" aria-label="Mehr über das Vertiefungsreading erfahren">Mehr erfahren</a>
+        </div>
+        </div>
+      </article>
+
+      <article class="offer-card has-visual" id="session">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><span class="rs-orbit rs-orbit-meeting" aria-hidden="true"><span class="rs-orbit-outer"></span><span class="rs-orbit-ring"></span><span class="rs-orbit-track"></span><span class="rs-orbit-inner"></span><span class="rs-premium-mark"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rs-card-meeting-gold" x1="0%" y1="0%" x2="95%" y2="100%"><stop offset="0%" stop-color="#a97a39"/><stop offset="42%" stop-color="#f8dfa4"/><stop offset="70%" stop-color="#d4aa60"/><stop offset="100%" stop-color="#f7db9f"/></linearGradient><radialGradient id="rs-card-meeting-fill"><stop offset="0%" stop-color="#fff0c8"/><stop offset="100%" stop-color="#b17f35"/></radialGradient></defs><circle cx="39" cy="50" r="29" fill="url(#rs-card-meeting-fill)" fill-opacity=".08" stroke="url(#rs-card-meeting-gold)" stroke-width="1.35"/><circle cx="61" cy="50" r="29" fill="url(#rs-card-meeting-fill)" fill-opacity=".08" stroke="url(#rs-card-meeting-gold)" stroke-width="1.35"/><path d="M50 37L53 47L63 50L53 53L50 63L47 53L37 50L47 47Z" fill="url(#rs-card-meeting-fill)" stroke="url(#rs-card-meeting-gold)" stroke-width=".7"/><circle cx="50" cy="50" r="2" fill="#fff0ca"/></svg></span></span></div>
+        <div class="offer-card-body">
+        <div class="offer-type">Bewusstsein · Selbstführung · Veränderung</div>
+        <h3>1:1-Session</h3>
+        <p class="offer-tagline">Begegne dem, was dich innerlich bewegt, erkenne die dahinterliegenden Muster und entwickle neue Perspektiven, um Veränderung aus dir selbst heraus zu ermöglichen.</p>
+        <ul class="offer-detail offer-inclusions">
+          <li>60 Min. persönlicher 1:1-Austausch</li>
+          <li>Individuelle Begleitung</li>
+        </ul>
+        <div class="offer-bottom">
+          <span class="offer-price">188 €</span>
+          <a href="session.html" class="button" aria-label="Mehr über die 1:1-Session erfahren">Mehr erfahren</a>
+        </div>
+        </div>
+      </article>
+      <article class="offer-card has-visual" id="jahreskompass">
+        <div class="offer-art offer-symbol-art" aria-hidden="true"><svg class="rs-year-art" viewBox="0 0 160 160" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="rs-year-sun"><stop offset="0" stop-color="#fff5c9"/><stop offset=".35" stop-color="#e5c181"/><stop offset="1" stop-color="#b58c4b" stop-opacity=".2"/></radialGradient></defs><circle cx="80" cy="80" r="73" fill="none" stroke="#bfa268" stroke-width=".7" stroke-dasharray="1 2.5" opacity=".8"/><circle cx="80" cy="80" r="66" fill="none" stroke="#d7b674" stroke-width="1" opacity=".8"/><circle cx="80" cy="80" r="52" fill="none" stroke="#d7b674" stroke-width=".7" opacity=".5"/><g fill="#e0c58f" opacity=".85"><circle cx="80.00" cy="14.00" r="2"/><circle cx="113.00" cy="22.84" r="1.5"/><circle cx="137.16" cy="47.00" r="1.5"/><circle cx="146.00" cy="80.00" r="2"/><circle cx="137.16" cy="113.00" r="1.5"/><circle cx="113.00" cy="137.16" r="1.5"/><circle cx="80.00" cy="146.00" r="2"/><circle cx="47.00" cy="137.16" r="1.5"/><circle cx="22.84" cy="113.00" r="1.5"/><circle cx="14.00" cy="80.00" r="2"/><circle cx="22.84" cy="47.00" r="1.5"/><circle cx="47.00" cy="22.84" r="1.5"/></g><g stroke="#d7b674" stroke-width=".8" opacity=".64"><path d="M80.00 21.00 L80.00 28.00"/><path d="M109.50 28.90 L106.00 34.97"/><path d="M131.10 50.50 L125.03 54.00"/><path d="M139.00 80.00 L132.00 80.00"/><path d="M131.10 109.50 L125.03 106.00"/><path d="M109.50 131.10 L106.00 125.03"/><path d="M80.00 139.00 L80.00 132.00"/><path d="M50.50 131.10 L54.00 125.03"/><path d="M28.90 109.50 L34.97 106.00"/><path d="M21.00 80.00 L28.00 80.00"/><path d="M28.90 50.50 L34.97 54.00"/><path d="M50.50 28.90 L54.00 34.97"/></g><g class="rs-year-inner" fill="none" stroke="#e0c58f"><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(-32 80 80)" stroke-width=".7" opacity=".5"/><ellipse cx="80" cy="80" rx="43" ry="31" transform="rotate(32 80 80)" stroke-width=".7" opacity=".5"/><circle cx="119" cy="64" r="2" fill="#e6c47b" stroke="none"/></g><g class="rs-year-solar"><circle cx="80" cy="80" r="17" fill="url(#rs-year-sun)" opacity=".8" stroke="#e6c47b" stroke-width=".7"/><path d="M80 55v5 M80 100v5 M55 80h5 M100 80h5 M62.32 62.32l3.54 3.54 M94.14 94.14l3.54 3.54 M62.32 97.68l3.54-3.54 M94.14 65.86l3.54-3.54" stroke="#e6c47b" stroke-width="1" stroke-linecap="round"/></g><g class="rs-year-track"><path d="M47 22.84 A66 66 0 0 1 80 14" stroke="#e8c47e" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="80" cy="14" r="3" fill="#fff2c4" style="filter:drop-shadow(0 0 3px #f4cf90)"/></g></svg></div>
+        <div class="offer-card-body">
+          <div class="offer-type">Ausrichtung · Entwicklung · Zyklen</div>
+          <h3>Jahreskompass</h3>
+          <p class="offer-tagline">Erkenne, welche Lebensthemen dich in deinen kommenden zwölf Monaten begleiten, welche Möglichkeiten sich dir eröffnen und worauf du deinen Fokus richten darfst.</p>
+          <ul class="offer-detail offer-inclusions">
+            <li>Individueller Jahresausblick als PDF</li>
+            <li>Ausblick auf deine kommenden zwölf Monate</li>
+            <li>Ganzjährig buchbar</li>
+          </ul>
+          <div class="offer-bottom">
+            <span class="offer-price">199 €</span>
+            <a href="jahreskompass.html" class="button" aria-label="Mehr über den Jahreskompass erfahren">Mehr erfahren</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="offer-slider-controls" id="offer-slider-controls" hidden aria-label="Angebote wechseln">
+      <button type="button" class="offer-slider-arrow" data-step="-1" aria-label="Vorheriges Angebot"><span aria-hidden="true"></span></button>
+      <div class="offer-slider-dots">
+        <button type="button" data-slide="0" aria-label="Monatsausblick anzeigen" aria-current="true"></button>
+        <button type="button" data-slide="1" aria-label="Essenz-Reading anzeigen"></button>
+        <button type="button" data-slide="2" aria-label="Vertiefungsreading anzeigen"></button>
+        <button type="button" data-slide="3" aria-label="1:1-Session anzeigen"></button>
+        <button type="button" data-slide="4" aria-label="Jahreskompass anzeigen"></button>
+      </div>
+      <button type="button" class="offer-slider-arrow" data-step="1" aria-label="Nächstes Angebot"><span aria-hidden="true"></span></button>
+    </div>
+
+    </div>
+
+    <div class="offer-help">
+      <p>Du bist dir unsicher, welches Angebot zu dir passt?</p>
+      <a href="#kontakt">Ich helfe dir gerne bei deiner Auswahl.</a>
+    </div>
+
+  </section>
+
+
+  <section class="free-chart-entry" aria-labelledby="free-chart-title">
+    <h2 class="section-title" id="free-chart-title">Entdecke dein Geburtshoroskop</h2>
+    <figure class="chart-radix-preview" aria-label="Beispiel-Radix mit animierter Opposition und Sextilen">
+      <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+        <defs><radialGradient id="preview-radix-glow"><stop offset="0" stop-color="#173d61" stop-opacity=".65"/><stop offset="1" stop-color="#071527" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="118" fill="url(#preview-radix-glow)"/>
+        <circle class="radix-ring ring-0" cx="120" cy="120" r="109"/><circle class="radix-ring ring-1" cx="120" cy="120" r="101"/><circle class="radix-ring ring-2" cx="120" cy="120" r="80"/><circle class="radix-ring ring-3" cx="120" cy="120" r="61"/><line class="radix-tick" x1="19.00" y1="120.00" x2="11.00" y2="120.00"/><line class="radix-tick" x1="19.38" y1="128.80" x2="16.40" y2="129.06"/><line class="radix-tick" x1="20.53" y1="137.54" x2="17.58" y2="138.06"/><line class="radix-tick" x1="22.44" y1="146.14" x2="19.54" y2="146.92"/><line class="radix-tick" x1="25.09" y1="154.54" x2="22.27" y2="155.57"/><line class="radix-tick" x1="28.46" y1="162.68" x2="25.74" y2="163.95"/><line class="radix-tick" x1="32.53" y1="170.50" x2="25.60" y2="174.50"/><line class="radix-tick" x1="37.27" y1="177.93" x2="34.81" y2="179.65"/><line class="radix-tick" x1="42.63" y1="184.92" x2="40.33" y2="186.85"/><line class="radix-tick" x1="48.58" y1="191.42" x2="46.46" y2="193.54"/><line class="radix-tick" x1="55.08" y1="197.37" x2="53.15" y2="199.67"/><line class="radix-tick" x1="62.07" y1="202.73" x2="60.35" y2="205.19"/><line class="radix-tick" x1="69.50" y1="207.47" x2="65.50" y2="214.40"/><line class="radix-tick" x1="77.32" y1="211.54" x2="76.05" y2="214.26"/><line class="radix-tick" x1="85.46" y1="214.91" x2="84.43" y2="217.73"/><line class="radix-tick" x1="93.86" y1="217.56" x2="93.08" y2="220.46"/><line class="radix-tick" x1="102.46" y1="219.47" x2="101.94" y2="222.42"/><line class="radix-tick" x1="111.20" y1="220.62" x2="110.94" y2="223.60"/><line class="radix-tick" x1="120.00" y1="221.00" x2="120.00" y2="229.00"/><line class="radix-tick" x1="128.80" y1="220.62" x2="129.06" y2="223.60"/><line class="radix-tick" x1="137.54" y1="219.47" x2="138.06" y2="222.42"/><line class="radix-tick" x1="146.14" y1="217.56" x2="146.92" y2="220.46"/><line class="radix-tick" x1="154.54" y1="214.91" x2="155.57" y2="217.73"/><line class="radix-tick" x1="162.68" y1="211.54" x2="163.95" y2="214.26"/><line class="radix-tick" x1="170.50" y1="207.47" x2="174.50" y2="214.40"/><line class="radix-tick" x1="177.93" y1="202.73" x2="179.65" y2="205.19"/><line class="radix-tick" x1="184.92" y1="197.37" x2="186.85" y2="199.67"/><line class="radix-tick" x1="191.42" y1="191.42" x2="193.54" y2="193.54"/><line class="radix-tick" x1="197.37" y1="184.92" x2="199.67" y2="186.85"/><line class="radix-tick" x1="202.73" y1="177.93" x2="205.19" y2="179.65"/><line class="radix-tick" x1="207.47" y1="170.50" x2="214.40" y2="174.50"/><line class="radix-tick" x1="211.54" y1="162.68" x2="214.26" y2="163.95"/><line class="radix-tick" x1="214.91" y1="154.54" x2="217.73" y2="155.57"/><line class="radix-tick" x1="217.56" y1="146.14" x2="220.46" y2="146.92"/><line class="radix-tick" x1="219.47" y1="137.54" x2="222.42" y2="138.06"/><line class="radix-tick" x1="220.62" y1="128.80" x2="223.60" y2="129.06"/><line class="radix-tick" x1="221.00" y1="120.00" x2="229.00" y2="120.00"/><line class="radix-tick" x1="220.62" y1="111.20" x2="223.60" y2="110.94"/><line class="radix-tick" x1="219.47" y1="102.46" x2="222.42" y2="101.94"/><line class="radix-tick" x1="217.56" y1="93.86" x2="220.46" y2="93.08"/><line class="radix-tick" x1="214.91" y1="85.46" x2="217.73" y2="84.43"/><line class="radix-tick" x1="211.54" y1="77.32" x2="214.26" y2="76.05"/><line class="radix-tick" x1="207.47" y1="69.50" x2="214.40" y2="65.50"/><line class="radix-tick" x1="202.73" y1="62.07" x2="205.19" y2="60.35"/><line class="radix-tick" x1="197.37" y1="55.08" x2="199.67" y2="53.15"/><line class="radix-tick" x1="191.42" y1="48.58" x2="193.54" y2="46.46"/><line class="radix-tick" x1="184.92" y1="42.63" x2="186.85" y2="40.33"/><line class="radix-tick" x1="177.93" y1="37.27" x2="179.65" y2="34.81"/><line class="radix-tick" x1="170.50" y1="32.53" x2="174.50" y2="25.60"/><line class="radix-tick" x1="162.68" y1="28.46" x2="163.95" y2="25.74"/><line class="radix-tick" x1="154.54" y1="25.09" x2="155.57" y2="22.27"/><line class="radix-tick" x1="146.14" y1="22.44" x2="146.92" y2="19.54"/><line class="radix-tick" x1="137.54" y1="20.53" x2="138.06" y2="17.58"/><line class="radix-tick" x1="128.80" y1="19.38" x2="129.06" y2="16.40"/><line class="radix-tick" x1="120.00" y1="19.00" x2="120.00" y2="11.00"/><line class="radix-tick" x1="111.20" y1="19.38" x2="110.94" y2="16.40"/><line class="radix-tick" x1="102.46" y1="20.53" x2="101.94" y2="17.58"/><line class="radix-tick" x1="93.86" y1="22.44" x2="93.08" y2="19.54"/><line class="radix-tick" x1="85.46" y1="25.09" x2="84.43" y2="22.27"/><line class="radix-tick" x1="77.32" y1="28.46" x2="76.05" y2="25.74"/><line class="radix-tick" x1="69.50" y1="32.53" x2="65.50" y2="25.60"/><line class="radix-tick" x1="62.07" y1="37.27" x2="60.35" y2="34.81"/><line class="radix-tick" x1="55.08" y1="42.63" x2="53.15" y2="40.33"/><line class="radix-tick" x1="48.58" y1="48.58" x2="46.46" y2="46.46"/><line class="radix-tick" x1="42.63" y1="55.08" x2="40.33" y2="53.15"/><line class="radix-tick" x1="37.27" y1="62.07" x2="34.81" y2="60.35"/><line class="radix-tick" x1="32.53" y1="69.50" x2="25.60" y2="65.50"/><line class="radix-tick" x1="28.46" y1="77.32" x2="25.74" y2="76.05"/><line class="radix-tick" x1="25.09" y1="85.46" x2="22.27" y2="84.43"/><line class="radix-tick" x1="22.44" y1="93.86" x2="19.54" y2="93.08"/><line class="radix-tick" x1="20.53" y1="102.46" x2="17.58" y2="101.94"/><line class="radix-tick" x1="19.38" y1="111.20" x2="16.40" y2="110.94"/><line class="radix-sector" x1="40.00" y1="120.00" x2="19.00" y2="120.00"/><line class="radix-house" x1="59.00" y1="120.00" x2="40.00" y2="120.00"/><line class="radix-sector" x1="50.72" y1="160.00" x2="32.53" y2="170.50"/><line class="radix-house" x1="67.17" y1="150.50" x2="50.72" y2="160.00"/><line class="radix-sector" x1="80.00" y1="189.28" x2="69.50" y2="207.47"/><line class="radix-house" x1="89.50" y1="172.83" x2="80.00" y2="189.28"/><line class="radix-sector" x1="120.00" y1="200.00" x2="120.00" y2="221.00"/><line class="radix-house" x1="120.00" y1="181.00" x2="120.00" y2="200.00"/><line class="radix-sector" x1="160.00" y1="189.28" x2="170.50" y2="207.47"/><line class="radix-house" x1="150.50" y1="172.83" x2="160.00" y2="189.28"/><line class="radix-sector" x1="189.28" y1="160.00" x2="207.47" y2="170.50"/><line class="radix-house" x1="172.83" y1="150.50" x2="189.28" y2="160.00"/><line class="radix-sector" x1="200.00" y1="120.00" x2="221.00" y2="120.00"/><line class="radix-house" x1="181.00" y1="120.00" x2="200.00" y2="120.00"/><line class="radix-sector" x1="189.28" y1="80.00" x2="207.47" y2="69.50"/><line class="radix-house" x1="172.83" y1="89.50" x2="189.28" y2="80.00"/><line class="radix-sector" x1="160.00" y1="50.72" x2="170.50" y2="32.53"/><line class="radix-house" x1="150.50" y1="67.17" x2="160.00" y2="50.72"/><line class="radix-sector" x1="120.00" y1="40.00" x2="120.00" y2="19.00"/><line class="radix-house" x1="120.00" y1="59.00" x2="120.00" y2="40.00"/><line class="radix-sector" x1="80.00" y1="50.72" x2="69.50" y2="32.53"/><line class="radix-house" x1="89.50" y1="67.17" x2="80.00" y2="50.72"/><line class="radix-sector" x1="50.72" y1="80.00" x2="32.53" y2="69.50"/><line class="radix-house" x1="67.17" y1="89.50" x2="50.72" y2="80.00"/><g class="radix-sign" transform="translate(32.10 143.55) scale(.69)"><path d="M0 7V-2 C0-8-8-8-7-3 C-6 0-3-1-3-3 M0-2 C0-8 8-8 7-3 C6 0 3-1 3-3"/></g><g class="radix-sign" transform="translate(55.65 184.35) scale(.69)"><path d="M-6-7 Q-5-2 0-2 Q5-2 6-7 M0-2 A5 5 0 1 1 0 8 A5 5 0 1 1 0-2"/></g><g class="radix-sign" transform="translate(96.45 207.90) scale(.69)"><path d="M-6-7 Q0-4 6-7 M-6 7 Q0 4 6 7 M-3-6V6 M3-6V6"/></g><g class="radix-sign" transform="translate(143.55 207.90) scale(.69)"><path d="M-7-2 Q-4-7 3-7 Q7-7 7-4 A3 3 0 1 1 1-4 M7 2 Q4 7-3 7 Q-7 7-7 4 A3 3 0 1 1-1 4"/></g><g class="radix-sign" transform="translate(184.35 184.35) scale(.69)"><path d="M-4 1 A3 3 0 1 0-4 7 A3 3 0 1 0-4 1 M-2 2 C-6-7 3-9 5-4 C7 0 0 6 3 7 Q5 8 8 5"/></g><g class="radix-sign" transform="translate(207.90 143.55) scale(.69)"><path d="M-8 6V-6 Q-5-7-4-3V6 M-4-3 Q-1-7 0-3V6 M0-3 Q4-7 4-2V5 Q4 9 0 7 Q-1 5 2 3 L7-1"/></g><g class="radix-sign" transform="translate(207.90 96.45) scale(.69)"><path d="M-8 3H-4 C-7-5 7-5 4 3H8 M-8 7H8"/></g><g class="radix-sign" transform="translate(184.35 55.65) scale(.69)"><path d="M-8-6 Q-4-8-4-3V6 M-4-3 Q0-7 0-3V6 M0-3 Q4-7 4-2V4 Q4 7 8 5 M5 3L8 5 6 8"/></g><g class="radix-sign" transform="translate(143.55 32.10) scale(.69)"><path d="M-7 7L7-7 M1-7H7V-1 M-6-2L2 6"/></g><g class="radix-sign" transform="translate(96.45 32.10) scale(.69)"><path d="M-8-5 Q-4-8-3-2L0 6 Q-1-5 3-5 Q7-5 6 0 L3 5 Q6 9 9 5 Q10 1 6 0"/></g><g class="radix-sign" transform="translate(55.65 55.65) scale(.69)"><path d="M-8-3L-4-6-1-3 3-6 6-3 9-6 M-8 4L-4 1-1 4 3 1 6 4 9 1"/></g><g class="radix-sign" transform="translate(32.10 96.45) scale(.69)"><path d="M-5-8 Q2 0-5 8 M5-8 Q-2 0 5 8 M-8 0H8"/></g>
+        <line class="radix-link radix-opposition" x1="67.17" y1="150.50" x2="172.83" y2="89.50"/><line class="radix-trace radix-opposition trace-0" pathLength="1" x1="67.17" y1="150.50" x2="172.83" y2="89.50"/><line class="radix-link radix-sextile" x1="67.17" y1="150.50" x2="120.00" y2="181.00"/><line class="radix-trace radix-sextile trace-1" pathLength="1" x1="67.17" y1="150.50" x2="120.00" y2="181.00"/><line class="radix-link radix-sextile" x1="172.83" y1="89.50" x2="120.00" y2="59.00"/><line class="radix-trace radix-sextile trace-2" pathLength="1" x1="172.83" y1="89.50" x2="120.00" y2="59.00"/><circle class="radix-planet-dot" cx="67.17" cy="150.50" r="2"/><text class="radix-planet" x="59.38" y="155.00">☉</text><circle class="radix-planet-dot" cx="172.83" cy="89.50" r="2"/><text class="radix-planet" x="180.62" y="85.00">☽</text><circle class="radix-planet-dot" cx="120.00" cy="181.00" r="2"/><text class="radix-planet" x="120.00" y="190.00">♀</text><circle class="radix-planet-dot" cx="120.00" cy="59.00" r="2"/><text class="radix-planet" x="120.00" y="50.00">♂</text><circle class="radix-planet-dot" cx="172.83" cy="150.50" r="2"/><text class="radix-planet" x="180.62" y="155.00">♄</text><circle class="radix-planet-dot" cx="67.17" cy="89.50" r="2"/><text class="radix-planet" x="59.38" y="85.00">♃</text>
+        <g class="radix-orbit-point"><circle cx="120" cy="11" r="2.6" fill="#fff1bc"/></g>
+      </svg>
+    </figure>
+    <p class="section-text">Erfahre, welche Energien in dir angelegt sind. Berechne deine persönliche Radix und erhalte einen ersten Einblick in Sonne, Mond und Aszendent.</p>
+    <a class="button" href="/geburtshoroskop.html">Mein Horoskop berechnen</a>
+  </section>
+
+  <!-- KUNDENSTIMMEN -->
+  <section class="testimonials" id="kundenstimmen" aria-labelledby="testimonials-title">
+    <h2 class="section-title" id="testimonials-title">Feedback</h2>
+    <div class="testimonial-track" id="testimonial-track" tabindex="0" aria-label="Kundenstimmen">
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Johanna ist eine wahre Seelenleserin, die durch ihre Gabe mit dem Tool Astrologie <strong>tiefe Erkenntnisse und wahre Transformation und somit Wachstum schenkt.</strong></p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Diana</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Das Reading hat mir geholfen. Es tat so gut zu lesen, verstehen, fühlen. <strong>Vieles hat mir noch keiner gesagt und es erklärt mir so viel.</strong></p><p>Mein Umfeld ist verblüfft und verhält sich anders mir gegenüber. Mit mehr Respekt. Grenzen setzen ist noch nicht so leicht. Doch ich setze jetzt welche und es tut einfach so gut.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Denise</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p><strong>Ich bin überwältigt von Erkenntnis, Wahrheit und Klarheit.</strong></p><p>Es fallen jetzt noch Groschen, wenn ich mich wieder dem Reading hingebe.</p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Adnan</span><span class="testimonial-offer">Essenz-Reading</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Habe die letzten Tage zurückreflektiert, auch das mit den Angeboten, die mir zukommen werden. Einfach nur krass, einfach nur crazy.</p><p><strong>Jetzt gilt es bei mir einfach nur, zu- oder abzusagen.</strong></p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Jermaine</span><span class="testimonial-offer">Monatsausblick</span></div>
+      </article>
+      <article class="testimonial-card">
+        <div class="testimonial-quote" aria-hidden="true">„</div>
+        <blockquote><p>Heftig, wirklich! Habe zu Ende gelesen und die Asteroiden haben erkannt, was ich nicht mal hätte ausdrücken können.</p><p><strong>Genauso fühle ich mich immer.</strong></p></blockquote>
+        <div class="testimonial-person"><span class="testimonial-name">Sarah</span><span class="testimonial-offer">Individuelle Analyse</span></div>
+      </article>
+    </div>
+    <div class="testimonial-controls" id="testimonial-controls" hidden aria-label="Kundenstimmen wechseln">
+      <button type="button" data-direction="-1" aria-label="Vorherige Kundenstimme"><span aria-hidden="true"></span></button>
+      <button type="button" data-direction="1" aria-label="Nächste Kundenstimme"><span aria-hidden="true"></span></button>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="community" id="community">
+    <div class="community-image"></div>
+
+    <div class="community-content">
+      <div class="section-label">ReSoul Community</div>
+
+      <h2 class="section-title">
+        Du musst deinen Weg nicht alleine gehen.
+      </h2>
+
+      <p class="section-text">
+        Ein Raum für Menschen, die tiefer schauen wollen.
+        Für echte Gespräche, Bewusstsein, Verbindung
+        und die Dinge, über die wir sonst viel zu selten sprechen.
+      </p>
+
+      <div>
+        <span class="button community-pending" role="button" aria-disabled="true">WhatsApp-Community beitreten</span>
+        <p class="community-status">Einladungslink folgt zum Start.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* Desktop: Kundenstimmen trennen die Community vom persönlichen Porträt.
+       Die ursprüngliche mobile Reihenfolge bleibt unverändert. */
+    (() => {
+      const desktop = window.matchMedia('(min-width: 801px)');
+      const community = document.getElementById('community');
+      const feedback = document.getElementById('kundenstimmen');
+      if (!community || !feedback) return;
+      function arrangeSections() {
+        if (desktop.matches) {
+          if (community.nextElementSibling !== feedback) community.after(feedback);
+        } else {
+          if (feedback.nextElementSibling !== community) community.before(feedback);
+        }
+      }
+      arrangeSections();
+      desktop.addEventListener('change', arrangeSections);
+    })();
+  </script>
+
+  <!-- ÜBER MICH -->
+  <section class="about" id="about">
+    <div class="about-image-wrap">
+      <img
+        src="images/johanna.webp"
+        alt="Johanna von ReSoul"
+        width="1148" height="1536"
+        loading="lazy" decoding="async"
+        class="about-image"
+      >
+    </div>
+
+    <div class="about-content">
+      <div class="section-label">Hinter ReSoul</div>
+      <h2 class="section-title">Ich bin Johanna.</h2>
+
+      <p class="section-text about-lead">ReSoul verkörpert meinen eigenen Lebensweg.</p>
+      <p class="section-text">Schon seit meiner Kindheit nehme ich Emotionen, Stimmungen und zwischenmenschliche Dynamiken sehr intensiv wahr. Ich spürte vieles, was nicht ausgesprochen wurde, und versuchte früh, die Menschen um mich herum in ihrer Tiefe zu verstehen. Dabei verlor ich zunehmend den Zugang zu meinen eigenen Gefühlen und Bedürfnissen.</p>
+
+      <details class="about-story">
+        <summary>
+          <svg class="about-infinity" viewBox="0 0 84 84" width="78" height="78" aria-hidden="true" focusable="false">
+            <circle cx="42" cy="42" r="37" fill="none" stroke="#d4b377" stroke-opacity=".46" stroke-width=".75"/>
+            <circle cx="42" cy="42" r="33" fill="none" stroke="#d4b377" stroke-opacity=".25" stroke-dasharray="1 3" stroke-width=".7"/>
+            <path d="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z" fill="none" stroke="#ddbd83" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="about-eight-shimmer" d="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z" pathLength="100" fill="none" stroke="#fff1bc" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="7 93"/>
+            <g class="about-orbit-light"><circle cx="42" cy="5" r="1.9" fill="#ffe5ae"/></g>
+            <circle class="about-eight-light" r="1.7" fill="#fff3c9"><animateMotion dur="6s" repeatCount="indefinite" path="M42 42 C35 31 30 30 25 33 C17 39 21 51 30 51 C36 51 39 46 42 42 C49 31 54 30 59 33 C67 39 63 51 54 51 C48 51 45 46 42 42 Z"/></circle>
+          </svg>
+          <span class="about-story-open">Meine Geschichte entdecken</span>
+          <span class="about-story-close">Geschichte schließen</span>
+          <span class="about-story-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="about-story-copy">
+          <p class="section-text">Ich bin durch viele tiefe Täler gegangen und habe mich auf diesem Weg selbst verloren. Doch rückblickend war es genau dieses Verlieren, das mir ermöglichte, mich selbst wirklich zu erkennen.</p>
+          <p class="section-text">Lange suchte ich die Antworten im Außen, in anderen Menschen und in den Umständen meines Lebens. Erst als ich begann, meinen Blick nach innen zu richten, eröffnete sich mir der Weg ins Bewusstsein und damit nicht nur eine tiefere Verbindung zu mir selbst, sondern auch zu Gott, zum Universum und zu etwas, das über mein eigenes Verstehen hinausgeht.</p>
+          <p class="section-text">Diese Verbindung ist für mich von unschätzbarem Wert. Sie ist etwas, das kein Geld der Welt kaufen kann.</p>
+          <p class="section-text">Ich begann zu verstehen, dass die tiefgreifendsten Veränderungen nicht im Außen entstehen, sondern in der Art, wie wir uns selbst und dem Leben begegnen.</p>
+          <p class="section-text">Aus dieser Erkenntnis heraus entstand ReSoul.</p>
+          <p class="section-text">ReSoul bedeutet für mich die Rückkehr zur eigenen Seele. Eine Rückverbindung zu dem, was wir im Laufe unseres Lebens aus den Augen verloren haben, ohne es jemals wirklich verloren zu haben.</p>
+          <p class="section-text">Meine Vision ist es, mehr Bewusstsein in die Welt zu tragen und Menschen den Schlüssel in die Hand zu geben, ihre eigene innere Welt zu erschließen. Nicht, um ihnen ihre Antworten vorzugeben, sondern um sie darin zu begleiten, ihre eigenen zu finden.</p>
+          <p class="section-text">Denn die wertvollste Erkenntnis ist nicht die, die uns jemand anderes vermittelt, sondern die, die wir in uns selbst entdecken.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- HÄUFIG GESTELLTE FRAGEN -->
+  <div class="closing-layout">
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 class="section-title" id="faq-title">Häufig gestellte Fragen</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Wie arbeitest du bei ReSoul?</summary>
+        <div class="faq-answer"><p>Ich verbinde Astrologie, Numerologie, chinesische Astrologie, Psychologie und Bewusstseinsarbeit – je nach Angebot auf unterschiedliche Weise. Dabei mache ich tiefere Zusammenhänge, Muster und Dynamiken sichtbar und eröffne dir einen bewussteren Zugang zu dir selbst.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Was ist ein Reading?</summary>
+        <div class="faq-answer"><p>Ein Reading ist eine individuelle Analyse auf Grundlage deiner persönlichen Geburtsdaten, die dir hilft, deine Energien und inneren Zusammenhänge bewusster zu verstehen.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Brauche ich Vorkenntnisse?</summary>
+        <div class="faq-answer"><p>Nein. Alle Inhalte werden verständlich vermittelt. Du wirst dort abgeholt, wo du gerade stehst.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Wie funktioniert die Buchung?</summary>
+        <div class="faq-answer"><p>Du wählst dein Angebot, hinterlegst deine Buchungsdaten und bezahlst sicher über Stripe. Informationen zum jeweiligen Ablauf und zu den benötigten Angaben findest du direkt auf der Angebotsseite.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section class="final contact-compact" id="kontakt" aria-labelledby="contact-title">
+    <h2 id="contact-title">Lass uns in Verbindung treten.</h2>
+    <p>Du bist dir unsicher, welches Angebot zu dir passt, oder möchtest ein bestimmtes Thema tiefer verstehen?</p>
+    <p>Auch individuelle Analysen zu deinen Beziehungen, deinem beruflichen Weg, karmischen Verbindungen oder besonderen Lebensphasen sind möglich.</p>
+    <p>Schreib mir gerne, was dich gerade bewegt. Gemeinsam schauen wir, was dir weiterhelfen kann.</p>
+    <div class="contact-actions">
+      <a href="https://wa.me/4917676490249" target="_blank" rel="noopener noreferrer" class="button" aria-label="Individuelle Anfrage über WhatsApp stellen">Individuelle Anfrage stellen</a>
+      <a href="mailto:Resoul99@web.de" class="contact-link">Per E-Mail kontaktieren</a>
+    </div>
+  </section>
+  </div>
+
+  <!-- NEWSLETTER -->
+  <section id="newsletter-bottom" aria-labelledby="newsletter-bottom-title">
+    <h2 class="section-title" id="newsletter-bottom-title">Bleib mit ReSoul verbunden.</h2>
+    <p class="section-text">Wöchentliche Impulse für mehr Bewusstsein, astrologische Einblicke und Inspiration für deinen persönlichen Weg.</p>
+    <button class="button" type="button" id="newsletter-bottom-button" aria-controls="newsletter-popover" aria-expanded="false">Kostenlosen Newsletter abonnieren</button>
+  </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>© 2027 ReSoul · Johanna Hamann</div>
+
+    <div class="footer-links">
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="/agb.html">AGB</a>
+      <a href="/widerruf.html">Widerruf</a>
+      <a href="/vertrag-widerrufen" style="font-weight:bold;text-decoration:underline">Vertrag widerrufen</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const popovers = [...document.querySelectorAll('.nav-popover')];
+      const newsletter = document.getElementById('newsletter-popover');
+      const newsletterButton = document.getElementById('newsletter-bottom-button');
+      const close = (item) => { item.open = false; };
+      newsletter.addEventListener('toggle', () => {
+        newsletterButton.setAttribute('aria-expanded', String(newsletter.open));
+      });
+      newsletterButton.addEventListener('click', () => {
+        newsletter.open = true;
+        const email = document.getElementById('newsletter-email');
+        (email.matches(':disabled') ? newsletter.querySelector('summary') : email).focus({preventScroll:true});
+      });
+      popovers.forEach(item => {
+        item.addEventListener('toggle', () => {
+          if (item.open) popovers.filter(other => other !== item).forEach(close);
+        });
+        item.querySelectorAll('a').forEach(link => link.addEventListener('click', () => close(item)));
+      });
+      document.addEventListener('click', event => {
+        popovers.filter(item => !item.contains(event.target) && !(item === newsletter && newsletterButton.contains(event.target))).forEach(close);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') popovers.filter(item => item.open).forEach(item => {
+          close(item);
+          item.querySelector('summary').focus();
+        });
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const grid = document.getElementById('offer-slider');
+      const controls = document.getElementById('offer-slider-controls');
+      const cards = [...grid.querySelectorAll('.offer-card')];
+      const dots = [...controls.querySelectorAll('[data-slide]')];
+      const arrows = [...controls.querySelectorAll('[data-step]')];
+      let active = 0;
+      let target = null;
+      const left = () => grid.getBoundingClientRect().left + (parseFloat(getComputedStyle(grid).paddingLeft) || 0);
+      function update() {
+        const edge = left();
+        active = cards.reduce((best, card, i) => Math.abs(card.getBoundingClientRect().left - edge) < Math.abs(cards[best].getBoundingClientRect().left - edge) ? i : best, 0);
+        dots.forEach((dot, i) => i === active ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
+        arrows[0].disabled = active === 0;
+        arrows[1].disabled = active === cards.length - 1;
+        if (target === active) target = null;
+      }
+      function go(i) {
+        i = Math.max(0, Math.min(cards.length - 1, i));
+        target = i;
+        grid.scrollTo({left: grid.scrollLeft + cards[i].getBoundingClientRect().left - left(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+      dots.forEach(dot => dot.addEventListener('click', () => go(Number(dot.dataset.slide))));
+      arrows.forEach(arrow => arrow.addEventListener('click', () => go((target ?? active) + Number(arrow.dataset.step))));
+      grid.addEventListener('scroll', update, {passive:true});
+      grid.addEventListener('touchstart', () => {target = null;}, {passive:true});
+      grid.addEventListener('wheel', () => {target = null;}, {passive:true});
+      grid.addEventListener('keydown', event => {
+        if (event.target !== grid || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        go((target ?? active) + (event.key === 'ArrowRight' ? 1 : -1));
+      });
+      window.addEventListener('resize', update);
+      controls.hidden = false;
+      update();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const track = document.getElementById('testimonial-track');
+      const controls = document.getElementById('testimonial-controls');
+      const buttons = [...controls.querySelectorAll('button')];
+      const cards = [...track.querySelectorAll('.testimonial-card')];
+      function update() {
+        const max = track.scrollWidth - track.clientWidth;
+        controls.hidden = max < 3;
+        buttons[0].disabled = track.scrollLeft < 3;
+        buttons[1].disabled = track.scrollLeft >= max - 3;
+      }
+      buttons.forEach(button => button.addEventListener('click', () => {
+        const step = cards[1].offsetLeft - cards[0].offsetLeft;
+        track.scrollBy({left: Number(button.dataset.direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }));
+      track.addEventListener('scroll', update, {passive:true});
+      window.addEventListener('resize', update);
+      update();
+    })();
+  </script>
+<script>fetch("/api/booking-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{const el=document.getElementById("monthly-offer-label");if(d?.monthlyPeriod?.label&&el){el.textContent="Buchbar für "+d.monthlyPeriod.label;el.hidden=false;}}).catch(()=>{});</script>
+<script>fetch("/api/newsletter-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.enabled===true){document.getElementById("newsletter-fields").disabled=false;document.getElementById("newsletter-status").textContent="Du erhältst zunächst eine Bestätigungsmail.";}}).catch(()=>{});</script>
+<script>if(new URLSearchParams(location.search).get("newsletter")==="1"){const panel=document.querySelector(".newsletter-panel");if(panel){const details=panel.closest("details");if(details)details.open=true;}}</script>
+</body>
+</html>
+
+
